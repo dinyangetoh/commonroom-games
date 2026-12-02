@@ -73,7 +73,7 @@ export const PRESET_CONFIGS: Record<Exclude<PresetKey, "custom">, GameConfig> = 
     hints: null,
     dictionary: "kids",
     mistakePenalty: 0,
-    end: { kind: "rounds", value: 4 },
+    end: { kind: "rounds", value: 6 }, // matches the "Standard" game-length card
     chainOption: "oneLongChain",
     handicaps: true,
     modifierCards: false,

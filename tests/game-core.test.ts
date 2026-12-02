@@ -250,6 +250,10 @@ describe("WordShift game-core", () => {
     expect(res.state.players[0].score).toBe(28);
     expect(res.state.players[0].checkmates).toBe(1);
     expect(res.state.ladder[res.state.ladder.length - 1].word).toBe("MARS");
+    // The ladder step shows the full points, including the Checkmate bonus
+    const goldStep = res.state.ladder.find((s) => s.word === "GOLD");
+    expect(goldStep?.points).toBe(28);
+    expect(goldStep?.bonuses).toContain("+15 Checkmate");
   });
 
   it("handles Pass the Bomb hidden fuse explosion and Survival life loss", () => {

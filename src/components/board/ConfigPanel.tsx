@@ -23,7 +23,7 @@ const MODES: Array<{ id: GameMode; name: string; tagline: string; badge: string 
   { id: "classic", name: "Classic Relay", tagline: "Keep the chain going & score highest", badge: "6+" },
   { id: "target", name: "Target Ladder", tagline: "Reach the target word in fewest steps", badge: "Co-op / Race" },
   { id: "bomb", name: "Pass the Bomb", tagline: "Hidden fuse burns 45–90s · 3 lives", badge: "9+" },
-  { id: "sprint", name: "Sprint", tagline: "60s clock to build your longest chain", badge: "Fast" },
+  { id: "sprint", name: "Sprint", tagline: "60s each to build your own longest chain", badge: "Fast" },
   { id: "survival", name: "Survival", tagline: "Wrong try or timeout costs a life", badge: "10+" },
   { id: "fastest", name: "Fastest Fingers", tagline: "Arena: everyone races the same word", badge: "Up to 100" },
 ];

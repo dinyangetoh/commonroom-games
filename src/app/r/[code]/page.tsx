@@ -9,6 +9,7 @@ import {
   type GameConfig,
   type GameEvent,
 } from "@/game-core";
+import { ResultHeadline } from "@/components/board/ResultHeadline";
 import { getSocket } from "@/lib/socket-client";
 import { getRoomPlayerToken, setRoomPlayerToken } from "@/lib/storage";
 import type { RoomSnapshot } from "@/rooms/room";
@@ -794,10 +795,13 @@ export default function PhoneRoomPage({
                           playerId: myActiveSeat?.id ?? myPlayerId ?? undefined,
                         })
                       }
-                      onPass={() =>
-                        getSocket().emit("game:pass", {
-                          playerId: myActiveSeat?.id ?? myPlayerId ?? undefined,
-                        })
+                      onPass={
+                        game.config.mode === "bomb"
+                          ? undefined
+                          : () =>
+                              getSocket().emit("game:pass", {
+                                playerId: myActiveSeat?.id ?? myPlayerId ?? undefined,
+                              })
                       }
                     />
 
@@ -882,9 +886,11 @@ export default function PhoneRoomPage({
               <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
                 Final Whistle · Room {snapshot.code}
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1C1936]">
-                {game.finishReason ?? "Game Over!"}
-              </h2>
+              <ResultHeadline
+                players={game.players}
+                finishReason={game.finishReason}
+                coop={game.config.coop}
+              />
               {game.coopStars && (
                 <div className="text-4xl">{"⭐".repeat(game.coopStars)}</div>
               )}

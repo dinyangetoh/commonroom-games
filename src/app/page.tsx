@@ -88,14 +88,14 @@ export default function HomePage() {
                   <Users className="h-5 w-5" />
                   Host Online Room
                 </Link>
-                <Link
-                  href="/solo"
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#DED5C5] bg-[#FAF7F0] px-5 py-3.5 font-display text-lg font-bold text-[#1C1936] hover:border-[#0F766E] hover:text-[#0F766E] transition"
-                >
-                  <Flame className="h-5 w-5 text-[#F5A623]" />
-                  Play Solo
-                </Link>
               </div>
+              <Link
+                href="/solo"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5C5876] underline-offset-4 hover:text-[#0F766E] hover:underline transition"
+              >
+                <Flame className="h-4 w-4 text-[#F5A623]" />
+                Or play solo: levels, Daily Ladder and Endless Chain →
+              </Link>
             </div>
 
             {/* Live animated tile preview + Quick Room Join */}
@@ -237,7 +237,7 @@ export default function HomePage() {
               </h3>
               <p className="text-xs text-[#5C5876] leading-relaxed">
                 Play Solo Journey levels, today&apos;s Daily Ladder, Endless Chain, or
-                relaxed Practice — all offline-ready in your browser.
+                relaxed Practice, right in your browser.
               </p>
             </Link>
           </div>

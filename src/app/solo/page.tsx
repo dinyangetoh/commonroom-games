@@ -40,7 +40,7 @@ export default function SoloHubPage() {
         <div className="rounded-[2rem] border border-[#E8E0D2] bg-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
-              Offline-Ready · Runs in Browser
+              No account needed · Runs in your browser
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1C1936]">
               Solo Play

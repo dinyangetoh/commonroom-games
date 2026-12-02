@@ -121,3 +121,52 @@ export function sortPlayersByRank(players: readonly Player[]): Player[] {
     return avgA - avgB;
   });
 }
+
+export interface ResultHeadline {
+  /** Big line, e.g. "Dad wins!" or "It's a tie!" */
+  title: string;
+  /** Small line, e.g. "Completed 4 rounds! · Dad edges it on speed (faster average answer)." */
+  subtitle: string;
+}
+
+/**
+ * Game-over headline that names the winner and explains any tie-break, instead of only
+ * saying how the game ended. Co-op and single-player games keep the finish reason as the title.
+ */
+export function getResultHeadline(
+  players: readonly Player[],
+  finishReason: string | undefined,
+  coop = false
+): ResultHeadline {
+  const reason = finishReason ?? "Game over!";
+  if (coop || players.length < 2) {
+    return { title: reason, subtitle: "" };
+  }
+
+  const ranked = sortPlayersByRank(players);
+  const [first, second] = ranked;
+  if (first.score !== second.score) {
+    return { title: `${first.name} wins!`, subtitle: reason };
+  }
+
+  if (first.validWords !== second.validWords) {
+    return {
+      title: `${first.name} wins!`,
+      subtitle: `${reason} Tied on ${first.score} points, but ${first.name} made more words.`,
+    };
+  }
+
+  const avg = (p: Player) => (p.validWords > 0 ? p.totalAnswerMs / p.validWords : Infinity);
+  if (avg(first) !== avg(second)) {
+    return {
+      title: `It's a tie! ${first.name} edges it`,
+      subtitle: `${reason} Same points and words, so the faster average answer decides it.`,
+    };
+  }
+
+  const tied = ranked.filter((p) => p.score === first.score && p.validWords === first.validWords);
+  return {
+    title: "It's a dead heat!",
+    subtitle: `${reason} ${tied.map((p) => p.name).join(" & ")} share the win.`,
+  };
+}

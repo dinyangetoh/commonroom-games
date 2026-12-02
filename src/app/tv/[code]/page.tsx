@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { effectiveRules, type GameEvent } from "@/game-core";
+import { ResultHeadline } from "@/components/board/ResultHeadline";
 import { getSocket } from "@/lib/socket-client";
 import { speakText } from "@/lib/speech";
 import type { RoomSnapshot } from "@/rooms/room";
@@ -339,9 +340,12 @@ export default function TvBigScreenPage({
               <div className="text-sm font-extrabold uppercase tracking-widest text-[#F5A623]">
                 Game Over
               </div>
-              <h1 className="font-display text-5xl sm:text-6xl font-bold">
-                {game.finishReason ?? "What a chain!"}
-              </h1>
+              <ResultHeadline
+                players={game.players}
+                finishReason={game.finishReason}
+                coop={game.config.coop}
+                variant="tv"
+              />
               {game.coopStars && (
                 <div className="text-5xl pt-2">{"⭐".repeat(game.coopStars)}</div>
               )}

@@ -1,5 +1,8 @@
-import type { GameState, PlayerAward } from "./types";
+import type { AgeGroup, GameState, PlayerAward } from "./types";
 import { sortPlayersByRank } from "./scoring";
+
+/** Turn-time multipliers from the handicap table, so speed is judged against each player's own clock. */
+const TIME_ALLOWANCE: Record<AgeGroup, number> = { junior: 2, teen: 1.5, adult: 1, pro: 0.5 };
 
 /**
  * Computes end-of-game awards:
@@ -15,7 +18,10 @@ export function computeAwards(state: GameState): PlayerAward[] {
   // 1. Fastest Fingers
   const withSpeed = players.filter((p) => p.fastestMs !== null && p.validWords > 0);
   if (withSpeed.length > 0) {
-    const fastest = [...withSpeed].sort((a, b) => (a.fastestMs ?? Infinity) - (b.fastestMs ?? Infinity))[0];
+    // With handicaps on, a Junior with double time is compared at half their raw time, and so on.
+    const relativeMs = (p: (typeof withSpeed)[number]) =>
+      (p.fastestMs ?? Infinity) / (state.config.handicaps ? TIME_ALLOWANCE[p.ageGroup] : 1);
+    const fastest = [...withSpeed].sort((a, b) => relativeMs(a) - relativeMs(b))[0];
     if (fastest && fastest.fastestMs !== null) {
       awards.push({
         id: "fastest-fingers",

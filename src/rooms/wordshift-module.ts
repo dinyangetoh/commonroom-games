@@ -73,10 +73,13 @@ export class WordShiftModule
 
   publicView(state: GameState): SerializedGameState {
     const serialized = serializeGameState(state);
-    // Keep Pass the Bomb's fuse hidden from clients so nobody can cheat by reading bombExplodesAt!
+    // Keep Pass the Bomb's fuse hidden: strip the fuse time AND the random-number state it is
+    // derived from (seed, rngState), otherwise a client could replay the PRNG and predict it.
     return {
       ...serialized,
       bombExplodesAt: null,
+      seed: 0,
+      rngState: 0,
     };
   }
 

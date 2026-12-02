@@ -61,7 +61,9 @@ export function effectiveRules(
   round = 1,
   wordsSoFar = 0
 ): TurnRules {
-  let turnSeconds = config.turnSeconds;
+  // Pass the Bomb: no per-turn timer. The holder keeps the bomb until they play a valid word,
+  // so the hidden fuse is the only clock (otherwise waiting out the timer passes the bomb for free).
+  let turnSeconds = config.mode === "bomb" ? null : config.turnSeconds;
   let position = config.position;
   let hintsUnlimited = config.hints === null;
 
@@ -213,20 +215,13 @@ export function createGame(
     bombExplodesAt = now + fuseSec * 1000;
   }
 
+  // Sprint gives each player their own clock (turnSeconds), so it never uses a shared game clock.
   const gameEndsAt =
-    config.end.kind === "time" && config.end.value
+    config.mode !== "sprint" && config.end.kind === "time" && config.end.value
       ? now + config.end.value * 1000
       : null;
 
-  let turnEndsAt: number | null = null;
-  if (config.mode === "sprint" && gameEndsAt !== null) {
-    turnEndsAt = gameEndsAt;
-  } else if (config.mode === "bomb") {
-    // Pass the Bomb shows a tense turn/fuse state; server owns hidden bombExplodesAt
-    turnEndsAt = firstRules?.turnSeconds ? now + firstRules.turnSeconds * 1000 : null;
-  } else if (firstRules?.turnSeconds) {
-    turnEndsAt = now + firstRules.turnSeconds * 1000;
-  }
+  const turnEndsAt = firstRules?.turnSeconds ? now + firstRules.turnSeconds * 1000 : null;
 
   return {
     config: {
@@ -377,12 +372,7 @@ function advanceTurnAndCheckRound(
   const wordsBuilt = ladder.filter((s) => s.playerId !== null).length;
   const nextRules = effectiveRules(state.config, nextPlayer, activeModifier, round, wordsBuilt);
 
-  let turnEndsAt: number | null = null;
-  if (state.config.mode === "sprint" && state.gameEndsAt !== null) {
-    turnEndsAt = state.gameEndsAt;
-  } else if (nextRules.turnSeconds !== null) {
-    turnEndsAt = now + nextRules.turnSeconds * 1000;
-  }
+  const turnEndsAt = nextRules.turnSeconds !== null ? now + nextRules.turnSeconds * 1000 : null;
 
   return {
     ...state,
@@ -397,6 +387,50 @@ function advanceTurnAndCheckRound(
     activeModifier,
     turnStartedAt: now,
     turnEndsAt,
+    triesLeftThisTurn: nextRules.triesPerTurn,
+    activeHintPosition: null,
+    lastRejected: undefined,
+  };
+}
+
+/**
+ * Sprint: each player builds their own chain from the same start word until their clock runs out.
+ * When one player's sprint ends, the next player starts fresh from the start word.
+ */
+function endSprintTurn(
+  state: GameState,
+  players: Player[],
+  now: number,
+  events: GameEvent[]
+): GameState {
+  const sprintsDone = state.turnsTakenInRound + 1;
+  if (sprintsDone >= state.players.length) {
+    events.push({ type: "gameOver", reason: "Sprint over!" });
+    return {
+      ...state,
+      players,
+      turnsTakenInRound: sprintsDone,
+      status: "finished",
+      turnEndsAt: null,
+      finishReason: "Sprint over!",
+    };
+  }
+
+  const nextIdx = Math.min(state.turnIndex + 1, state.players.length - 1);
+  const startWord = state.ladder[0].word;
+  const nextRules = effectiveRules(state.config, players[nextIdx], null, state.round, 0);
+  return {
+    ...state,
+    players,
+    turnIndex: nextIdx,
+    turnsTakenInRound: sprintsDone,
+    ladder: [
+      ...state.ladder,
+      { word: startWord, playerId: null, changedAt: [], ms: 0, points: 0, round: state.round },
+    ],
+    usedWords: new Set([startWord]),
+    turnStartedAt: now,
+    turnEndsAt: nextRules.turnSeconds !== null ? now + nextRules.turnSeconds * 1000 : null,
     triesLeftThisTurn: nextRules.triesPerTurn,
     activeHintPosition: null,
     lastRejected: undefined,
@@ -547,6 +581,12 @@ export function applyMove(state: GameState, move: Move, dict: Dictionary): Resul
     if (move.type === "pass" && move.playerId !== currentPlayer.id) {
       return reject("notYourTurn", `It's ${currentPlayer.name}'s turn.`);
     }
+    if (move.type === "pass" && state.config.mode === "bomb") {
+      return reject(
+        "notYourTurn",
+        "You can only pass the bomb with a valid word. Try a hint!"
+      );
+    }
     const events: GameEvent[] = [
       {
         type: "turnPassed",
@@ -589,6 +629,10 @@ export function applyMove(state: GameState, move: Move, dict: Dictionary): Resul
         },
         events,
       };
+    }
+
+    if (state.config.mode === "sprint") {
+      return { ok: true, state: endSprintTurn(state, players, moveTime, events), events };
     }
 
     const updated = advanceTurnAndCheckRound({ ...state, players }, dict, moveTime, events);
@@ -791,7 +835,10 @@ export function applyMove(state: GameState, move: Move, dict: Dictionary): Resul
 
   // Checkmate check: does ANY valid move exist from `candidate` for the next player?
   let rngState = state.rngState;
-  const peekNextIdx = nextActiveTurnIndex(players, state.turnIndex, state.turnDirection);
+  const peekNextIdx =
+    state.config.mode === "sprint"
+      ? state.turnIndex
+      : nextActiveTurnIndex(players, state.turnIndex, state.turnDirection);
   const peekNextPlayer = players[peekNextIdx];
   const peekRules = effectiveRules(
     state.config,
@@ -805,6 +852,8 @@ export function applyMove(state: GameState, move: Move, dict: Dictionary): Resul
   if (nextOptions.length === 0) {
     // Checkmate! +15 bonus to the player who made the dead end, and draw a fresh word!
     const checkmateBonus = 15;
+    newStep.points += checkmateBonus;
+    newStep.bonuses = [...(newStep.bonuses ?? []), `+${checkmateBonus} Checkmate`];
     players = players.map((p, idx) =>
       idx === state.turnIndex
         ? { ...p, score: p.score + checkmateBonus, checkmates: p.checkmates + 1 }
@@ -827,6 +876,24 @@ export function applyMove(state: GameState, move: Move, dict: Dictionary): Resul
       newWord: freshWord,
       bonus: checkmateBonus,
     });
+  }
+
+  if (state.config.mode === "sprint") {
+    return {
+      ok: true,
+      state: {
+        ...state,
+        players,
+        ladder,
+        usedWords,
+        rngState,
+        turnStartedAt: moveTime, // speed bonus is measured per word
+        triesLeftThisTurn: rules.triesPerTurn,
+        activeHintPosition: null,
+        lastRejected: undefined,
+      },
+      events,
+    };
   }
 
   const nextState = advanceTurnAndCheckRound(
@@ -895,7 +962,10 @@ function handleWrongTry(
       players = players.map((p, idx) =>
         idx === state.turnIndex ? { ...p, streak: 0 } : p
       );
-      const nextState = advanceTurnAndCheckRound({ ...state, players }, dict, now, events);
+      const nextState =
+        state.config.mode === "sprint"
+          ? endSprintTurn(state, players, now, events)
+          : advanceTurnAndCheckRound({ ...state, players }, dict, now, events);
       return {
         ok: false,
         reason: "outOfTries",

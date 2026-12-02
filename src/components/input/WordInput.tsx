@@ -56,12 +56,14 @@ export function WordInput({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [keyboardText, setKeyboardText] = useState("");
   const [isShaking, setIsShaking] = useState(false);
+  const [showTileNudge, setShowTileNudge] = useState(false);
 
   // Reset draft whenever currentWord changes
   useEffect(() => {
     setDraft(currentWord.toUpperCase().split(""));
     setSelectedIndex(null);
     setKeyboardText("");
+    setShowTileNudge(false);
   }, [currentWord]);
 
   // Auto-select hinted slot when hint appears
@@ -105,6 +107,7 @@ export function WordInput({
   const handleSelectTile = (idx: number) => {
     if (disabled || lockedIndices.includes(idx)) return;
     setSelectedIndex(idx);
+    setShowTileNudge(false);
     // In 1-letter mode, tapping a different tile restores the old tile so you never accidentally change 2
     if (lettersPerTurn === 1) {
       const reset = [...orig];
@@ -117,29 +120,31 @@ export function WordInput({
     }
   };
 
-  const applyLetterToSelected = (letter: string, autoSubmit = false, lucky = false) => {
+  /**
+   * Puts a letter into the selected tile. It never guesses a tile: with nothing selected it asks
+   * the player to tap one, so a stray tap can't change the first letter and submit.
+   * Only Easy auto-submits (single-letter changes); everywhere else the player presses Submit,
+   * so a mis-tap never costs points, tries or a life.
+   */
+  const applyLetterToSelected = (letter: string, autoSubmit = false) => {
     if (disabled) return;
-    let idx = selectedIndex;
+    const idx = selectedIndex;
     if (idx === null) {
-      // Pick first unlocked index
-      for (let i = 0; i < orig.length; i++) {
-        if (!lockedIndices.includes(i)) {
-          idx = i;
-          break;
-        }
-      }
+      setShowTileNudge(true);
+      return;
     }
-    if (idx === null) return;
 
     const next = lettersPerTurn === 1 ? [...orig] : draft.map((c, i) => (c ? c : orig[i]));
     next[idx] = letter.toUpperCase();
     setDraft(next);
 
     const candidate = next.join("");
-    if (autoSubmit || (lettersPerTurn === 1 && candidate !== currentWord.toUpperCase())) {
-      onSubmit(candidate, { lucky });
+    if (autoSubmit && candidate !== currentWord.toUpperCase()) {
+      onSubmit(candidate);
     }
   };
+
+  const autoSubmitLetters = isCasualEasy && lettersPerTurn === 1;
 
   const resetDraft = () => {
     setDraft(orig);
@@ -166,6 +171,9 @@ export function WordInput({
       if (/^[a-zA-Z]$/.test(e.key) && selectedIndex !== null) {
         e.preventDefault();
         applyLetterToSelected(e.key.toUpperCase());
+      } else if (e.key === "Enter" && changedIndices.length > 0) {
+        e.preventDefault();
+        handleSubmitDraft();
       } else if (e.key === "Escape") {
         resetDraft();
       }
@@ -199,11 +207,17 @@ export function WordInput({
           {method === "keyboard"
             ? `Type a ${currentWord.length}-letter word (${lettersPerTurn === 1 ? "change 1 letter" : "change 1–2 letters"})`
             : selectedIndex === null
-            ? "Tap any letter tile above to replace it"
+            ? "Tap the letter you want to change"
             : `Replacing position #${selectedIndex + 1} (${orig[selectedIndex]}) — ${
                 method === "draw" ? "draw the new letter below" : "tap a letter below"
               }`}
         </p>
+
+        {showTileNudge && selectedIndex === null && method !== "keyboard" && (
+          <div className="rounded-xl bg-[#FEF3C7] border border-[#F5A623]/50 px-3.5 py-1.5 text-xs font-bold text-[#92400E] animate-pop">
+            First tap the tile you want to change, then pick its new letter.
+          </div>
+        )}
 
         {errorMessage && (
           <div className="rounded-xl bg-[#FEE2E2] border border-[#FCA5A5] px-3.5 py-1.5 text-xs font-bold text-[#B91C1C] animate-pop">
@@ -269,46 +283,45 @@ export function WordInput({
                 key={letter}
                 type="button"
                 disabled={disabled}
-                onClick={() => applyLetterToSelected(letter, lettersPerTurn === 1)}
+                onClick={() => applyLetterToSelected(letter, autoSubmitLetters)}
                 className="font-display h-11 rounded-xl border border-[#DFD6C7] bg-white text-lg font-bold text-[#1C1936] tile-bevel hover:border-[#EE5A3B] hover:bg-[#FFF5F2] active:translate-y-0.5 disabled:opacity-40 transition"
               >
                 {letter}
               </button>
             ))}
           </div>
-
-          {lettersPerTurn === 2 && (
-            <div className="flex justify-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={resetDraft}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DED5C5] bg-white px-4 py-2 text-xs font-bold text-[#5C5876]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset
-              </button>
-              <button
-                type="button"
-                disabled={disabled || changedIndices.length === 0}
-                onClick={handleSubmitDraft}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE5A3B] px-5 py-2 text-sm font-bold text-white tile-bevel-active disabled:opacity-40"
-              >
-                <Send className="h-4 w-4" />
-                Submit {draft.map((c, i) => c || orig[i]).join("")}
-              </button>
-            </div>
-          )}
         </div>
       )}
 
       {method === "draw" && (
         <DrawPad
           disabled={disabled}
-          autoSubmitIfConfident={isCasualEasy}
-          onPickLetter={(letter, auto) =>
-            applyLetterToSelected(letter, lettersPerTurn === 1, Boolean(auto && isCasualEasy))
-          }
+          autoSubmitIfConfident={autoSubmitLetters}
+          onPickLetter={(letter) => applyLetterToSelected(letter, autoSubmitLetters)}
         />
+      )}
+
+      {/* Preview + Submit: every change outside Easy needs an explicit Submit */}
+      {method !== "keyboard" && !autoSubmitLetters && (
+        <div className="flex justify-center gap-2 pt-1">
+          <button
+            type="button"
+            onClick={resetDraft}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DED5C5] bg-white px-4 py-2 text-xs font-bold text-[#5C5876]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </button>
+          <button
+            type="button"
+            disabled={disabled || changedIndices.length === 0}
+            onClick={handleSubmitDraft}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE5A3B] px-5 py-2 text-sm font-bold text-white tile-bevel-active disabled:opacity-40"
+          >
+            <Send className="h-4 w-4" />
+            Submit {draft.map((c, i) => c || orig[i]).join("")}
+          </button>
+        </div>
       )}
 
       {method === "keyboard" && (

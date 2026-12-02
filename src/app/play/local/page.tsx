@@ -33,6 +33,7 @@ import { WordLadder } from "@/components/board/WordLadder";
 import { TurnTimer } from "@/components/board/TurnTimer";
 import { AwardsShowcase, Scoreboard } from "@/components/board/Scoreboard";
 import { WordInput } from "@/components/input/WordInput";
+import { ResultHeadline } from "@/components/board/ResultHeadline";
 import {
   CheckCircle2,
   Play,
@@ -212,17 +213,20 @@ export default function LocalPlayPage() {
       wordsBuilt
     );
 
-    const nextEndsAt =
-      gameState.config.mode === "sprint" && gameState.gameEndsAt
-        ? gameState.gameEndsAt
-        : rules.turnSeconds
-        ? now + rules.turnSeconds * 1000
-        : null;
+    const nextEndsAt = rules.turnSeconds ? now + rules.turnSeconds * 1000 : null;
+
+    // Pass the Bomb: the fuse stops while the device is being passed. turnStartedAt is when the
+    // previous move happened, so the fuse left at that moment carries over to this turn.
+    const bombExplodesAt =
+      gameState.config.mode === "bomb" && gameState.bombExplodesAt !== null
+        ? now + Math.max(1000, gameState.bombExplodesAt - gameState.turnStartedAt)
+        : gameState.bombExplodesAt;
 
     setGameState({
       ...gameState,
       turnStartedAt: now,
       turnEndsAt: nextEndsAt,
+      bombExplodesAt,
     });
     setStage("playing");
 
@@ -255,9 +259,12 @@ export default function LocalPlayPage() {
       setGameState(res.state);
 
       let note: string | null = null;
+      const nameOf = (id: string) => gameState.players.find((p) => p.id === id)?.name ?? "";
       for (const ev of res.events) {
         if (ev.type === "scored") {
-          note = `${ev.word} (+${ev.points} pts)${ev.bonuses.length ? ` · ${ev.bonuses.join(" ")}` : ""}`;
+          note = `${nameOf(ev.playerId)} played ${ev.word} (+${ev.points} pts)${
+            ev.bonuses.length ? ` · ${ev.bonuses.join(" ")}` : ""
+          }`;
         } else if (ev.type === "checkmate") {
           setBanner(`Checkmate! +${ev.bonus} bonus! New word: ${ev.newWord}`);
         } else if (ev.type === "modifierDrawn") {
@@ -265,7 +272,14 @@ export default function LocalPlayPage() {
         } else if (ev.type === "bombExploded") {
           setBanner(`BOOM! Fuse ran out! (${ev.livesLeft} lives left)`);
         } else if (ev.type === "turnPassed") {
-          note = ev.reason === "timeout" ? "Time ran out — turn passed!" : "Turn passed.";
+          if (gameState.config.mode === "sprint") {
+            note = `Time's up! ${nameOf(ev.playerId)}'s sprint is over.`;
+          } else {
+            note =
+              ev.reason === "timeout"
+                ? `Time ran out. ${nameOf(ev.playerId)}'s turn passed.`
+                : `${nameOf(ev.playerId)} passed.`;
+          }
         } else if (ev.type === "targetReached") {
           setBanner(`Target reached in ${ev.steps} steps! ${"⭐".repeat(ev.stars ?? 3)}`);
         }
@@ -283,6 +297,19 @@ export default function LocalPlayPage() {
     },
     [gameState, dict]
   );
+
+  // Pass the Bomb: there is no turn timer, so the hidden fuse needs its own alarm.
+  // It only runs while someone is playing; the handoff screen pauses it (see beginTurnFromHandoff).
+  const bombExplodesAt =
+    stage === "playing" && gameState?.config.mode === "bomb" ? gameState.bombExplodesAt : null;
+  useEffect(() => {
+    if (bombExplodesAt === null) return;
+    const id = setTimeout(
+      () => applyLocalMove({ type: "timeout", at: Date.now() }),
+      Math.max(0, bombExplodesAt - Date.now())
+    );
+    return () => clearTimeout(id);
+  }, [bombExplodesAt, applyLocalMove]);
 
   const approveLastRejectedWord = async () => {
     if (!gameState?.lastRejected) return;
@@ -683,12 +710,15 @@ export default function LocalPlayPage() {
                       at: Date.now(),
                     })
                   }
-                  onPass={() =>
-                    applyLocalMove({
-                      type: "pass",
-                      playerId: currentPlayer.id,
-                      at: Date.now(),
-                    })
+                  onPass={
+                    gameState.config.mode === "bomb"
+                      ? undefined
+                      : () =>
+                          applyLocalMove({
+                            type: "pass",
+                            playerId: currentPlayer.id,
+                            at: Date.now(),
+                          })
                   }
                 />
 
@@ -740,9 +770,11 @@ export default function LocalPlayPage() {
               <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
                 Game Complete
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1C1936]">
-                {gameState.finishReason ?? "Great chain!"}
-              </h2>
+              <ResultHeadline
+                players={gameState.players}
+                finishReason={gameState.finishReason}
+                coop={gameState.config.coop}
+              />
               {gameState.coopStars && (
                 <div className="text-4xl">{"⭐".repeat(gameState.coopStars)}</div>
               )}

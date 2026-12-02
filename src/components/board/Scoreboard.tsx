@@ -101,7 +101,9 @@ export function Scoreboard({
                     )}
                   </div>
                   <div className="flex items-center gap-2 text-[11px] opacity-75">
-                    <span>{player.validWords} words</span>
+                    <span>
+                      {player.validWords} {player.validWords === 1 ? "word" : "words"}
+                    </span>
                     {player.streak >= 2 && (
                       <span className="inline-flex items-center gap-0.5 text-[#EE5A3B] font-bold">
                         <Flame className="h-3 w-3" /> {player.streak}
@@ -149,7 +151,7 @@ export function AwardsShowcase({
           Game Awards
         </h3>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
         {awards.map((aw) => (
           <div
             key={aw.id}
@@ -165,12 +167,12 @@ export function AwardsShowcase({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <Award className="h-3.5 w-3.5 text-[#F5A623] shrink-0" />
-                <span className="font-display text-sm font-bold truncate">{aw.title}</span>
+                <span className="font-display text-sm font-bold leading-tight">{aw.title}</span>
               </div>
-              <p className={`text-xs truncate ${dark ? "text-slate-300" : "text-[#5C5876]"}`}>
+              <p className={`text-xs ${dark ? "text-slate-300" : "text-[#5C5876]"}`}>
                 <span className="font-bold">{aw.playerName}</span> · {aw.valueLabel}
               </p>
-              <p className={`text-[11px] truncate ${dark ? "text-slate-400" : "text-[#8A849E]"}`}>
+              <p className={`text-[11px] leading-snug ${dark ? "text-slate-400" : "text-[#8A849E]"}`}>
                 {aw.description}
               </p>
             </div>
