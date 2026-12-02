@@ -130,7 +130,7 @@ describe("Pass the Bomb", () => {
     const dict = loadDict("everyday", 4);
     const config = createConfigFromPreset("normal", { mode: "bomb", startWord: "COLD" });
     const state = createGame(config, [ada(), dad()], dict, 99, 1_000_000);
-    const view = wordShiftModule.publicView({ core: state, pendingChallenge: null });
+    const view = wordShiftModule.publicView({ core: state, pendingChallenge: null, lastTurn: null, turnSeq: 0 });
     expect(view.bombExplodesAt).toBeNull();
     expect(view.seed).toBe(0);
     expect(view.rngState).toBe(0);

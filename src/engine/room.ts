@@ -58,6 +58,8 @@ const MAX_PLAYERS = 100;
 const MAX_PLAYERS_PER_DEVICE = 3;
 const MAX_PLAYERS_ONE_DEVICE = 12;
 const MAX_PLAYLIST = 12;
+/** After a go, everyone sees how it went before the next player's clock starts */
+export const INTERLUDE_MS = 2500;
 /** People may join (or add someone to their phone) only between games */
 const JOINABLE: readonly RoomPhase[] = ["LOBBY", "GAME_OVER", "BETWEEN_GAMES"];
 
@@ -100,6 +102,10 @@ export class Room {
   /** When the clocks stopped, for a pause or a handoff */
   private stoppedAt: number | null = null;
   private lastPlayerOnTurn: string | null = null;
+  /** The pause between turns on phones and TV (see `checkInterlude`) */
+  interludeUntil: number | null = null;
+  private interludeTimer: Timer | null = null;
+  private lastTurnSeen: string | null = null;
 
   constructor(code: string, games: GameRegistry, options: RoomOptions, callbacks: RoomCallbacks) {
     const first = options.playlist[0];
@@ -441,8 +447,10 @@ export class Room {
   private beginPlay() {
     if (this.phase !== "GAME_INTRO") return;
     this.clearTimers();
+    this.clearInterlude();
     this.introEndsAt = null;
     this.lastPlayerOnTurn = null;
+    this.lastTurnSeen = null;
     this.gameState = this.module.create(this.configFor(this.gameId), {
       ...this.context(),
       seed: randomInt(1, 1_000_000_000),
@@ -503,6 +511,8 @@ export class Room {
   }
 
   private resetGameClock() {
+    this.clearInterlude();
+    this.lastTurnSeen = null;
     this.paused = false;
     this.handoffTo = null;
     this.stoppedAt = null;
@@ -547,7 +557,7 @@ export class Room {
   }
 
   private restartClocks() {
-    if (this.paused || this.handoffTo || this.gameState === null) return;
+    if (this.paused || this.handoffTo || this.interludeUntil || this.gameState === null) return;
     if (this.stoppedAt !== null && this.module.resume) {
       this.gameState = this.module.resume(this.gameState, this.stoppedAt, Date.now());
     }
@@ -579,6 +589,9 @@ export class Room {
     if (this.handoffTo) {
       const name = this.players.find((p) => p.id === this.handoffTo)?.name ?? "the next player";
       return { ok: false, reason: "handoff", message: `Pass the device to ${name} first.` };
+    }
+    if (this.interludeUntil) {
+      return { ok: false, reason: "interlude", message: "Next turn starting…" };
     }
     const actorId = this.resolveActorId(socketId, requestedPlayerId);
     if (!actorId) {
@@ -647,6 +660,7 @@ export class Room {
       this.finishGame();
     } else {
       this.checkHandoff();
+      this.checkInterlude();
       this.scheduleNextDeadline();
     }
     this.broadcast();
@@ -664,6 +678,28 @@ export class Room {
       this.stoppedAt ??= Date.now();
       this.clearTimers();
     }
+  }
+
+  /**
+   * Phones and TV: when a go ends and the turn moves to someone else, hold the clock for a
+   * moment so the whole room sees how it went ("Dad: GOLD +15") before the next turn starts.
+   */
+  private checkInterlude() {
+    if (this.setupType === "local" || this.gameState === null || !this.module.lastTurn || !this.module.playerOnTurn) return;
+    const summary = this.module.lastTurn(this.gameState);
+    if (!summary || summary.id === this.lastTurnSeen) return;
+    this.lastTurnSeen = summary.id;
+    const onTurn = this.module.playerOnTurn(this.gameState);
+    if (!onTurn || onTurn === summary.playerId) return;
+    this.interludeUntil = Date.now() + INTERLUDE_MS;
+    this.stoppedAt ??= Date.now();
+    this.clearTimers();
+    this.interludeTimer = setTimeout(() => {
+      this.interludeTimer = null;
+      this.interludeUntil = null;
+      this.restartClocks();
+      this.broadcast();
+    }, INTERLUDE_MS);
   }
 
   private finishGame() {
@@ -684,7 +720,7 @@ export class Room {
   private scheduleNextDeadline() {
     if (this.activeTimer) clearTimeout(this.activeTimer);
     this.activeTimer = null;
-    if (this.paused || this.handoffTo || this.gameState === null || this.phase !== "PLAYING") return;
+    if (this.paused || this.handoffTo || this.interludeUntil || this.gameState === null || this.phase !== "PLAYING") return;
 
     const at = this.module.nextDeadline(this.gameState);
     if (at === null) return;
@@ -705,6 +741,12 @@ export class Room {
     this.introTimer = null;
   }
 
+  private clearInterlude() {
+    if (this.interludeTimer) clearTimeout(this.interludeTimer);
+    this.interludeTimer = null;
+    this.interludeUntil = null;
+  }
+
   /** The room as one device sees it, or the public (TV) view when `deviceId` is omitted. */
   toSnapshot(deviceId?: string | null): RoomSnapshot {
     const connected = new Map(this.devices.map((d) => [d.id, d.connected]));
@@ -714,6 +756,8 @@ export class Room {
       locked: this.locked,
       paused: this.paused,
       handoffTo: this.handoffTo,
+      lastTurn: this.gameState !== null && this.module.lastTurn ? this.module.lastTurn(this.gameState) : null,
+      interludeUntil: this.interludeUntil,
       setupType: this.setupType,
       gameId: this.gameId,
       config: this.configFor(this.gameId),

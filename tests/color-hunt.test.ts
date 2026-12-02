@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createLocalRoom, LOCAL_DEVICE } from "@/engine/local-room";
 import { Room } from "@/engine/room";
 import type { GameRegistry } from "@/engine/types";
 import { colorHuntModule, type HuntState } from "@/games/color-hunt/module";
@@ -82,5 +83,41 @@ describe("Color & Shape Hunt", () => {
     vi.advanceTimersByTime(20_100 + 5100);
     expect(r.phase).toBe("GAME_OVER");
     expect(new Set(r.awards.map((a) => a.playerId)).size).toBe(3);
+  });
+
+  it("lets a player stop early with what they've found (no finish bonus)", () => {
+    const { r, ids } = room();
+    const g = st(r).grids[ids.mum];
+    const first = g.tiles.findIndex((t) => matches(t, g.rule));
+    r.playerAction("mum", { type: "tap", index: first });
+    r.playerAction("mum", { type: "done" });
+    expect(viewOf(r, "mum").myGrids[ids.mum]).toMatchObject({ finished: true, stopped: true });
+    // Taps after stopping don't count
+    r.playerAction("mum", { type: "tap", index: g.tiles.findIndex((t, i) => i !== first && matches(t, g.rule)) });
+    r.playerAction("ada", { type: "done" });
+    r.playerAction("tobi", { type: "done" });
+    expect(st(r).phase).toBe("reveal");
+    expect(viewOf(r).results![ids.mum]).toMatchObject({ correct: 1, bonus: 0, points: 2 });
+  });
+
+  it("on one device, the clock or 'I'm done' ends a go, and the next player sees how it went", () => {
+    const created = createLocalRoom(registry, { difficulty: "normal", playlist: ["color-hunt"], configs: { "color-hunt": { rounds: 2 } } }, [{ name: "Mum" }, { name: "Tobi", ageGroup: "junior" }], noop);
+    if (!created.ok) throw new Error(created.error);
+    const lr = created.room;
+    const [mum, tobi] = lr.players;
+    lr.startGame(LOCAL_DEVICE);
+    lr.skipIntro(LOCAL_DEVICE);
+    expect(lr.handoffTo).toBe(mum.id);
+    lr.ready(LOCAL_DEVICE);
+    const g = st(lr).grids[mum.id];
+    lr.playerAction(LOCAL_DEVICE, { type: "tap", index: g.tiles.findIndex((t) => matches(t, g.rule)) });
+    // Mum's time runs out: the device goes to Tobi, with Mum's result to show
+    vi.advanceTimersByTime(20_100);
+    expect(lr.handoffTo).toBe(tobi.id);
+    expect(lr.toSnapshot().lastTurn).toMatchObject({ playerId: mum.id, title: `Found 1 of ${g.targets}`, points: 2 });
+    lr.ready(LOCAL_DEVICE);
+    lr.playerAction(LOCAL_DEVICE, { type: "done" });
+    expect(st(lr).phase).toBe("reveal");
+    lr.clearTimers();
   });
 });

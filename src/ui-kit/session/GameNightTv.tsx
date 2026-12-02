@@ -11,6 +11,7 @@ import { ChampionsBoard } from "./ChampionsBoard";
 import { DeviceGroups } from "./DeviceGroups";
 import { GameIntro } from "./GameIntro";
 import { RoomCodeTiles } from "./RoomCodeTiles";
+import { TurnResult } from "./TurnResult";
 import type { RoomSnapshot } from "@/engine/types";
 
 /** The big screen for a whole game night. Always the night theme; readable from 3 m. */
@@ -32,7 +33,24 @@ export function GameNightTv({ snapshot, banner }: { snapshot: RoomSnapshot; bann
     }
     case "PLAYING": {
       const ui = GAME_UI[snapshot.gameId];
-      return ui ? <ui.Tv snapshot={snapshot} banner={banner} /> : null;
+      const last = snapshot.lastTurn;
+      return (
+        <>
+          {snapshot.interludeUntil && last && (
+            <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40">
+              <div className="w-[min(80vw,900px)]">
+                <TurnResult
+                  summary={last}
+                  player={snapshot.players.find((p) => p.id === last.playerId)}
+                  next={nextOnTurn(snapshot)}
+                  variant="tv"
+                />
+              </div>
+            </div>
+          )}
+          {ui ? <ui.Tv snapshot={snapshot} banner={banner} /> : null}
+        </>
+      );
     }
     case "GAME_OVER": {
       const ui = GAME_UI[snapshot.gameId];
@@ -48,6 +66,13 @@ export function GameNightTv({ snapshot, banner }: { snapshot: RoomSnapshot; bann
     case "SESSION_END":
       return <TvSessionEnd snapshot={snapshot} />;
   }
+}
+
+/** Whose turn comes after the pause (turn-based games report it through the game view). */
+function nextOnTurn(snapshot: RoomSnapshot) {
+  const game = snapshot.game as { players?: Array<{ id: string }>; turnIndex?: number } | null;
+  const id = game?.players && typeof game.turnIndex === "number" ? game.players[game.turnIndex]?.id : undefined;
+  return snapshot.players.find((p) => p.id === id);
 }
 
 function useOrigin() {

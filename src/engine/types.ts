@@ -75,6 +75,22 @@ export interface Placement {
   rank: number;
 }
 
+/**
+ * How the last go went, shown before the next player's turn ("Dad: GOLD +15").
+ * `id` changes with every go so screens know when to show a new one.
+ */
+export interface TurnSummary {
+  id: string;
+  playerId: string;
+  /** Big line: the word played, "Found 3 of 4", "Time ran out" */
+  title: string;
+  /** Shown as letter tiles when set (WordShift words) */
+  tiles?: string;
+  detail?: string;
+  points: number | null;
+  outcome: "good" | "miss";
+}
+
 /** Games emit their own event types; the engine only forwards them. */
 export interface GameEventLike {
   type: string;
@@ -141,6 +157,8 @@ export interface GameModule<TConfig = unknown, TState = unknown, TView = unknown
   placements(state: TState): Placement[];
   awards(state: TState): Award[];
 
+  /** How the last go went, shown before the next turn (handoff screen, turn card). */
+  lastTurn?(state: TState): TurnSummary | null;
   /** In turn-based games, the player whose turn it is (drives shared phones and handoffs). */
   playerOnTurn?(state: TState): string | null;
   renamePlayer?(state: TState, playerId: string, name: string): TState;
@@ -203,6 +221,10 @@ export interface RoomSnapshot<TConfig = unknown, TView = unknown> {
   paused: boolean;
   /** One device: the player the device must be passed to before the clock restarts */
   handoffTo: string | null;
+  /** How the last go went (shown before the next turn) */
+  lastTurn: TurnSummary | null;
+  /** Phones and TV: the short pause after a go, before the next player's clock starts */
+  interludeUntil: number | null;
   setupType: SetupType;
   /** The game being played, or the one that will start next */
   gameId: string;

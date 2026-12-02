@@ -16,6 +16,7 @@ import { GameIntro } from "./GameIntro";
 import { HandoffScreen } from "./HandoffScreen";
 import { PlaylistEditor } from "./PlaylistEditor";
 import { ReactionBar } from "./ReactionBar";
+import { TurnResult } from "./TurnResult";
 import type { RoomClient } from "./room-client";
 
 /** The phone side of a game night: every phase, for the host and for everyone else. */
@@ -53,6 +54,13 @@ function Phase({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
     case "SESSION_END":
       return <SessionEnd client={client} />;
   }
+}
+
+/** Whose turn comes after the pause (turn-based games report it through the game view). */
+function nextPlayer(client: RoomClient) {
+  const game = client.snapshot.game as { players?: Array<{ id: string }>; turnIndex?: number } | null;
+  const id = game?.players && typeof game.turnIndex === "number" ? game.players[game.turnIndex]?.id : undefined;
+  return client.snapshot.players.find((p) => p.id === id);
 }
 
 function upNext(client: RoomClient): GameCatalogEntry | undefined {
@@ -236,12 +244,27 @@ function Playing({ client }: { client: RoomClient }) {
         context={`${game?.title ?? "Game"} · ${snapshot.session.games.length + 1}`}
         onReady={controls.ready}
         speak={handoffPlayer.ageGroup === "little" || handoffPlayer.ageGroup === "junior"}
+        lastTurn={snapshot.lastTurn}
+        lastPlayer={snapshot.players.find((p) => p.id === snapshot.lastTurn?.playerId)}
       />
     );
   }
 
+  const pause = snapshot.interludeUntil && snapshot.lastTurn;
   return (
     <>
+      {pause && snapshot.lastTurn && (
+        // The short pause after a go: everyone sees how it went before the next turn
+        <div className="fixed inset-0 z-40 flex items-start justify-center bg-black/35 px-4 pt-24">
+          <div className="w-[min(92vw,26rem)]">
+          <TurnResult
+            summary={snapshot.lastTurn}
+            player={snapshot.players.find((p) => p.id === snapshot.lastTurn!.playerId)}
+            next={nextPlayer(client)}
+          />
+          </div>
+        </div>
+      )}
       {ui ? <ui.Controller client={client} /> : <p>This game can&apos;t be shown on this screen yet.</p>}
       {isHost && (
         <div className="mt-6 flex justify-center">

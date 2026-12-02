@@ -9,6 +9,7 @@ import type {
   Placement,
   Preset,
   PresetChoice,
+  TurnSummary,
 } from "@/engine/types";
 import { award, nextAnswerer, placementsByScore, roundPlayersFrom, withEveryoneAwarded, type RoundPlayer } from "../shared/answer-round";
 import { Rng } from "../shared/random";
@@ -33,6 +34,8 @@ interface Grid {
   penalty: boolean;
   finishedAt: number | null;
   finishOrder: number | null;
+  /** Tapped "I'm done" before finding them all */
+  stopped: boolean;
 }
 
 interface RoundResult {
@@ -59,9 +62,15 @@ export interface HuntState {
   done: string[];
   history: Array<Record<string, RoundResult>>;
   rng: number;
+  /** How the last go went (one device), shown on the handoff screen */
+  lastTurn: TurnSummary | null;
+  turnSeq: number;
 }
 
-const ActionSchema = z.object({ type: z.literal("tap"), index: z.number().int().min(0).max(24) }) satisfies z.ZodType<HuntAction>;
+const ActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("tap"), index: z.number().int().min(0).max(24) }),
+  z.object({ type: z.literal("done") }),
+]) satisfies z.ZodType<HuntAction>;
 const HostSchema = z.object({ type: z.literal("next") }) satisfies z.ZodType<HuntHostCommand>;
 
 const FINISH_BONUS = [5, 3, 1];
@@ -79,7 +88,7 @@ function ruleFor(age: AgeGroup, colour: HuntColour, shape: HuntShape, round: num
 }
 
 /** A fresh grid with 2–5 matches; combined rules get lookalike distractors. */
-function buildGrid(rng: Rng, rule: HuntRule, side: number, age: AgeGroup): Omit<Grid, "found" | "wrong" | "finishedAt" | "finishOrder"> {
+function buildGrid(rng: Rng, rule: HuntRule, side: number, age: AgeGroup): Omit<Grid, "found" | "wrong" | "finishedAt" | "finishOrder" | "stopped"> {
   const size = side * side;
   const [min, max] = age === "little" ? [2, 3] : age === "junior" ? [3, 4] : [2, 5];
   const targets = min + rng.int(max - min + 1);
@@ -107,7 +116,7 @@ function startRound(state: HuntState, now: number): HuntState {
   for (const p of state.players) {
     const side = p.ageGroup === "little" ? 3 : p.ageGroup === "junior" ? 4 : state.config.grid;
     const rule = ruleFor(p.ageGroup, colour, shape, state.round, state.config);
-    grids[p.id] = { ...buildGrid(rng, rule, side, p.ageGroup), found: [], wrong: [], finishedAt: null, finishOrder: null };
+    grids[p.id] = { ...buildGrid(rng, rule, side, p.ageGroup), found: [], wrong: [], finishedAt: null, finishOrder: null, stopped: false };
   }
   const base: HuntState = {
     ...state,
@@ -152,7 +161,30 @@ function toReveal(state: HuntState, now: number): HuntState {
   };
 }
 
+/** One device: say how the go went before the device is passed on. */
+function summarizeTurn(state: HuntState, playerId: string): Pick<HuntState, "lastTurn" | "turnSeq"> {
+  const g = state.grids[playerId];
+  const r = score(g);
+  const seq = state.turnSeq + 1;
+  const all = g.found.length === g.targets;
+  const detail = [r.bonus ? `+${r.bonus} finish bonus` : "", g.wrong.length ? `${g.wrong.length} wrong` : "", !all && !g.stopped ? "time ran out" : ""]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    turnSeq: seq,
+    lastTurn: {
+      id: `h${seq}`,
+      playerId,
+      title: all ? `Found all ${g.targets}!` : `Found ${g.found.length} of ${g.targets}`,
+      detail: detail || undefined,
+      points: r.points,
+      outcome: all ? "good" : "miss",
+    },
+  };
+}
+
 function afterLocalTurn(state: HuntState, now: number): HuntState {
+  if (state.turn) state = { ...state, ...summarizeTurn(state, state.turn) };
   const turn = nextAnswerer(state.players, (id) => state.done.includes(id) || state.skipped.includes(id));
   if (!turn) return toReveal(state, now);
   return { ...state, turn, phaseStartedAt: now, phaseEndsAt: now + state.config.roundSeconds * 1000 };
@@ -164,8 +196,8 @@ function advanceFromReveal(state: HuntState, now: number): HuntState {
 }
 
 function gridView(g: Grid): HuntGridView {
-  const { rule, side, tiles, found, wrong, targets, penalty } = g;
-  return { rule, side, tiles, found, wrong, targets, penalty, finished: g.finishOrder !== null || found.length === targets };
+  const { rule, side, tiles, found, wrong, targets, penalty, stopped } = g;
+  return { rule, side, tiles, found, wrong, targets, penalty, stopped, finished: g.finishOrder !== null || stopped || found.length === targets };
 }
 
 export class ColorHuntModule implements GameModule<HuntConfig, HuntState, HuntView> {
@@ -199,6 +231,8 @@ export class ColorHuntModule implements GameModule<HuntConfig, HuntState, HuntVi
       done: [],
       history: [],
       rng: ctx.seed,
+      lastTurn: null,
+      turnSeq: 0,
     };
     return startRound(base, ctx.now);
   }
@@ -209,9 +243,21 @@ export class ColorHuntModule implements GameModule<HuntConfig, HuntState, HuntVi
     if (state.phase !== "hunt") return { ok: false, reason: "notNow", message: "Wait for the next round." };
     if (state.local && state.turn !== actorId) return { ok: false, reason: "notYourTurn", message: "It's someone else's go." };
     const grid = state.grids[actorId];
+    if (!grid) return { ok: false, reason: "badTile", message: "You aren't hunting this round." };
+    const finishedAlready = grid.finishOrder !== null || grid.stopped;
+
+    // "I'm done": stop now and keep what was found (no finish bonus)
+    if (parsed.data.type === "done") {
+      if (finishedAlready) return { ok: true, state };
+      const updated: HuntState = { ...state, grids: { ...state.grids, [actorId]: { ...grid, stopped: true } } };
+      if (state.local) return { ok: true, state: afterLocalTurn({ ...updated, done: [...updated.done, actorId] }, ctx.now) };
+      const allDone = state.players.every((p) => updated.grids[p.id].finishOrder !== null || updated.grids[p.id].stopped);
+      return { ok: true, state: allDone ? toReveal(updated, ctx.now) : updated };
+    }
+    if (finishedAlready) return { ok: true, state };
     const { index } = parsed.data;
-    if (!grid || index >= grid.tiles.length) return { ok: false, reason: "badTile", message: "Tap a tile on your grid." };
-    if (grid.found.length === grid.targets || grid.found.includes(index) || grid.wrong.includes(index)) {
+    if (index >= grid.tiles.length) return { ok: false, reason: "badTile", message: "Tap a tile on your grid." };
+    if (grid.found.includes(index) || grid.wrong.includes(index)) {
       return { ok: true, state };
     }
 
@@ -229,7 +275,9 @@ export class ColorHuntModule implements GameModule<HuntConfig, HuntState, HuntVi
     if (state.local) {
       return { ok: true, state: finished ? afterLocalTurn({ ...updated, done: [...updated.done, actorId] }, ctx.now) : updated };
     }
-    if (state.players.every((p) => updated.grids[p.id].finishOrder !== null)) updated = toReveal(updated, ctx.now);
+    if (state.players.every((p) => updated.grids[p.id].finishOrder !== null || updated.grids[p.id].stopped)) {
+      updated = toReveal(updated, ctx.now);
+    }
     return { ok: true, state: updated };
   }
 
@@ -329,6 +377,10 @@ export class ColorHuntModule implements GameModule<HuntConfig, HuntState, HuntVi
 
   renamePlayer(state: HuntState, playerId: string, name: string): HuntState {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, name } : p)) };
+  }
+
+  lastTurn(state: HuntState): TurnSummary | null {
+    return state.local ? state.lastTurn : null;
   }
 
   playerOnTurn(state: HuntState): string | null {

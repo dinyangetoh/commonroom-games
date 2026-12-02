@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalRoom, LOCAL_DEVICE } from "@/engine/local-room";
-import { INTRO_MS, Room, type RoomCallbacks, type RoomOptions } from "@/engine/room";
+import { INTERLUDE_MS, INTRO_MS, Room, type RoomCallbacks, type RoomOptions } from "@/engine/room";
 import { RoomManager } from "@/engine/room-manager";
 import { assignRoles, championsTable, sessionPointsFor } from "@/engine/session";
 import type { GameModule, GameRegistry, RoomSnapshot } from "@/engine/types";
@@ -220,6 +220,7 @@ describe("Engine running WordShift", () => {
     expect(room.playerAction("ada", { type: "submit", word: "GOLD" }).ok).toBe(false);
     expect(room.playerAction("mum", { type: "submit", word: "GOLD" }).ok).toBe(true);
     expect(view(room).ladder.at(-1)?.word).toBe("GOLD");
+    vi.advanceTimersByTime(INTERLUDE_MS + 10); // the room sees the last go before the next turn
 
     // Malformed actions are rejected by the module, not the engine
     expect(room.playerAction("ada", { type: "explode" })).toMatchObject({ ok: false, reason: "badAction" });
@@ -237,6 +238,7 @@ describe("Engine running WordShift", () => {
     room.abandonGame("mum");
     start(room, "mum", "wordshift");
     expect(room.playerAction("mum", { type: "submit", word: "GOLD" }).ok).toBe(true);
+    vi.advanceTimersByTime(INTERLUDE_MS + 10); // the room sees the last go before the next turn
     expect(room.playerAction("ada", { type: "submit", word: "GOLB" }).ok).toBe(true);
     expect(view(room).players.find((p) => p.id === mumId)?.validWords).toBe(1);
     expect(view(room).players.find((p) => p.id === adaId)?.validWords).toBe(1);
@@ -295,6 +297,7 @@ describe("Engine running WordShift", () => {
     expect(view(room).players.map((p) => p.name)).toEqual(["Dad", "Tobi", "Mum"]);
 
     room.playerAction("dad", { type: "submit", word: "GOLD" }); // Dad
+    vi.advanceTimersByTime(INTERLUDE_MS + 10); // the room sees the last go before the next turn
     // Tobi's turn: Dad's phone submits without naming him, and the engine acts for him
     expect(room.playerAction("dad", { type: "submit", word: "GOOD" }).ok).toBe(true);
     expect(view(room).ladder.at(-1)?.playerId).toBe(room.players.find((p) => p.name === "Tobi")?.id);
@@ -305,10 +308,38 @@ describe("Engine running WordShift", () => {
     const { room, manager, mumId, adaId } = wordShiftRoom({ end: { kind: "words", value: 2 } });
     start(room, "mum");
     expect(room.playerAction("mum", { type: "submit", word: "GOLD" }).ok).toBe(true);
+    vi.advanceTimersByTime(INTERLUDE_MS + 10); // the room sees the last go before the next turn
     expect(room.playerAction("ada", { type: "pass" }).ok).toBe(true);
+    vi.advanceTimersByTime(INTERLUDE_MS + 10); // the room sees the last go before the next turn
     expect(room.playerAction("mum", { type: "submit", word: "GOAD" }).ok).toBe(true);
     expect(room.phase).toBe("GAME_OVER");
     expect(room.session.points).toEqual({ [mumId]: 10, [adaId]: 7 });
+    manager.dispose();
+  });
+});
+
+describe("Turn results", () => {
+  beforeAll(() => initServerDictionaries());
+  beforeEach(() => vi.useFakeTimers({ now: 7_000_000 }));
+  afterEach(() => vi.useRealTimers());
+
+  it("shows how each go went, and holds the next player's clock for a moment on phones", () => {
+    const { room, manager, mumId, adaId } = wordShiftRoom({ turnSeconds: 30 });
+    start(room, "mum");
+    expect(room.playerAction("mum", { type: "submit", word: "GOLD" }).ok).toBe(true);
+    const snap = room.toSnapshot();
+    expect(snap.lastTurn).toMatchObject({ playerId: mumId, title: "GOLD", tiles: "GOLD", outcome: "good" });
+    expect(snap.lastTurn!.points).toBeGreaterThan(0);
+    expect(snap.interludeUntil).toBe(Date.now() + INTERLUDE_MS);
+
+    // Ada can't play during the pause, and her clock doesn't start until it's over
+    expect(room.playerAction("ada", { type: "submit", word: "GOLF" })).toMatchObject({ reason: "interlude" });
+    const turnEndsAt = view(room).turnEndsAt!;
+    vi.advanceTimersByTime(INTERLUDE_MS + 10);
+    expect(room.toSnapshot().interludeUntil).toBeNull();
+    expect(view(room).turnEndsAt).toBeGreaterThanOrEqual(turnEndsAt + INTERLUDE_MS);
+    expect(room.playerAction("ada", { type: "pass" }).ok).toBe(true);
+    expect(room.toSnapshot().lastTurn).toMatchObject({ playerId: adaId, title: "Passed", outcome: "miss" });
     manager.dispose();
   });
 });

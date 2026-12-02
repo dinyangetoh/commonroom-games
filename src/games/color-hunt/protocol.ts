@@ -19,7 +19,10 @@ export interface HuntGridView {
   found: number[];
   wrong: number[];
   targets: number;
+  /** Found them all, or tapped "I'm done" */
   finished: boolean;
+  /** Stopped early with "I'm done" */
+  stopped: boolean;
   /** Little and Junior players lose nothing for a wrong tap */
   penalty: boolean;
 }
@@ -40,7 +43,8 @@ export interface HuntView {
 }
 
 export type HuntSnapshot = RoomSnapshot<HuntConfig, HuntView>;
-export type HuntAction = { type: "tap"; index: number };
+/** "done": stop hunting now and keep what you've found (no finish bonus). */
+export type HuntAction = { type: "tap"; index: number } | { type: "done" };
 export type HuntHostCommand = { type: "next" };
 
 export const COLOUR_WORD: Record<HuntColour, string> = { red: "RED", blue: "BLUE", yellow: "YELLOW", green: "GREEN", purple: "PURPLE" };

@@ -10,6 +10,7 @@ import type {
   Placement,
   Preset,
   PresetChoice,
+  TurnSummary,
 } from "@/engine/types";
 import {
   applyMove,
@@ -24,6 +25,7 @@ import {
   type WordLength,
   type AgeGroup as WordShiftAgeGroup,
   type GameConfig,
+  type GameEvent,
   type GameState,
   type Move,
 } from "./core";
@@ -34,6 +36,42 @@ import type { PendingChallenge, WordShiftAction, WordShiftHostCommand, WordShift
 export interface WordShiftRoomState {
   core: GameState;
   pendingChallenge: PendingChallenge | null;
+  /** How the last go went ("Dad: GOLD +15"), shown before the next turn */
+  lastTurn: TurnSummary | null;
+  /** Counts goes, so every summary has its own id */
+  turnSeq: number;
+}
+
+/** Compare the game before and after a move to describe the go that just ended (if one did). */
+function summarize(prev: GameState, next: GameState, move: Move, events: readonly GameEvent[], seq: number): TurnSummary | null {
+  const id = `t${seq}`;
+  if (next.ladder.length > prev.ladder.length) {
+    const step = next.ladder[next.ladder.length - 1];
+    if (!step.playerId) return null;
+    return {
+      id,
+      playerId: step.playerId,
+      title: step.word,
+      tiles: step.word,
+      detail: step.bonuses?.length ? step.bonuses.join(" · ") : undefined,
+      points: step.points,
+      outcome: "good",
+    };
+  }
+  const turnMoved = prev.turnIndex !== next.turnIndex || prev.round !== next.round || prev.status !== next.status;
+  const who = prev.players[prev.turnIndex];
+  if (!turnMoved || !who || prev.config.mode === "fastest") return null;
+  const exploded = events.some((e) => e.type === "bombExploded");
+  const title = exploded
+    ? "BOOM! The bomb went off"
+    : move.type === "pass"
+      ? "Passed"
+      : move.type === "timeout"
+        ? prev.config.mode === "sprint"
+          ? "Sprint over!"
+          : "Time ran out"
+        : "Out of tries";
+  return { id, playerId: who.id, title, points: null, outcome: "miss" };
 }
 
 /** Kept between games in the same room: words the host has approved. */
@@ -142,6 +180,8 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
     return {
       core: createGame({ ...effectiveConfig, coop }, players, dict, seed, ctx.now),
       pendingChallenge: null,
+      lastTurn: null,
+      turnSeq: 0,
     };
   }
 
@@ -157,17 +197,27 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
     clearChallenge: boolean
   ): ModuleResult<WordShiftRoomState> {
     const res = applyMove(state.core, move, this.dictFor(state.core.config, customWords));
+    const withSummary = (core: GameState, events: readonly GameEvent[]) => {
+      const seq = state.turnSeq + 1;
+      const summary = summarize(state.core, core, move, events, seq);
+      return summary ? { lastTurn: summary, turnSeq: seq } : { lastTurn: state.lastTurn, turnSeq: state.turnSeq };
+    };
     if (!res.ok) {
       return {
         ok: false,
         reason: res.reason,
         message: res.message,
-        state: res.state ? { ...state, core: res.state } : undefined,
+        // A wrong word can still end the turn (out of tries)
+        state: res.state ? { ...state, core: res.state, ...withSummary(res.state, []) } : undefined,
       };
     }
     return {
       ok: true,
-      state: { core: res.state, pendingChallenge: clearChallenge ? null : state.pendingChallenge },
+      state: {
+        core: res.state,
+        pendingChallenge: clearChallenge ? null : state.pendingChallenge,
+        ...withSummary(res.state, res.events),
+      },
       events: res.events,
     };
   }
@@ -292,6 +342,10 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
       sorted,
       (a, b) => a.score === b.score && a.validWords === b.validWords && avg(a) === avg(b)
     );
+  }
+
+  lastTurn(state: WordShiftRoomState): TurnSummary | null {
+    return state.lastTurn;
   }
 
   playerOnTurn(state: WordShiftRoomState): string | null {

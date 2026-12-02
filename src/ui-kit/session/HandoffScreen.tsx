@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import type { PublicRoomPlayer } from "@/engine/types";
+import type { PublicRoomPlayer, TurnSummary } from "@/engine/types";
 import { speakText } from "@/lib/speech";
 import { Avatar } from "../Avatar";
 import { pastelFor } from "../people";
+import { TurnResult } from "./TurnResult";
 
 /** One device: "Pass to Ada". The clock waits until she taps I'm ready. */
 export function HandoffScreen({
@@ -13,12 +14,17 @@ export function HandoffScreen({
   context,
   onReady,
   speak,
+  lastTurn,
+  lastPlayer,
 }: {
   player: PublicRoomPlayer;
   helpers: PublicRoomPlayer[];
   context: string;
   onReady: () => void;
   speak?: boolean;
+  /** How the go before went, so its player sees the result before passing the device on */
+  lastTurn?: TurnSummary | null;
+  lastPlayer?: PublicRoomPlayer;
 }) {
   useEffect(() => {
     if (speak) speakText(`Pass to ${player.name}.`);
@@ -26,11 +32,16 @@ export function HandoffScreen({
 
   return (
     <section
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 px-6 text-center text-ink-fixed"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-6 text-center text-ink-fixed"
       style={{ background: pastelFor(player.id) }}
     >
+      {lastTurn && lastTurn.playerId !== player.id && (
+        <div className="w-full max-w-sm">
+          <TurnResult summary={lastTurn} player={lastPlayer} variant="handoff" />
+        </div>
+      )}
       <p className="font-bold uppercase tracking-widest opacity-80">{context}</p>
-      <Avatar avatar={player.avatar} colorKey={player.id} size={200} className="bg-white/40" />
+      <Avatar avatar={player.avatar} colorKey={player.id} size={lastTurn ? 140 : 200} className="bg-white/40" />
       <h1 className="font-display text-[46px] font-extrabold leading-none">Pass to {player.name}</h1>
       {helpers.length > 0 && (
         <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#2E2420] bg-white/60 px-3 py-1.5 font-bold">

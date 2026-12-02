@@ -58,7 +58,10 @@ export function ColorHuntController({ client }: { client: RoomClient }) {
         {grid.finished ? (
           <div className="sb-card flex flex-col items-center gap-2 p-6 text-center">
             <Check className="h-14 w-14 text-a-ooo" strokeWidth={3} />
-            <p className="font-display text-3xl font-extrabold">You found them all!</p>
+            <p className="font-display text-3xl font-extrabold">
+              {grid.stopped && grid.found.length < grid.targets ? `Done! You found ${grid.found.length} of ${grid.targets}` : "You found them all!"}
+            </p>
+            {!local && <p className="text-muted">Waiting for everyone else to finish…</p>}
             {progress?.finishOrder !== null && progress.finishOrder < 3 && (
               <p className="text-lg font-bold">
                 {ORDINAL[progress.finishOrder]} to finish · +{[5, 3, 1][progress.finishOrder]} bonus
@@ -98,6 +101,15 @@ export function ColorHuntController({ client }: { client: RoomClient }) {
               );
             })}
           </div>
+        )}
+        {!grid.finished && (
+          <button
+            type="button"
+            onClick={() => controls.action({ type: "done" }, hunter.id)}
+            className="sb-button min-h-[60px] bg-a-hunt text-xl text-on-accent"
+          >
+            I&apos;m done
+          </button>
         )}
       </section>
     );
