@@ -80,7 +80,8 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minAge: "little",
     ageLabel: "4+",
     pattern: "showHideAnswer",
-    status: "coming-soon",
+    href: "/host?game=spot-the-missing",
+    status: "ready",
     minutes: 5,
     howToPlay: {
       steps: [

@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import type { GameEventLike, PresetChoice, RoomSnapshot } from "@/engine/types";
 import type { RoomClient } from "@/ui-kit/session/room-client";
 import { oddOneOutUi } from "./odd-one-out/ui";
+import { spotUi } from "./spot-the-missing/ui";
 import { wordShiftUi } from "./wordshift/ui";
 
 /** The screens each game brings; the suite shell supplies everything around them. */
@@ -28,4 +29,5 @@ export interface GameUi {
 export const GAME_UI: Record<string, GameUi> = {
   wordshift: wordShiftUi,
   "odd-one-out": oddOneOutUi,
+  "spot-the-missing": spotUi,
 };
