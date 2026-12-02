@@ -16,6 +16,8 @@ export interface SpotRoundResult {
 /** During "answer" the scene has a null slot and nothing names the missing picture. */
 export interface SpotView {
   phase: "look" | "answer" | "reveal" | "finished";
+  /** One device with its own scene per player: each go is looked at and revealed on its own */
+  perTurn: boolean;
   round: number;
   totalRounds: number;
   sceneName: string;
@@ -29,7 +31,14 @@ export interface SpotView {
   answeredIds: string[];
   turn: string | null;
   players: Array<{ id: string; name: string; avatar: string; ageGroup: string; score: number }>;
-  reveal: { missingId: string; results: Record<string, SpotRoundResult> } | null;
+  reveal: {
+    /** Whose go this reveal is for (null: everyone's) */
+    forPlayer: string | null;
+    /** False while the same scene passes on to the next player ("retry") */
+    showAnswer: boolean;
+    missingId: string | null;
+    results: Record<string, SpotRoundResult>;
+  } | null;
 }
 
 export type SpotSnapshot = RoomSnapshot<SpotConfig, SpotView>;

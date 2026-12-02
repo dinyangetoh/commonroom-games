@@ -41,7 +41,8 @@ export function SpotController({ client }: { client: RoomClient }) {
     return (
       <section className="mx-auto flex max-w-2xl flex-col gap-4">
         <GameHeader game={entry} subtitle={subtitle} endsAt={game.phaseEndsAt} totalSeconds={snapshot.config.lookSeconds} paused={snapshot.paused} />
-        <PromptCard text="Remember everything!" speak={speak} speakKey={`look-${game.round}`} accentClass={ACCENT} />
+        {game.perTurn && answerer && <PlayerBanner player={answerer} helpers={[]} text={`${answerer.name}, look closely!`} />}
+        <PromptCard text="Remember everything!" speak={speak} speakKey={`look-${game.round}-${answerer?.id}`} accentClass={ACCENT} />
         {hasTv && !local ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
             <Eye className="h-20 w-20 text-a-spot" />
@@ -81,8 +82,34 @@ export function SpotController({ client }: { client: RoomClient }) {
   }
 
   if (game.phase === "reveal" && game.reveal) {
-    const { missingId, results } = game.reveal;
-    const shown = local ? snapshot.players.filter((p) => p.role === "player") : playing;
+    const { missingId, results, forPlayer, showAnswer } = game.reveal;
+    const everyone = local ? snapshot.players.filter((p) => p.role === "player") : playing;
+    const shown = forPlayer ? everyone.filter((p) => p.id === forPlayer) : everyone;
+    // One device, per turn: who has the next go this round
+    const nextUp = game.perTurn ? everyone.find((p) => !game.answeredIds.includes(p.id)) : undefined;
+    const nextLabel = nextUp ? `Pass to ${nextUp.name}` : game.round >= game.totalRounds ? "Finish" : "Next round";
+    const goer = snapshot.players.find((p) => p.id === forPlayer);
+
+    if (!showAnswer || !missingId) {
+      return (
+        <section className="mx-auto flex max-w-2xl flex-col gap-4">
+          <GameHeader game={entry} subtitle={subtitle} endsAt={game.phaseEndsAt} totalSeconds={3} />
+          <div className="sb-card flex flex-col items-center gap-3 p-6 text-center">
+            {goer && <Avatar avatar={goer.avatar} colorKey={goer.id} size={72} />}
+            <p className="font-display text-3xl font-extrabold">Not quite{goer ? `, ${goer.name}` : ""}!</p>
+            {nextUp && (
+              <p className="text-lg">
+                Pass it to <strong>{nextUp.name}</strong>: the same pictures, moved around. Can they spot what&apos;s missing?
+              </p>
+            )}
+          </div>
+          <button type="button" onClick={() => controls.host({ type: "next" })} className="sb-button min-h-[60px] bg-inverse text-xl text-on-inverse">
+            {nextLabel}
+          </button>
+        </section>
+      );
+    }
+
     return (
       <section className="mx-auto flex max-w-2xl flex-col gap-4">
         <GameHeader game={entry} subtitle={`${subtitle} · the answer`} endsAt={game.phaseEndsAt} totalSeconds={snapshot.config.revealSeconds} />
@@ -93,6 +120,13 @@ export function SpotController({ client }: { client: RoomClient }) {
             <p className="font-display text-3xl font-bold">{pictureLabel(missingId)}</p>
           </div>
         </div>
+        {(!hasTv || local) && game.gapIndex !== null && (
+          <SceneGrid
+            slots={game.scene.map((sl, i) => (i === game.gapIndex ? { ...sl, itemId: missingId } : sl))}
+            size={game.scene.length > 6 ? 56 : 68}
+            highlightIndex={game.gapIndex}
+          />
+        )}
         <div className="flex flex-wrap justify-center gap-2">
           {shown.map((p) => {
             const r = results[p.id];
@@ -104,9 +138,9 @@ export function SpotController({ client }: { client: RoomClient }) {
             );
           })}
         </div>
-        {isHost && (
+        {(isHost || local) && (
           <button type="button" onClick={() => controls.host({ type: "next" })} className="sb-button min-h-[60px] bg-inverse text-xl text-on-inverse">
-            {game.round >= game.totalRounds ? "Finish" : "Next round"}
+            {nextLabel}
           </button>
         )}
         {!local && <ReactionBar onReact={controls.react} />}

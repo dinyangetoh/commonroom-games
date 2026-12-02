@@ -37,7 +37,7 @@ function playToEnd(room: Room, people: Record<string, string>) {
         const s = room.gameState as SpotState;
         if (s.phase === "look") vi.advanceTimersByTime(s.config.lookSeconds * 1000 + 100);
         else if (s.phase === "answer") {
-          for (const p of playing()) room.playerAction(socketOf(p.id), { type: "answer", choiceId: s.rounds[s.round].missingId }, p.id);
+          for (const p of playing()) room.playerAction(socketOf(p.id), { type: "answer", choiceId: s.scene.missingId }, p.id);
         } else room.hostCommand(people.dad, { type: "next" });
         break;
       }
