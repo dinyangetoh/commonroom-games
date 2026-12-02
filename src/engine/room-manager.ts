@@ -1,6 +1,7 @@
 import { generateRoomCode } from "@/lib/safety";
+import { validateConfigs } from "./configs";
 import { Room, type RoomCallbacks } from "./room";
-import type { GameRegistry, Preset, SetupType } from "./types";
+import type { GameRegistry, Preset, ScoringStyle, SetupType } from "./types";
 
 const ROOM_EXPIRE_MS = 2 * 60 * 60 * 1000; // 2 hours of inactivity
 
@@ -18,16 +19,32 @@ export class RoomManager {
   }
 
   createRoom(
-    params: { gameId: string; preset: Preset; setupType: SetupType; config?: unknown },
+    params: {
+      playlist: string[];
+      difficulty: Preset;
+      setupType: SetupType;
+      scoring?: ScoringStyle;
+      /** Untrusted per-game overrides from the host, by game id */
+      configs?: Record<string, unknown>;
+    },
     callbacks: RoomCallbacks
   ): { ok: true; room: Room } | { ok: false; error: string } {
-    const module = this.games.get(params.gameId);
-    if (!module) return { ok: false, error: "That game isn't available." };
-    const config = module.createConfig(params.preset, params.config ?? {});
-    if (!config.ok) return { ok: false, error: config.error };
+    const configs = validateConfigs(this.games, params.playlist, params.difficulty, params.configs);
+    if (!configs.ok) return configs;
 
     const code = generateRoomCode(new Set(this.rooms.keys()));
-    const room = new Room(code, module, config.config, params.setupType, callbacks);
+    const room = new Room(
+      code,
+      this.games,
+      {
+        setupType: params.setupType,
+        difficulty: params.difficulty,
+        playlist: params.playlist,
+        scoring: params.scoring,
+        configs: configs.configs,
+      },
+      callbacks
+    );
     this.rooms.set(code, room);
     return { ok: true, room };
   }
@@ -48,7 +65,8 @@ export class RoomManager {
   getStats() {
     let totalPlayers = 0;
     for (const room of this.rooms.values()) {
-      totalPlayers += room.seats.filter((s) => s.connected).length;
+      const connected = new Set(room.devices.filter((d) => d.connected).map((d) => d.id));
+      totalPlayers += room.players.filter((p) => connected.has(p.deviceId)).length;
     }
     return {
       activeRooms: this.rooms.size,
@@ -77,3 +95,4 @@ export class RoomManager {
     this.rooms.clear();
   }
 }
+

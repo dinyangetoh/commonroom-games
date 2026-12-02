@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createConfigFromPreset } from "@/games/wordshift/core";
 import { generateRoomCode, isBlockedText, RateLimiter, sanitizeNickname } from "@/lib/safety";
 import { Room } from "@/engine/room";
-import { wordShiftModule } from "@/games/wordshift/module";
+import { gameRegistry } from "@/games/registry.server";
 import { initServerDictionaries } from "@/games/wordshift/dictionary-server";
 
 initServerDictionaries();
@@ -37,13 +36,12 @@ describe("Safety module", () => {
 });
 
 describe("Room engine", () => {
-  it("supports join, shared child seat, reconnect via token, and host migration", () => {
+  it("keeps devices and players apart: shared phones, reconnect by device token, host migration", () => {
     const snapshots: number[] = [];
     const room = new Room(
       "KMBT",
-      wordShiftModule,
-      createConfigFromPreset("normal", { startWord: "COLD" }),
-      "phones",
+      gameRegistry,
+      { setupType: "phones", difficulty: "normal", playlist: ["wordshift"] },
       {
         onStateChange: () => snapshots.push(Date.now()),
         onGameEvents: () => {},
@@ -51,48 +49,37 @@ describe("Room engine", () => {
       }
     );
 
-    const hostJoin = room.joinPlayer({
-      socketId: "sock-1",
-      name: "Mum",
-      avatar: "🦉",
-      ageGroup: "adult",
-    });
-    expect(hostJoin.ok).toBe(true);
-    if (!hostJoin.ok) return;
-    expect(hostJoin.seat.isHost).toBe(true);
+    const mum = room.joinPlayer({ socketId: "sock-1", name: "Mum", avatar: "🦉", ageGroup: "adult" });
+    expect(mum.ok).toBe(true);
+    if (!mum.ok) return;
+    expect(mum.player.isHost).toBe(true);
 
-    // Mum adds Ada on her shared phone
-    const childJoin = room.addSharedPlayer("sock-1", {
-      name: "Ada",
-      avatar: "🦊",
-      ageGroup: "junior",
-    });
-    expect(childJoin.ok).toBe(true);
+    // Mum adds Ada on her phone: one device, two players
+    const ada = room.addPlayer("sock-1", { name: "Ada", avatar: "🦊", ageGroup: "little" });
+    expect(ada.ok).toBe(true);
+    if (!ada.ok) return;
+    expect(ada.player.deviceId).toBe(mum.device.id);
+    expect(room.controlledBy("sock-1").map((p) => p.name)).toEqual(["Mum", "Ada"]);
 
     // Dad joins on his own phone
-    const dadJoin = room.joinPlayer({
-      socketId: "sock-2",
-      name: "Dad",
-      avatar: "🦁",
-      ageGroup: "adult",
-    });
-    expect(dadJoin.ok).toBe(true);
-    if (!dadJoin.ok) return;
+    const dad = room.joinPlayer({ socketId: "sock-2", name: "Dad", avatar: "🦁", ageGroup: "adult" });
+    expect(dad.ok).toBe(true);
+    if (!dad.ok) return;
+    expect(room.toSnapshot().devices).toHaveLength(2);
 
-    // Mum disconnects -> host controls migrate to Dad
+    // Mum's phone drops: host controls move to Dad
     room.handleDisconnect("sock-1");
-    expect(room.getHostSeat()?.id).toBe(dadJoin.seat.id);
+    expect(room.getHost()?.id).toBe(dad.player.id);
+    expect(room.toSnapshot().players.find((p) => p.id === ada.player.id)?.connected).toBe(false);
 
-    // Mum reconnects with her token and gets her seat back
-    const reconn = room.joinPlayer({
-      socketId: "sock-1b",
-      playerToken: hostJoin.seat.token,
-    });
-    expect(reconn.ok).toBe(true);
-    if (reconn.ok) {
-      expect(reconn.reconnected).toBe(true);
-      expect(reconn.seat.id).toBe(hostJoin.seat.id);
+    // Mum's phone reconnects with its token and gets both its players back
+    const back = room.joinPlayer({ socketId: "sock-1b", deviceToken: mum.device.token });
+    expect(back.ok).toBe(true);
+    if (back.ok) {
+      expect(back.reconnected).toBe(true);
+      expect(back.player.id).toBe(mum.player.id);
     }
+    expect(room.controlledBy("sock-1b")).toHaveLength(2);
 
     room.clearTimers();
     expect(snapshots.length).toBeGreaterThan(0);

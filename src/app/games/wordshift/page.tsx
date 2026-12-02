@@ -42,7 +42,7 @@ export default function HomePage() {
     e.preventDefault();
     const cleaned = joinCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (cleaned.length >= 3) {
-      router.push(`/r/${cleaned}`);
+      router.push(`/play/${cleaned}`);
     }
   };
 
@@ -75,14 +75,14 @@ export default function HomePage() {
               {/* Primary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  href="/play/local"
+                  href="/host?setup=local&game=wordshift"
                   className="inline-flex items-center gap-2 rounded-2xl bg-a-ws px-6 py-3.5 font-display text-lg font-bold text-on-accent tile-bevel-active hover:bg-a-ws transition active:translate-y-0.5"
                 >
                   <Smartphone className="h-5 w-5" />
                   Pass &amp; Play
                 </Link>
                 <Link
-                  href="/play/online"
+                  href="/host?game=wordshift"
                   className="inline-flex items-center gap-2 rounded-2xl bg-inverse px-6 py-3.5 font-display text-lg font-bold text-on-accent tile-bevel hover:opacity-90 transition active:translate-y-0.5"
                 >
                   <Users className="h-5 w-5" />
@@ -178,7 +178,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link
-              href="/play/local"
+              href="/host?setup=local&game=wordshift"
               className="group rounded-3xl border border-track bg-card p-5 hover:border-a-ws transition space-y-2.5"
             >
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-a-ws/12 text-a-ws">
@@ -194,7 +194,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/play/online?setup=phones"
+              href="/host?setup=phones&game=wordshift"
               className="group rounded-3xl border border-track bg-card p-5 hover:border-ink transition space-y-2.5"
             >
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-a-hunt/12 text-a-hunt">
@@ -210,7 +210,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/play/online?setup=tv"
+              href="/host?setup=tv&game=wordshift"
               className="group rounded-3xl border border-track bg-card p-5 hover:border-a-ooo transition space-y-2.5"
             >
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-a-ooo/15 text-a-ooo">

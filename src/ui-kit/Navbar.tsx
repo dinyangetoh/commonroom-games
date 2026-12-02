@@ -7,12 +7,12 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 
 const WORDSHIFT_LINKS = [
-  { href: "/play/local", label: "One Device", icon: Smartphone, match: (p: string) => p === "/play/local" },
+  { href: "/games/wordshift", label: "WordShift", icon: Smartphone, match: (p: string) => p === "/games/wordshift" },
   {
-    href: "/play/online",
-    label: "Online Room",
+    href: "/host?game=wordshift",
+    label: "Play together",
     icon: Users,
-    match: (p: string) => p === "/play/online" || p.startsWith("/r/"),
+    match: (p: string) => p.startsWith("/host"),
   },
   { href: "/solo", label: "Solo", icon: Flame, match: (p: string) => p.startsWith("/solo") },
   { href: "/words", label: "Words", icon: BookOpen, match: (p: string) => p === "/words" },

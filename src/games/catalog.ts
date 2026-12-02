@@ -17,6 +17,10 @@ export interface GameCatalogEntry {
   ageLabel: string;
   pattern: RoundPattern;
   status: "ready" | "coming-soon";
+  /** Rough length of one game, for the playlist */
+  minutes: number;
+  /** The 10-second intro: three pictured steps and one spoken line */
+  howToPlay: { steps: ReadonlyArray<{ icon: string; text: string }>; spoken: string };
   /** Where the game's own page lives while the game-night flow is being built */
   href?: string;
 }
@@ -33,6 +37,15 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     ageLabel: "6+",
     pattern: "turns",
     status: "ready",
+    minutes: 8,
+    howToPlay: {
+      steps: [
+        { icon: "🔤", text: "Look at the word" },
+        { icon: "☝️", text: "Change one letter" },
+        { icon: "✨", text: "Make a new word and pass it on" },
+      ],
+      spoken: "WordShift! Change one letter to make a new word, then pass it on.",
+    },
     href: "/games/wordshift",
   },
   {
@@ -46,6 +59,15 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     ageLabel: "4+",
     pattern: "simultaneous",
     status: "coming-soon",
+    minutes: 6,
+    howToPlay: {
+      steps: [
+        { icon: "👀", text: "Look at the pictures" },
+        { icon: "👆", text: "Tap the one that doesn't belong" },
+        { icon: "🗣️", text: "Tell the room why!" },
+      ],
+      spoken: "Odd One Out! Tap the picture that doesn't belong, then tell the room why.",
+    },
   },
   {
     id: "spot-the-missing",
@@ -58,9 +80,20 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     ageLabel: "4+",
     pattern: "showHideAnswer",
     status: "coming-soon",
+    minutes: 5,
+    howToPlay: {
+      steps: [
+        { icon: "👀", text: "Look closely" },
+        { icon: "🙈", text: "Something disappears" },
+        { icon: "👆", text: "Tap what was missing" },
+      ],
+      spoken: "Spot the Missing Piece! Look closely. Something will disappear. Tap what was missing.",
+    },
   },
 ];
 
 export function getCatalogEntry(id: string): GameCatalogEntry | undefined {
   return GAME_CATALOG.find((g) => g.id === id);
 }
+
+export const READY_GAMES = GAME_CATALOG.filter((g) => g.status === "ready");

@@ -12,7 +12,7 @@ import {
   type GameState,
   type WordPack,
 } from "@/games/wordshift/core";
-import { wordShiftModule } from "@/games/wordshift/module";
+import { wordShiftModule } from "@/games/wordshift/module.server";
 
 function loadPack(level: "kids" | "everyday" | "full", length: 3 | 4 | 5 | 6): WordPack {
   const packPath = path.join(process.cwd(), "public", "word-data", `${level}-${length}.json`);

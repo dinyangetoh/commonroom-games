@@ -6,15 +6,19 @@ export const REACTION_EMOJIS = ["👏", "🔥", "😂", "🤯", "🎉", "💡"] 
 export const AgeGroupSchema = z.enum(["little", "junior", "teen", "adult", "pro"]);
 const PresetSchema = z.enum(["easy", "normal", "hard"]);
 
+const GameIdSchema = z.string().min(1).max(40);
+
 export const RoomCreateSchema = z.object({
-  gameId: z.string().min(1).max(40).default("wordshift"),
+  /** Tonight's games, in order */
+  playlist: z.array(GameIdSchema).min(1).max(12).default(["wordshift"]),
   hostName: z.string().min(1).max(24),
   avatar: z.string().min(1).max(8).default("🦊"),
   ageGroup: AgeGroupSchema.default("adult"),
-  preset: PresetSchema.default("normal"),
+  difficulty: PresetSchema.default("normal"),
   setupType: z.enum(["phones", "tv", "remote"]).default("phones"),
-  /** Game-specific overrides; validated by the game module */
-  config: z.unknown().optional(),
+  scoring: z.enum(["solo", "coop"]).default("solo"),
+  /** Game-specific overrides by game id; validated by each game module */
+  configs: z.record(GameIdSchema, z.unknown()).optional(),
 });
 
 export const RoomJoinSchema = z.object({
@@ -22,17 +26,31 @@ export const RoomJoinSchema = z.object({
   name: z.string().min(1).max(24).optional(),
   avatar: z.string().min(1).max(8).optional(),
   ageGroup: AgeGroupSchema.optional(),
-  playerToken: z.string().max(128).optional(),
+  deviceToken: z.string().max(128).optional(),
   asTv: z.boolean().optional(),
 });
 
-export const AddSharedPlayerSchema = z.object({
+export const AddPlayerSchema = z.object({
   name: z.string().min(1).max(24),
   avatar: z.string().min(1).max(8).default("🐼"),
   ageGroup: AgeGroupSchema.default("junior"),
 });
 
+export const SetPlaylistSchema = z.object({
+  playlist: z.array(GameIdSchema).min(1).max(12),
+});
+
+export const SetAnswererSchema = z.object({
+  deviceId: z.string().min(1).max(40),
+  playerId: z.string().min(1).max(40),
+});
+
+export const StartGameSchema = z.object({
+  gameId: GameIdSchema.optional(),
+});
+
 export const RoomUpdateConfigSchema = z.object({
+  gameId: GameIdSchema.optional(),
   preset: z.enum(["easy", "normal", "hard", "custom"]).optional(),
   /** Game-specific overrides; validated by the game module */
   config: z.unknown(),

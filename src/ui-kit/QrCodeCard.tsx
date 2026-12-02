@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import Link from "next/link";
 import { Check, Copy, Monitor, Share2 } from "lucide-react";
+import { ROOM_NAME } from "@/lib/brand";
 
 interface QrCodeCardProps {
   code: string;
@@ -43,8 +44,8 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Join my WordShift room (${code})`,
-          text: `Come play WordShift! Room code: ${code}`,
+          title: `Join ${ROOM_NAME} (${code})`,
+          text: `Come and play! Room code: ${code}`,
           url: joinUrl,
         });
         return;
@@ -128,5 +129,28 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
         )}
       </div>
     </div>
+  );
+}
+
+/** Just the QR code for the join link, on paper (QR codes need a light background). */
+export function JoinQr({ code, size = 260 }: { code: string; size?: number }) {
+  const [dataUrl, setDataUrl] = useState("");
+  useEffect(() => {
+    QRCode.toDataURL(`${window.location.origin}/j/${code}`, {
+      width: size * 2,
+      margin: 1,
+      color: { dark: "#2E2420", light: "#FFFCF5" },
+    })
+      .then(setDataUrl)
+      .catch(() => {});
+  }, [code, size]);
+  return (
+    <span
+      className="sb-card inline-flex items-center justify-center !bg-[#FFFCF5] p-4"
+      style={{ width: size + 32, height: size + 32 }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {dataUrl && <img src={dataUrl} alt={`QR code to join room ${code}`} width={size} height={size} />}
+    </span>
   );
 }

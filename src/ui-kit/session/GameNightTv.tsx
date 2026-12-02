@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getCatalogEntry } from "@/games/catalog";
+import { GAME_UI } from "@/games/ui";
+import { JoinQr } from "../QrCodeCard";
+import { accentFill } from "../tokens";
+import { Logo } from "../Logo";
+import { AwardsList } from "./AwardsList";
+import { ChampionsBoard } from "./ChampionsBoard";
+import { DeviceGroups } from "./DeviceGroups";
+import { GameIntro } from "./GameIntro";
+import { RoomCodeTiles } from "./RoomCodeTiles";
+import type { RoomSnapshot } from "@/engine/types";
+
+/** The big screen for a whole game night. Always the night theme; readable from 3 m. */
+export function GameNightTv({ snapshot, banner }: { snapshot: RoomSnapshot; banner: string | null }) {
+  switch (snapshot.phase) {
+    case "LOBBY":
+      return <TvLobby snapshot={snapshot} />;
+    case "GAME_INTRO": {
+      const game = getCatalogEntry(snapshot.gameId);
+      return game ? (
+        <GameIntro
+          game={game}
+          endsAt={snapshot.introEndsAt}
+          variant="tv"
+          speak
+          gameNumber={`Game ${snapshot.session.games.length + 1}`}
+        />
+      ) : null;
+    }
+    case "PLAYING": {
+      const ui = GAME_UI[snapshot.gameId];
+      return ui ? <ui.Tv snapshot={snapshot} banner={banner} /> : null;
+    }
+    case "GAME_OVER": {
+      const ui = GAME_UI[snapshot.gameId];
+      return (
+        <div className="flex flex-col gap-10 animate-pop">
+          {ui && <ui.GameOverSummary snapshot={snapshot} variant="tv" />}
+          <AwardsList awards={snapshot.awards} variant="tv" />
+        </div>
+      );
+    }
+    case "BETWEEN_GAMES":
+      return <TvBetween snapshot={snapshot} />;
+    case "SESSION_END":
+      return <TvSessionEnd snapshot={snapshot} />;
+  }
+}
+
+function useOrigin() {
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.host), []);
+  return origin;
+}
+
+function TvLobby({ snapshot }: { snapshot: RoomSnapshot }) {
+  const host = useOrigin();
+  const next = getCatalogEntry(snapshot.session.playlist[snapshot.session.nextIndex] ?? snapshot.gameId);
+  return (
+    <div className="grid grid-cols-12 items-start gap-14">
+      <div className="col-span-5 flex flex-col items-center gap-8 text-center">
+        <Logo maxWidth={560} tilt={-1} className="w-full" />
+        <JoinQr code={snapshot.code} size={240} />
+        <p className="text-[30px] text-muted">
+          Scan, or go to <strong className="text-ink">{host}/join</strong> and type
+        </p>
+        <RoomCodeTiles code={snapshot.code} size={96} />
+      </div>
+      <div className="col-span-7 flex flex-col gap-8">
+        <div>
+          <h1 className="font-display text-[80px] font-extrabold leading-none">Join the Common Room!</h1>
+          <p className="mt-4 text-[32px] text-muted">
+            {snapshot.players.length} {snapshot.players.length === 1 ? "player" : "players"} on {snapshot.devices.length}{" "}
+            {snapshot.devices.length === 1 ? "screen" : "screens"}
+          </p>
+        </div>
+        <DeviceGroups devices={snapshot.devices} players={snapshot.players} variant="tv" />
+        {next && <TvUpNext game={next} />}
+      </div>
+    </div>
+  );
+}
+
+function TvUpNext({ game }: { game: NonNullable<ReturnType<typeof getCatalogEntry>> }) {
+  return (
+    <div className="sb-card flex items-center gap-6 p-6">
+      <span className={`sb-tile flex h-24 w-24 items-center justify-center rounded-[28px] text-5xl ${accentFill[game.accent]}`}>
+        {game.icon}
+      </span>
+      <div>
+        <div className="text-[26px] font-bold uppercase tracking-widest text-muted">Up next</div>
+        <div className="font-display text-[54px] font-extrabold leading-tight">{game.title}</div>
+      </div>
+      <span className="ml-auto rounded-full border-2 border-line bg-badge-gold px-5 py-1.5 text-[28px] font-bold text-badge-gold-ink">
+        {game.ageLabel}
+      </span>
+    </div>
+  );
+}
+
+function TvBetween({ snapshot }: { snapshot: RoomSnapshot }) {
+  const { session } = snapshot;
+  const last = session.games.at(-1);
+  const lastGame = last ? getCatalogEntry(last.gameId) : undefined;
+  const next = getCatalogEntry(session.playlist[session.nextIndex] ?? "");
+  const total = session.games.length + Math.max(0, session.playlist.length - session.nextIndex);
+  const helpers = snapshot.players.filter((p) => p.role === "helper");
+
+  return (
+    <div className="grid grid-cols-12 gap-14">
+      <div className="col-span-7 flex flex-col gap-6">
+        <p className="text-[30px] font-bold uppercase tracking-widest text-muted">
+          After game {session.games.length} of {total}
+        </p>
+        <h1 className="font-display text-[96px] font-extrabold leading-none">Tonight&apos;s Champions</h1>
+        <ChampionsBoard points={session.points} players={snapshot.players} lastGame={last?.points} variant="tv" />
+        {helpers.length > 0 && (
+          <p className="text-[26px] text-muted">
+            {helpers.map((h) => h.name).join(" & ")} helped last game, so {helpers.length > 1 ? "they get" : "gets"} no points.
+            Helpers never score.
+          </p>
+        )}
+      </div>
+      <div className="col-span-5 flex flex-col gap-6">
+        {lastGame && <h2 className="font-display text-[44px] font-bold">{lastGame.title} awards</h2>}
+        <div className="[&_ul]:grid-cols-1">
+          <AwardsList awards={snapshot.awards} variant="tv" />
+        </div>
+        {next && <TvUpNext game={next} />}
+      </div>
+    </div>
+  );
+}
+
+function TvSessionEnd({ snapshot }: { snapshot: RoomSnapshot }) {
+  const games = snapshot.session.games.length;
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-10 text-center animate-pop">
+      <div>
+        <p className="text-[30px] font-bold uppercase tracking-widest text-muted">
+          Game night over · {games} {games === 1 ? "game" : "games"}
+        </p>
+        <h1 className="font-display text-[110px] font-extrabold leading-none">Tonight&apos;s Champions</h1>
+      </div>
+      <div className="text-left">
+        <ChampionsBoard points={snapshot.session.points} players={snapshot.players} variant="tv" />
+      </div>
+      <p className="font-display text-[44px] font-bold text-a-spot">Thanks for playing together!</p>
+    </div>
+  );
+}

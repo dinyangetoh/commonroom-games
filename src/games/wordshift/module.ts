@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { rankSorted } from "@/engine/session";
 import type {
   ActionContext,
   AgeGroup,
@@ -6,6 +7,7 @@ import type {
   GameContext,
   GameModule,
   ModuleResult,
+  Placement,
   Preset,
   PresetChoice,
 } from "@/engine/types";
@@ -15,6 +17,11 @@ import {
   createGame,
   createPlayer,
   serializeGameState,
+  sortPlayersByRank,
+  type DictLevel,
+  type Dictionary,
+  type TargetPair,
+  type WordLength,
   type AgeGroup as WordShiftAgeGroup,
   type GameConfig,
   type GameState,
@@ -22,7 +29,6 @@ import {
 } from "./core";
 import { createWordShiftConfig, updateWordShiftConfig } from "./config";
 import type { PendingChallenge, WordShiftAction, WordShiftHostCommand, WordShiftView } from "./protocol";
-import { getServerDictionary, getServerTargets } from "./dictionary-server";
 
 /** WordShift's state inside a room: the core game plus the room-only challenge flow. */
 export interface WordShiftRoomState {
@@ -55,8 +61,13 @@ function toWordShiftAge(age: AgeGroup): WordShiftAgeGroup {
   return age === "little" ? "junior" : age;
 }
 
-function dictFor(config: GameConfig, customWords: string[]) {
-  return getServerDictionary(config.dictionary, config.wordLength, customWords);
+/**
+ * Where word lists come from: files on the server, or packs already loaded in the
+ * browser for one-device play (see `module.local.ts`).
+ */
+export interface WordShiftDictionaries {
+  dictionary(level: DictLevel, length: WordLength, customWords: string[]): Dictionary;
+  targets(length: WordLength, level?: DictLevel): TargetPair[];
 }
 
 function nextCoreDeadline(state: GameState): { at: number; kind: "timeout" | "resolveArena" } | null {
@@ -82,6 +93,8 @@ function nextCoreDeadline(state: GameState): { at: number; kind: "timeout" | "re
 }
 
 export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomState, WordShiftView> {
+  constructor(private readonly words: WordShiftDictionaries) {}
+
   readonly id = "wordshift";
   readonly title = "WordShift";
   readonly accent = "wordshift" as const;
@@ -98,13 +111,13 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
 
   create(config: GameConfig, ctx: GameContext & { seed: number }): WordShiftRoomState {
     const { seed } = ctx;
-    const dict = dictFor(config, customWordsOf(ctx.memory));
+    const dict = this.dictFor(config, customWordsOf(ctx.memory));
 
     let effectiveConfig: GameConfig = { ...config };
     // Auto-pick a Target Ladder pair if target mode has no target word specified
     if (effectiveConfig.mode === "target" && !effectiveConfig.targetWord) {
-      const candidates = getServerTargets(effectiveConfig.wordLength, effectiveConfig.dictionary);
-      const fallback = candidates.length > 0 ? candidates : getServerTargets(effectiveConfig.wordLength);
+      const candidates = this.words.targets(effectiveConfig.wordLength, effectiveConfig.dictionary);
+      const fallback = candidates.length > 0 ? candidates : this.words.targets(effectiveConfig.wordLength);
       if (fallback.length > 0) {
         const picked = fallback[Math.abs(seed) % fallback.length];
         effectiveConfig = {
@@ -116,7 +129,8 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
       }
     }
 
-    const players = ctx.seats.map((seat) =>
+    // Helpers sit with a player and never take a turn
+    const players = ctx.seats.filter((seat) => seat.role === "player").map((seat) =>
       createPlayer({
         id: seat.id,
         name: seat.name,
@@ -124,7 +138,15 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
         ageGroup: toWordShiftAge(seat.ageGroup),
       })
     );
-    return { core: createGame(effectiveConfig, players, dict, seed, ctx.now), pendingChallenge: null };
+    const coop = ctx.scoring === "coop" || effectiveConfig.coop;
+    return {
+      core: createGame({ ...effectiveConfig, coop }, players, dict, seed, ctx.now),
+      pendingChallenge: null,
+    };
+  }
+
+  private dictFor(config: GameConfig, customWords: string[]): Dictionary {
+    return this.words.dictionary(config.dictionary, config.wordLength, customWords);
   }
 
   /** Applies a core move with the room's approved words, wrapping the result. */
@@ -134,7 +156,7 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
     customWords: string[],
     clearChallenge: boolean
   ): ModuleResult<WordShiftRoomState> {
-    const res = applyMove(state.core, move, dictFor(state.core.config, customWords));
+    const res = applyMove(state.core, move, this.dictFor(state.core.config, customWords));
     if (!res.ok) {
       return {
         ok: false,
@@ -258,6 +280,20 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
     return computeAwards(state.core);
   }
 
+  /** Same order as the game-over headline: score, then words made, then average answer speed. */
+  placements(state: WordShiftRoomState): Placement[] {
+    if (state.core.config.coop) {
+      return state.core.players.map((p) => ({ playerId: p.id, rank: 1 }));
+    }
+    const avg = (p: { validWords: number; totalAnswerMs: number }) =>
+      p.validWords > 0 ? p.totalAnswerMs / p.validWords : Infinity;
+    const sorted = sortPlayersByRank(state.core.players).map((p) => ({ ...p, playerId: p.id }));
+    return rankSorted(
+      sorted,
+      (a, b) => a.score === b.score && a.validWords === b.validWords && avg(a) === avg(b)
+    );
+  }
+
   playerOnTurn(state: WordShiftRoomState): string | null {
     if (state.core.config.mode === "fastest") return null;
     return state.core.players[state.core.turnIndex]?.id ?? null;
@@ -273,11 +309,29 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
     };
   }
 
+  /**
+   * Restart the clocks after a pause or a one-device handoff: the turn timer, the hidden bomb
+   * fuse, a timed game's end and the arena grace window all carry on from where they stopped,
+   * and the answer-speed clock doesn't count the time the game was stopped.
+   */
   resume(state: WordShiftRoomState, pausedAt: number, now: number): WordShiftRoomState {
-    const { turnEndsAt } = state.core;
-    if (turnEndsAt === null) return state;
-    return { ...state, core: { ...state.core, turnEndsAt: now + Math.max(1000, turnEndsAt - pausedAt) } };
+    const core = state.core;
+    const stopped = Math.max(0, now - pausedAt);
+    const shift = (at: number | null) => (at === null ? null : now + Math.max(1000, at - pausedAt));
+    return {
+      ...state,
+      core: {
+        ...core,
+        turnStartedAt: core.turnStartedAt + stopped,
+        turnEndsAt: shift(core.turnEndsAt),
+        bombExplodesAt: shift(core.bombExplodesAt),
+        gameEndsAt: shift(core.gameEndsAt),
+        arenaGraceEndsAt: shift(core.arenaGraceEndsAt),
+      },
+    };
   }
 }
 
-export const wordShiftModule = new WordShiftModule();
+export function createWordShiftModule(words: WordShiftDictionaries): WordShiftModule {
+  return new WordShiftModule(words);
+}

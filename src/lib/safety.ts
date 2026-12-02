@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-
 // 20 consonants (no vowels so codes rarely resemble real or rude words)
 const ROOM_CODE_ALPHABET = "BCDFGHJKLMNPQRSTVWXZ";
 
@@ -85,7 +83,7 @@ export function sanitizeNickname(raw: string): { ok: true; name: string } | { ok
  */
 export function generateRoomCode(existingCodes: Set<string>): string {
   for (let attempt = 0; attempt < 200; attempt++) {
-    const bytes = crypto.randomBytes(4);
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(4));
     let code = "";
     for (let i = 0; i < 4; i++) {
       code += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];

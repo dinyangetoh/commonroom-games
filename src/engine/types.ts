@@ -1,34 +1,62 @@
 /**
  * The game-agnostic contract between the Common Room engine and each game.
  *
- * The engine owns seats, devices, the room lifecycle, timers, pause, reconnects and host
- * controls. A game is a pure reducer behind `GameModule`; the engine never imports a game.
- * Games are handed to the engine through a `GameRegistry` (see `src/games/registry.server.ts`).
+ * The engine owns devices, players, the game-night lifecycle, timers, pause, handoffs,
+ * reconnects, host controls and session scoring. A game is a pure reducer behind
+ * `GameModule`; the engine never imports a game. Games reach the engine through a
+ * `GameRegistry` (`src/games/registry.server.ts` online, `registry.local.ts` on one device).
  */
 
 /** "little" is 4–5. Games that have no Little mode map it to their youngest group. */
 export type AgeGroup = "little" | "junior" | "teen" | "adult" | "pro";
-export type SetupType = "phones" | "tv" | "remote";
+export const AGE_GROUPS: readonly AgeGroup[] = ["little", "junior", "teen", "adult", "pro"];
+export const AGE_ORDER: Record<AgeGroup, number> = { little: 0, junior: 1, teen: 2, adult: 3, pro: 4 };
+
+/** Where the family is playing (brief §3.2). "local" is one device passed round. */
+export type SetupType = "local" | "phones" | "tv" | "remote";
 export type Preset = "easy" | "normal" | "hard";
 export type PresetChoice = Preset | "custom";
+/** "solo" = everyone for themselves. Teams arrive with a later phase. */
+export type ScoringStyle = "solo" | "coop";
 
 /** Accent token keys from the design hand-off (`src/ui-kit/tokens.ts`). */
 export type GameAccent = "wordshift" | "odd-one-out" | "spot-the-missing" | "color-hunt" | "finish-the-doodle";
 
 export type RoundPattern = "turns" | "simultaneous" | "showHideAnswer" | "createRevealAward";
 
-export interface RoomPlayerSeat {
+/** A helper sits with a player on their device: can point and talk, never taps, never scores. */
+export type PlayerRole = "player" | "helper";
+
+/** A screen connected to the room. Holds one or more players. */
+export interface Device {
   id: string;
+  /** Lets this device reconnect to its seats after a refresh or dropped connection */
   token: string;
-  name: string;
-  avatar: string;
-  ageGroup: AgeGroup;
   socketId: string | null;
   connected: boolean;
   disconnectedAt: number | null;
+}
+
+/** A person in the room for the whole game night. */
+export interface RoomPlayer {
+  id: string;
+  deviceId: string;
+  name: string;
+  avatar: string;
+  ageGroup: AgeGroup;
   isHost: boolean;
-  /** Set when this player shares another player's phone (e.g. a young child) */
-  sharedByPlayerId?: string;
+  /** Worked out for each game (see `assignRoles`) */
+  role: PlayerRole;
+}
+
+/** What a game sees of each person in the room. */
+export interface GameSeat {
+  id: string;
+  deviceId: string;
+  name: string;
+  avatar: string;
+  ageGroup: AgeGroup;
+  role: PlayerRole;
 }
 
 export interface Award {
@@ -39,6 +67,12 @@ export interface Award {
   playerName: string;
   avatar: string;
   valueLabel: string;
+}
+
+/** 1 = first. Tied players share a rank (1, 1, 3…). Helpers are never placed. */
+export interface Placement {
+  playerId: string;
+  rank: number;
 }
 
 /** Games emit their own event types; the engine only forwards them. */
@@ -60,13 +94,15 @@ export type ConfigResult<TConfig> = { ok: true; config: TConfig } | { ok: false;
 
 export interface GameContext {
   now: number;
-  seats: readonly RoomPlayerSeat[];
+  /** Everyone in the room this game, with their role. Only role "player" takes part. */
+  seats: readonly GameSeat[];
   /** Whatever this game stored in room memory last time (undefined at first) */
   memory: unknown;
+  scoring: ScoringStyle;
 }
 
 export interface ActionContext extends GameContext {
-  /** Every seat the acting device controls (its own player plus anyone sharing the phone) */
+  /** Every player the acting device holds */
   controlledIds: readonly string[];
 }
 
@@ -79,7 +115,7 @@ export interface GameModule<TConfig = unknown, TState = unknown, TView = unknown
 
   /** Build a config from a preset plus untrusted overrides from the client. */
   createConfig(preset: Preset, overrides: unknown): ConfigResult<TConfig>;
-  /** Apply untrusted overrides from the host in the lobby. */
+  /** Apply untrusted overrides from the host between games. */
   updateConfig(current: TConfig, overrides: unknown, preset?: PresetChoice): ConfigResult<TConfig>;
 
   create(config: TConfig, ctx: GameContext & { seed: number }): TState;
@@ -94,12 +130,14 @@ export interface GameModule<TConfig = unknown, TState = unknown, TView = unknown
   /** What every screen may see. Must never contain hidden information (answers, fuses, seeds). */
   publicView(state: TState): TView;
   isFinished(state: TState): boolean;
+  /** Final placements of everyone with role "player"; the engine turns these into session points. */
+  placements(state: TState): Placement[];
   awards(state: TState): Award[];
 
-  /** In turn-based games, the player whose turn it is (lets a shared phone act for them). */
+  /** In turn-based games, the player whose turn it is (drives shared phones and handoffs). */
   playerOnTurn?(state: TState): string | null;
   renamePlayer?(state: TState, playerId: string, name: string): TState;
-  /** Shift clocks after a pause that started at `pausedAt`. */
+  /** Shift clocks after a pause (or a one-device handoff) that started at `pausedAt`. */
   resume?(state: TState, pausedAt: number, now: number): TState;
 }
 
@@ -110,31 +148,67 @@ export interface GameRegistry {
   get(gameId: string): AnyGameModule | undefined;
 }
 
-export type RoomPhase = "LOBBY" | "COUNTDOWN" | "PLAYING" | "GAME_OVER";
+export type RoomPhase = "LOBBY" | "GAME_INTRO" | "PLAYING" | "GAME_OVER" | "BETWEEN_GAMES" | "SESSION_END";
 
 export interface PublicRoomPlayer {
   id: string;
+  deviceId: string;
   name: string;
   avatar: string;
   ageGroup: AgeGroup;
-  connected: boolean;
   isHost: boolean;
-  sharedByPlayerId?: string;
+  role: PlayerRole;
+  connected: boolean;
+}
+
+export interface PublicDevice {
+  id: string;
+  connected: boolean;
+  playerIds: string[];
+}
+
+/** One finished game inside the session. */
+export interface GameRecord {
+  gameId: string;
+  placements: Placement[];
+  awards: Award[];
+  /** Session points each player gained from this game */
+  points: Record<string, number>;
+}
+
+export interface SessionSnapshot {
+  playlist: string[];
+  /** Index in `playlist` of the next game to play */
+  nextIndex: number;
+  difficulty: Preset;
+  scoring: ScoringStyle;
+  /** Tonight's Champions: session points so far */
+  points: Record<string, number>;
+  games: GameRecord[];
+  /** Who answers on each shared device in everyone-at-once games */
+  answerers: Record<string, string>;
 }
 
 export interface RoomSnapshot<TConfig = unknown, TView = unknown> {
   code: string;
-  gameId: string;
   phase: RoomPhase;
   locked: boolean;
   paused: boolean;
-  countdownEndsAt: number | null;
+  /** One device: the player the device must be passed to before the clock restarts */
+  handoffTo: string | null;
   setupType: SetupType;
+  /** The game being played, or the one that will start next */
+  gameId: string;
   config: TConfig;
+  introEndsAt: number | null;
   players: PublicRoomPlayer[];
+  devices: PublicDevice[];
   game: TView | null;
+  /** Awards from the last finished game */
   awards: Award[];
+  session: SessionSnapshot;
   serverNow: number;
 }
 
 export type ActionResult = { ok: true } | { ok: false; reason: string; message: string };
+export type HostResult = { ok: boolean; error?: string };

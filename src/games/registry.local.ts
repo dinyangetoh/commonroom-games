@@ -1,0 +1,19 @@
+"use client";
+
+import type { AnyGameModule, GameRegistry } from "@/engine/types";
+import type { GameConfig } from "./wordshift/core";
+import { localWordShiftModule, prepareLocalWordShift } from "./wordshift/module.local";
+
+/** Every game one-device play can run in the browser. */
+const modules: Record<string, AnyGameModule> = {
+  [localWordShiftModule.id]: localWordShiftModule,
+};
+
+export const localGameRegistry: GameRegistry = {
+  get: (gameId) => modules[gameId],
+};
+
+/** Loads anything a game needs before it can start on this device (e.g. word lists). */
+export async function prepareLocalGame(gameId: string, config: unknown): Promise<void> {
+  if (gameId === localWordShiftModule.id) await prepareLocalWordShift(config as GameConfig);
+}

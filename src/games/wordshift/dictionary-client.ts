@@ -36,6 +36,18 @@ export async function loadClientDictionary(
   return new Dictionary(pack, CLIENT_BLOCKLIST, customWords);
 }
 
+/** A pack already loaded with `loadClientDictionary`, for code that can't wait (one-device rooms). */
+export function getLoadedClientDictionary(level: DictLevel, length: WordLength, customWords: Iterable<string> = []): Dictionary {
+  const pack = clientPackCache.get(`${level}-${length}`);
+  if (!pack) throw new Error(`Word pack ${level}-${length} isn't loaded yet.`);
+  return new Dictionary(pack, CLIENT_BLOCKLIST, customWords);
+}
+
+/** Target pairs already loaded with `loadClientTargets` (empty if not loaded). */
+export function getLoadedClientTargets(): TargetPair[] {
+  return clientTargetsCache ?? [];
+}
+
 export async function loadClientTargets(): Promise<TargetPair[]> {
   if (clientTargetsCache) return clientTargetsCache;
   const res = await fetch("/word-data/targets.json");
