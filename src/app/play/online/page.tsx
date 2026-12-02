@@ -88,10 +88,10 @@ function CreateOnlineRoomForm() {
   return (
     <form onSubmit={handleCreate} className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-[#1C1936]">
+        <h1 className="font-display text-3xl font-bold text-ink">
           Host an Online Room
         </h1>
-        <p className="text-sm text-[#5C5876]">
+        <p className="text-sm text-muted">
           Get an instant 4-letter code, invite link, and QR code. Works for 2 to 100 players.
         </p>
       </div>
@@ -129,13 +129,13 @@ function CreateOnlineRoomForm() {
               onClick={() => setSetupType(item.id)}
               className={`rounded-2xl border p-4 text-left transition ${
                 active
-                  ? "border-[#EE5A3B] bg-[#FFF4F1] text-[#1C1936]"
-                  : "border-[#E8E0D2] bg-white text-[#1C1936] hover:border-[#C9BFA9]"
+                  ? "border-a-ws bg-a-ws/12 text-ink"
+                  : "border-track bg-card text-ink hover:border-track"
               }`}
             >
-              <Icon className={`h-5 w-5 mb-2 ${active ? "text-[#EE5A3B]" : "text-[#5C5876]"}`} />
+              <Icon className={`h-5 w-5 mb-2 ${active ? "text-a-ws" : "text-muted"}`} />
               <div className="font-display font-bold text-base">{item.title}</div>
-              <p className="text-xs text-[#5C5876] mt-0.5">{item.desc}</p>
+              <p className="text-xs text-muted mt-0.5">{item.desc}</p>
             </button>
           );
         })}
@@ -143,13 +143,13 @@ function CreateOnlineRoomForm() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Host Profile Card */}
-        <div className="lg:col-span-5 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-4">
-          <h2 className="font-display text-lg font-bold text-[#1C1936]">
+        <div className="lg:col-span-5 rounded-3xl border border-track bg-card p-5 space-y-4">
+          <h2 className="font-display text-lg font-bold text-ink">
             Your Host Seat
           </h2>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C5876] mb-1">
+            <label className="block text-xs font-bold text-muted mb-1">
               Your Name
             </label>
             <input
@@ -159,12 +159,12 @@ function CreateOnlineRoomForm() {
               placeholder="e.g. Mum, David, Coach..."
               maxLength={16}
               required
-              className="w-full rounded-2xl border border-[#DED5C5] bg-[#FAF7F0] px-4 py-3 text-base font-bold text-[#1C1936] focus:border-[#EE5A3B] focus:outline-none"
+              className="w-full rounded-2xl border border-track bg-page px-4 py-3 text-base font-bold text-ink focus:border-a-ws focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C5876] mb-1.5">
+            <label className="block text-xs font-bold text-muted mb-1.5">
               Pick an Avatar
             </label>
             <div className="grid grid-cols-8 gap-1.5">
@@ -175,8 +175,8 @@ function CreateOnlineRoomForm() {
                   onClick={() => setAvatar(av)}
                   className={`h-9 w-9 rounded-xl text-xl flex items-center justify-center border transition ${
                     avatar === av
-                      ? "border-[#EE5A3B] bg-[#FFF1EC] scale-110"
-                      : "border-transparent hover:bg-[#FAF7F0]"
+                      ? "border-a-ws bg-a-ws/12 scale-110"
+                      : "border-transparent hover:bg-page"
                   }`}
                 >
                   {av}
@@ -186,7 +186,7 @@ function CreateOnlineRoomForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C5876] mb-1.5">
+            <label className="block text-xs font-bold text-muted mb-1.5">
               Age Group (for Handicaps)
             </label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -197,8 +197,8 @@ function CreateOnlineRoomForm() {
                   onClick={() => setAgeGroup(ag)}
                   className={`rounded-xl border px-3 py-2 text-xs font-bold capitalize ${
                     ageGroup === ag
-                      ? "border-[#1C1936] bg-[#1C1936] text-white"
-                      : "border-[#EAE2D4] bg-[#FAF7F0] text-[#5C5876]"
+                      ? "border-ink bg-inverse text-on-accent"
+                      : "border-track bg-page text-muted"
                   }`}
                 >
                   {ag}
@@ -209,7 +209,7 @@ function CreateOnlineRoomForm() {
         </div>
 
         {/* Game Rules */}
-        <div className="lg:col-span-7 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-5">
+        <div className="lg:col-span-7 rounded-3xl border border-track bg-card p-5 space-y-5">
           <ConfigPanel config={config} onChange={(next) => setConfig(next)} allowArena />
 
           {error && (
@@ -221,7 +221,7 @@ function CreateOnlineRoomForm() {
           <button
             type="submit"
             disabled={creating}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#EE5A3B] py-4 font-display text-xl font-bold text-white tile-bevel-active hover:bg-[#DC4B2D] disabled:opacity-50 transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-a-ws py-4 font-display text-xl font-bold text-on-accent tile-bevel-active hover:bg-a-ws disabled:opacity-50 transition"
           >
             <Play className="h-5 w-5 fill-current" />
             {creating ? "Creating Room..." : "Create Room & Get Code"}
@@ -237,7 +237,7 @@ export default function PlayOnlinePage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:py-8">
-        <Suspense fallback={<div className="py-12 text-center text-sm text-[#5C5876]">Loading...</div>}>
+        <Suspense fallback={<div className="py-12 text-center text-sm text-muted">Loading...</div>}>
           <CreateOnlineRoomForm />
         </Suspense>
       </main>

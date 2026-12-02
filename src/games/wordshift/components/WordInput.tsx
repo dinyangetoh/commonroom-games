@@ -203,7 +203,7 @@ export function WordInput({
           shake={isShaking}
         />
 
-        <p className="text-xs font-semibold text-[#6D6885] text-center">
+        <p className="text-xs font-semibold text-muted text-center">
           {method === "keyboard"
             ? `Type a ${currentWord.length}-letter word (${lettersPerTurn === 1 ? "change 1 letter" : "change 1–2 letters"})`
             : selectedIndex === null
@@ -214,7 +214,7 @@ export function WordInput({
         </p>
 
         {showTileNudge && selectedIndex === null && method !== "keyboard" && (
-          <div className="rounded-xl bg-[#FEF3C7] border border-[#F5A623]/50 px-3.5 py-1.5 text-xs font-bold text-[#92400E] animate-pop">
+          <div className="rounded-xl bg-badge-gold border border-a-spot/50 px-3.5 py-1.5 text-xs font-bold text-badge-gold-ink animate-pop">
             First tap the tile you want to change, then pick its new letter.
           </div>
         )}
@@ -235,8 +235,8 @@ export function WordInput({
               onClick={() => setMethod("grid")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 method === "grid"
-                  ? "bg-[#1C1936] text-white"
-                  : "bg-[#EFE8DB] text-[#5C5876] hover:bg-[#E5DCCB]"
+                  ? "bg-inverse text-on-accent"
+                  : "bg-chip text-muted hover:bg-track"
               }`}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
@@ -249,8 +249,8 @@ export function WordInput({
               onClick={() => setMethod("draw")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 method === "draw"
-                  ? "bg-[#1C1936] text-white"
-                  : "bg-[#EFE8DB] text-[#5C5876] hover:bg-[#E5DCCB]"
+                  ? "bg-inverse text-on-accent"
+                  : "bg-chip text-muted hover:bg-track"
               }`}
             >
               <PenTool className="h-3.5 w-3.5" />
@@ -263,8 +263,8 @@ export function WordInput({
               onClick={() => setMethod("keyboard")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 method === "keyboard"
-                  ? "bg-[#1C1936] text-white"
-                  : "bg-[#EFE8DB] text-[#5C5876] hover:bg-[#E5DCCB]"
+                  ? "bg-inverse text-on-accent"
+                  : "bg-chip text-muted hover:bg-track"
               }`}
             >
               <Keyboard className="h-3.5 w-3.5" />
@@ -284,7 +284,7 @@ export function WordInput({
                 type="button"
                 disabled={disabled}
                 onClick={() => applyLetterToSelected(letter, autoSubmitLetters)}
-                className="font-display h-11 rounded-xl border border-[#DFD6C7] bg-white text-lg font-bold text-[#1C1936] tile-bevel hover:border-[#EE5A3B] hover:bg-[#FFF5F2] active:translate-y-0.5 disabled:opacity-40 transition"
+                className="font-display h-11 rounded-xl border border-track bg-card text-lg font-bold text-ink tile-bevel hover:border-a-ws hover:bg-a-ws/12 active:translate-y-0.5 disabled:opacity-40 transition"
               >
                 {letter}
               </button>
@@ -307,7 +307,7 @@ export function WordInput({
           <button
             type="button"
             onClick={resetDraft}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DED5C5] bg-white px-4 py-2 text-xs font-bold text-[#5C5876]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-track bg-card px-4 py-2 text-xs font-bold text-muted"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -316,7 +316,7 @@ export function WordInput({
             type="button"
             disabled={disabled || changedIndices.length === 0}
             onClick={handleSubmitDraft}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE5A3B] px-5 py-2 text-sm font-bold text-white tile-bevel-active disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-a-ws px-5 py-2 text-sm font-bold text-on-accent tile-bevel-active disabled:opacity-40"
           >
             <Send className="h-4 w-4" />
             Submit {draft.map((c, i) => c || orig[i]).join("")}
@@ -349,12 +349,12 @@ export function WordInput({
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            className="font-display w-full rounded-2xl border-2 border-[#DED5C5] bg-white px-4 py-3 text-center text-2xl font-bold tracking-[0.25em] uppercase text-[#1C1936] focus:border-[#EE5A3B] focus:outline-none"
+            className="font-display w-full rounded-2xl border-2 border-track bg-card px-4 py-3 text-center text-2xl font-bold tracking-[0.25em] uppercase text-ink focus:border-a-ws focus:outline-none"
           />
           <button
             type="submit"
             disabled={disabled || keyboardText.length !== currentWord.length}
-            className="inline-flex h-13 items-center gap-1.5 rounded-2xl bg-[#EE5A3B] px-5 font-display text-base font-bold text-white tile-bevel-active disabled:opacity-40 shrink-0"
+            className="inline-flex h-13 items-center gap-1.5 rounded-2xl bg-a-ws px-5 font-display text-base font-bold text-on-accent tile-bevel-active disabled:opacity-40 shrink-0"
           >
             <Send className="h-4 w-4" />
             Go
@@ -370,7 +370,7 @@ export function WordInput({
               type="button"
               disabled={disabled || !canUseHint}
               onClick={onHint}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F5A623]/50 bg-[#FEF3C7] px-3.5 py-2 text-xs font-bold text-[#92400E] hover:bg-[#FDE68A] disabled:opacity-40 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-a-spot/50 bg-badge-gold px-3.5 py-2 text-xs font-bold text-badge-gold-ink hover:bg-badge-gold disabled:opacity-40 transition"
             >
               <Lightbulb className="h-4 w-4" />
               Hint (−3 pts)
@@ -382,7 +382,7 @@ export function WordInput({
               type="button"
               disabled={disabled}
               onClick={onPass}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DED5C5] bg-white px-3.5 py-2 text-xs font-bold text-[#5C5876] hover:bg-[#F5EFE6] disabled:opacity-40 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-track bg-card px-3.5 py-2 text-xs font-bold text-muted hover:bg-chip disabled:opacity-40 transition"
             >
               <SkipForward className="h-4 w-4" />
               Pass turn

@@ -308,10 +308,10 @@ export default function PhoneRoomPage({
             {reactions.slice(-4).map((r) => (
               <div
                 key={r.id}
-                className="animate-float-up rounded-full bg-white/95 border border-[#E8E0D2] px-3 py-1 shadow-md text-sm font-bold flex items-center gap-1.5"
+                className="animate-float-up rounded-full bg-card/95 border border-track px-3 py-1 shadow-md text-sm font-bold flex items-center gap-1.5"
               >
                 <span className="text-xl">{r.emoji}</span>
-                <span className="text-xs text-[#5C5876]">{r.playerName}</span>
+                <span className="text-xs text-muted">{r.playerName}</span>
               </div>
             ))}
           </div>
@@ -321,28 +321,28 @@ export default function PhoneRoomPage({
         {!snapshot && (
           <div className="mx-auto max-w-md py-6">
             {!checkedReconnect ? (
-              <div className="text-center py-12 text-sm font-semibold text-[#5C5876]">
+              <div className="text-center py-12 text-sm font-semibold text-muted">
                 Connecting to room <span className="font-mono font-bold">{code}</span>...
               </div>
             ) : (
               <form
                 onSubmit={handleJoinRoom}
-                className="rounded-[2rem] border border-[#E8E0D2] bg-white p-6 sm:p-8 shadow-sm space-y-5"
+                className="rounded-[2rem] border border-track bg-card p-6 sm:p-8 shadow-sm space-y-5"
               >
                 <div className="text-center space-y-1">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F0] border border-[#E8E0D2] px-3 py-1 text-xs font-extrabold tracking-widest text-[#1C1936]">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-page border border-track px-3 py-1 text-xs font-extrabold tracking-widest text-ink">
                     ROOM {code}
                   </div>
-                  <h1 className="font-display text-3xl font-bold text-[#1C1936]">
+                  <h1 className="font-display text-3xl font-bold text-ink">
                     Join WordShift
                   </h1>
-                  <p className="text-xs text-[#5C5876]">
+                  <p className="text-xs text-muted">
                     No account needed — pick your name, avatar, and age group.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#5C5876] mb-1">
+                  <label className="block text-xs font-bold text-muted mb-1">
                     Your Name
                   </label>
                   <input
@@ -353,12 +353,12 @@ export default function PhoneRoomPage({
                     maxLength={16}
                     required
                     autoFocus
-                    className="w-full rounded-2xl border-2 border-[#DED5C5] bg-[#FAF7F0] px-4 py-3 text-lg font-bold text-[#1C1936] focus:border-[#EE5A3B] focus:outline-none"
+                    className="w-full rounded-2xl border-2 border-track bg-page px-4 py-3 text-lg font-bold text-ink focus:border-a-ws focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#5C5876] mb-1.5">
+                  <label className="block text-xs font-bold text-muted mb-1.5">
                     Avatar
                   </label>
                   <div className="grid grid-cols-8 gap-1.5">
@@ -369,8 +369,8 @@ export default function PhoneRoomPage({
                         onClick={() => setAvatar(av)}
                         className={`h-9 w-9 rounded-xl text-xl flex items-center justify-center border transition ${
                           avatar === av
-                            ? "border-[#EE5A3B] bg-[#FFF1EC] scale-110"
-                            : "border-transparent hover:bg-[#FAF7F0]"
+                            ? "border-a-ws bg-a-ws/12 scale-110"
+                            : "border-transparent hover:bg-page"
                         }`}
                       >
                         {av}
@@ -380,7 +380,7 @@ export default function PhoneRoomPage({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#5C5876] mb-1.5">
+                  <label className="block text-xs font-bold text-muted mb-1.5">
                     Age Group (Handicaps)
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -398,8 +398,8 @@ export default function PhoneRoomPage({
                         onClick={() => setAgeGroup(ag.id)}
                         className={`rounded-xl border px-3 py-2 text-left transition ${
                           ageGroup === ag.id
-                            ? "border-[#EE5A3B] bg-[#FFF4F1] text-[#1C1936]"
-                            : "border-[#EAE2D4] bg-[#FAF7F0] text-[#5C5876]"
+                            ? "border-a-ws bg-a-ws/12 text-ink"
+                            : "border-track bg-page text-muted"
                         }`}
                       >
                         <div className="text-xs font-bold">{ag.label}</div>
@@ -418,7 +418,7 @@ export default function PhoneRoomPage({
                 <button
                   type="submit"
                   disabled={joining || !name.trim()}
-                  className="w-full rounded-2xl bg-[#EE5A3B] py-3.5 font-display text-xl font-bold text-white tile-bevel-active hover:bg-[#DC4B2D] disabled:opacity-50 transition"
+                  className="w-full rounded-2xl bg-a-ws py-3.5 font-display text-xl font-bold text-on-accent tile-bevel-active hover:bg-a-ws disabled:opacity-50 transition"
                 >
                   {joining ? "Joining..." : "Join Room"}
                 </button>
@@ -435,9 +435,9 @@ export default function PhoneRoomPage({
               <div className="lg:col-span-5 space-y-4">
                 <QrCodeCard code={snapshot.code} />
 
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-3">
+                <div className="rounded-3xl border border-track bg-card p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-lg font-bold text-[#1C1936]">
+                    <h2 className="font-display text-lg font-bold text-ink">
                       Players ({snapshot.players.length})
                     </h2>
                     {isHost && (
@@ -449,7 +449,7 @@ export default function PhoneRoomPage({
                         className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold ${
                           snapshot.locked
                             ? "border-amber-400 bg-amber-50 text-amber-800"
-                            : "border-[#DED5C5] text-[#5C5876]"
+                            : "border-track text-muted"
                         }`}
                       >
                         {snapshot.locked ? (
@@ -469,21 +469,21 @@ export default function PhoneRoomPage({
                     {snapshot.players.map((p) => (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between rounded-2xl border border-[#EAE2D4] bg-[#FAF7F0] px-3 py-2"
+                        className="flex items-center justify-between rounded-2xl border border-track bg-page px-3 py-2"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="text-2xl">{p.avatar}</span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-sm truncate text-[#1C1936]">
+                              <span className="font-bold text-sm truncate text-ink">
                                 {p.name}
                                 {p.id === myPlayerId ? " (You)" : ""}
                               </span>
                               {p.isHost && (
-                                <Crown className="h-3.5 w-3.5 text-[#F5A623] shrink-0" />
+                                <Crown className="h-3.5 w-3.5 text-a-spot shrink-0" />
                               )}
                             </div>
-                            <div className="text-[11px] text-[#6D6885] capitalize">
+                            <div className="text-[11px] text-muted capitalize">
                               {p.ageGroup}
                               {p.sharedByPlayerId ? " · Shared phone" : ""}
                               {!p.connected ? " · Reconnecting..." : ""}
@@ -497,7 +497,7 @@ export default function PhoneRoomPage({
                             onClick={() =>
                               getSocket().emit("player:kick", { playerId: p.id })
                             }
-                            className="rounded-lg p-1.5 text-[#8A849E] hover:text-rose-600"
+                            className="rounded-lg p-1.5 text-faint hover:text-rose-600"
                             title="Remove player"
                           >
                             <UserX className="h-4 w-4" />
@@ -512,7 +512,7 @@ export default function PhoneRoomPage({
                     <button
                       type="button"
                       onClick={() => setShowAddChild(true)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#CBBFA8] py-2 text-xs font-bold text-[#5C5876] hover:border-[#EE5A3B] hover:text-[#EE5A3B]"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#CBBFA8] py-2 text-xs font-bold text-muted hover:border-a-ws hover:text-a-ws"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add a child sharing this phone
@@ -520,7 +520,7 @@ export default function PhoneRoomPage({
                   ) : (
                     <form
                       onSubmit={handleAddSharedChild}
-                      className="rounded-2xl border border-[#E5DDD0] bg-[#FAF7F0] p-3 space-y-2"
+                      className="rounded-2xl border border-track bg-page p-3 space-y-2"
                     >
                       <div className="flex gap-2">
                         <input
@@ -529,18 +529,18 @@ export default function PhoneRoomPage({
                           onChange={(e) => setChildName(e.target.value)}
                           placeholder="Child's name"
                           maxLength={16}
-                          className="w-full rounded-xl border border-[#DED5C5] bg-white px-3 py-1.5 text-sm font-semibold"
+                          className="w-full rounded-xl border border-track bg-card px-3 py-1.5 text-sm font-semibold"
                         />
                         <button
                           type="submit"
-                          className="rounded-xl bg-[#0F766E] px-3 py-1.5 text-xs font-bold text-white"
+                          className="rounded-xl bg-a-ooo px-3 py-1.5 text-xs font-bold text-on-accent"
                         >
                           Add
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowAddChild(false)}
-                          className="rounded-xl p-1.5 text-[#5C5876]"
+                          className="rounded-xl p-1.5 text-muted"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -552,7 +552,7 @@ export default function PhoneRoomPage({
                             type="button"
                             onClick={() => setChildAvatar(av)}
                             className={`h-7 w-7 rounded-lg text-base ${
-                              childAvatar === av ? "bg-[#FFF1EC] border border-[#EE5A3B]" : ""
+                              childAvatar === av ? "bg-a-ws/12 border border-a-ws" : ""
                             }`}
                           >
                             {av}
@@ -565,13 +565,13 @@ export default function PhoneRoomPage({
               </div>
 
               {/* Right: Host Config + Start */}
-              <div className="lg:col-span-7 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-5">
+              <div className="lg:col-span-7 rounded-3xl border border-track bg-card p-5 space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-[#1C1936]">
+                  <h2 className="font-display text-lg font-bold text-ink">
                     Game Rules
                   </h2>
                   {!isHost && (
-                    <span className="text-xs font-semibold text-[#6D6885]">
+                    <span className="text-xs font-semibold text-muted">
                       Waiting for host to start…
                     </span>
                   )}
@@ -588,7 +588,7 @@ export default function PhoneRoomPage({
                   <button
                     type="button"
                     onClick={() => getSocket().emit("game:start")}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#EE5A3B] py-4 font-display text-xl font-bold text-white tile-bevel-active hover:bg-[#DC4B2D] transition"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-a-ws py-4 font-display text-xl font-bold text-on-accent tile-bevel-active hover:bg-a-ws transition"
                   >
                     <Play className="h-5 w-5 fill-current" />
                     Start Game ({snapshot.players.length}{" "}
@@ -603,13 +603,13 @@ export default function PhoneRoomPage({
         {/* COUNTDOWN PHASE */}
         {snapshot && snapshot.phase === "COUNTDOWN" && (
           <div className="py-20 text-center space-y-4 animate-pop">
-            <div className="text-sm font-extrabold uppercase tracking-widest text-[#EE5A3B]">
+            <div className="text-sm font-extrabold uppercase tracking-widest text-a-ws">
               Get Ready!
             </div>
-            <div className="font-display text-8xl sm:text-9xl font-bold text-[#1C1936]">
+            <div className="font-display text-8xl sm:text-9xl font-bold text-ink">
               {countdownNum}
             </div>
-            <p className="text-sm font-semibold text-[#5C5876]">
+            <p className="text-sm font-semibold text-muted">
               Change one letter. Make a new word.
             </p>
           </div>
@@ -619,24 +619,24 @@ export default function PhoneRoomPage({
         {snapshot && snapshot.phase === "PLAYING" && game && currentStep && activeRules && (
           <div className="space-y-4">
             {/* Top Status Bar */}
-            <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-3xl border border-track bg-card p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 {isArena ? (
-                  <span className="font-display text-lg font-bold text-[#EE5A3B]">
+                  <span className="font-display text-lg font-bold text-a-ws">
                     Arena Word {game.arenaWordIndex} / {game.config.end.value ?? 15}
                   </span>
                 ) : (
                   <>
                     <span className="text-2xl">{activeTurnPlayer?.avatar}</span>
                     <div>
-                      <div className="font-display text-lg font-bold text-[#1C1936]">
+                      <div className="font-display text-lg font-bold text-ink">
                         {myActiveSeat
                           ? myActiveSeat.id === myPlayerId
                             ? "Your turn!"
                             : `${myActiveSeat.name}'s turn (this phone)!`
                           : `${activeTurnPlayer?.name}'s turn`}
                       </div>
-                      <div className="text-xs font-semibold text-[#6D6885]">
+                      <div className="text-xs font-semibold text-muted">
                         Round {game.round} · Room {snapshot.code}
                       </div>
                     </div>
@@ -664,7 +664,7 @@ export default function PhoneRoomPage({
                     onClick={() =>
                       getSocket().emit(snapshot.paused ? "game:resume" : "game:pause")
                     }
-                    className="rounded-xl border border-[#DED5C5] bg-[#FAF7F0] p-2.5 text-[#1C1936] hover:bg-[#EFE8DB]"
+                    className="rounded-xl border border-track bg-page p-2.5 text-ink hover:bg-chip"
                     title={snapshot.paused ? "Resume game" : "Pause game"}
                   >
                     {snapshot.paused ? (
@@ -684,7 +684,7 @@ export default function PhoneRoomPage({
             )}
 
             {game.config.mode === "target" && game.config.targetWord && (
-              <div className="rounded-2xl border border-[#0F766E]/30 bg-[#0F766E]/10 px-4 py-2.5 flex items-center justify-between text-sm font-bold text-[#0F766E]">
+              <div className="rounded-2xl border border-a-ooo/30 bg-a-ooo/10 px-4 py-2.5 flex items-center justify-between text-sm font-bold text-a-ooo">
                 <span className="inline-flex items-center gap-1.5">
                   <Target className="h-4 w-4" />
                   Target: <span className="font-display text-lg">{game.config.targetWord}</span>
@@ -694,7 +694,7 @@ export default function PhoneRoomPage({
             )}
 
             {game.activeModifier && (
-              <div className="rounded-2xl border border-[#F5A623]/50 bg-[#FEF3C7] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#92400E]">
+              <div className="rounded-2xl border border-a-spot/50 bg-badge-gold px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-badge-gold-ink">
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>
                   {game.activeModifier.name}: {game.activeModifier.description}
@@ -703,7 +703,7 @@ export default function PhoneRoomPage({
             )}
 
             {eventBanner && (
-              <div className="rounded-2xl bg-[#1C1936] px-4 py-2.5 text-center text-sm font-bold text-white animate-pop">
+              <div className="rounded-2xl bg-inverse px-4 py-2.5 text-center text-sm font-bold text-on-accent animate-pop">
                 {eventBanner}
               </div>
             )}
@@ -728,7 +728,7 @@ export default function PhoneRoomPage({
                       onClick={() =>
                         sendWordShiftHostCommand({ type: "resolveChallenge", approve: true })
                       }
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#0F766E] px-3.5 py-1.5 text-xs font-bold text-white"
+                      className="inline-flex items-center gap-1 rounded-xl bg-a-ooo px-3.5 py-1.5 text-xs font-bold text-on-accent"
                     >
                       <Check className="h-3.5 w-3.5" /> Approve
                     </button>
@@ -751,7 +751,7 @@ export default function PhoneRoomPage({
             )}
 
             {isMyTurnNext && (
-              <div className="rounded-2xl border border-[#EE5A3B]/40 bg-[#FFF4F1] px-4 py-2.5 flex items-center justify-center gap-2 text-sm font-bold text-[#EE5A3B]">
+              <div className="rounded-2xl border border-a-ws/40 bg-a-ws/12 px-4 py-2.5 flex items-center justify-center gap-2 text-sm font-bold text-a-ws">
                 <Bell className="h-4 w-4" />
                 Heads up — your turn is next!
               </div>
@@ -759,7 +759,7 @@ export default function PhoneRoomPage({
 
             {/* Main Play Area */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 rounded-3xl border border-[#E8E0D2] bg-white p-5 sm:p-6 space-y-4">
+              <div className="lg:col-span-7 rounded-3xl border border-track bg-card p-5 sm:p-6 space-y-4">
                 {canInputNow ? (
                   <>
                     <WordInput
@@ -827,7 +827,7 @@ export default function PhoneRoomPage({
                       changedIndices={currentStep.changedAt}
                       size="lg"
                     />
-                    <p className="text-sm font-semibold text-[#5C5876]">
+                    <p className="text-sm font-semibold text-muted">
                       {isArena && alreadySubmittedArena
                         ? "Answer locked in! Waiting for the 2s grace window…"
                         : `Watching ${activeTurnPlayer?.name} make a move…`}
@@ -842,7 +842,7 @@ export default function PhoneRoomPage({
                           onClick={() =>
                             getSocket().emit("room:reaction", { emoji: em })
                           }
-                          className="h-11 w-11 rounded-2xl border border-[#EAE2D4] bg-[#FAF7F0] text-xl hover:scale-110 active:scale-95 transition"
+                          className="h-11 w-11 rounded-2xl border border-track bg-page text-xl hover:scale-110 active:scale-95 transition"
                         >
                           {em}
                         </button>
@@ -854,8 +854,8 @@ export default function PhoneRoomPage({
 
               {/* Side: Scoreboard + Ladder */}
               <div className="lg:col-span-5 space-y-4">
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3">
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+                <div className="rounded-3xl border border-track bg-card p-4 space-y-3">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                     Live Scores
                   </h3>
                   <Scoreboard
@@ -867,8 +867,8 @@ export default function PhoneRoomPage({
                   />
                 </div>
 
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3 max-h-[320px] overflow-y-auto">
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+                <div className="rounded-3xl border border-track bg-card p-4 space-y-3 max-h-[320px] overflow-y-auto">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                     Word Ladder ({game.ladder.length})
                   </h3>
                   <WordLadder ladder={game.ladder} />
@@ -881,8 +881,8 @@ export default function PhoneRoomPage({
         {/* GAME OVER PHASE */}
         {snapshot && snapshot.phase === "GAME_OVER" && game && (
           <div className="space-y-6 animate-pop">
-            <div className="rounded-[2rem] border border-[#E8E0D2] bg-white p-6 sm:p-8 text-center space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
+            <div className="rounded-[2rem] border border-track bg-card p-6 sm:p-8 text-center space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-a-ws">
                 Final Whistle · Room {snapshot.code}
               </div>
               <ResultHeadline
@@ -899,7 +899,7 @@ export default function PhoneRoomPage({
                   <button
                     type="button"
                     onClick={() => getSocket().emit("game:start")}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[#EE5A3B] px-6 py-3 font-display text-lg font-bold text-white tile-bevel-active"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-a-ws px-6 py-3 font-display text-lg font-bold text-on-accent tile-bevel-active"
                   >
                     <RefreshCw className="h-5 w-5" />
                     Play Again
@@ -907,13 +907,13 @@ export default function PhoneRoomPage({
                   <button
                     type="button"
                     onClick={() => getSocket().emit("game:return-lobby")}
-                    className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#DED5C5] bg-[#FAF7F0] px-5 py-3 font-display text-lg font-bold text-[#1C1936]"
+                    className="inline-flex items-center gap-2 rounded-2xl border-2 border-track bg-page px-5 py-3 font-display text-lg font-bold text-ink"
                   >
                     Change Rules
                   </button>
                 </div>
               ) : (
-                <p className="text-xs font-semibold text-[#5C5876] pt-2">
+                <p className="text-xs font-semibold text-muted pt-2">
                   Waiting for host to start another game…
                 </p>
               )}
@@ -921,8 +921,8 @@ export default function PhoneRoomPage({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-6 space-y-5">
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-3">
-                  <h3 className="font-display text-lg font-bold text-[#1C1936]">
+                <div className="rounded-3xl border border-track bg-card p-5 space-y-3">
+                  <h3 className="font-display text-lg font-bold text-ink">
                     Final Standings
                   </h3>
                   <Scoreboard players={game.players} myPlayerId={myPlayerId} isArena={isArena} />
@@ -930,8 +930,8 @@ export default function PhoneRoomPage({
                 <AwardsShowcase awards={snapshot.awards} />
               </div>
 
-              <div className="lg:col-span-6 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-3">
-                <h3 className="font-display text-lg font-bold text-[#1C1936]">
+              <div className="lg:col-span-6 rounded-3xl border border-track bg-card p-5 space-y-3">
+                <h3 className="font-display text-lg font-bold text-ink">
                   Full Word Ladder ({game.ladder.length})
                 </h3>
                 <WordLadder ladder={game.ladder} maxVisible={60} />

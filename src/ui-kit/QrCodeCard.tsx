@@ -23,7 +23,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
     QRCode.toDataURL(url, {
       width: 220,
       margin: 2,
-      color: { dark: "#1C1936", light: "#FFFFFF" },
+      color: { dark: "#2E2420", light: "#FFFCF5" },
     })
       .then(setQrDataUrl)
       .catch(() => {});
@@ -60,7 +60,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
       className={`rounded-3xl border p-5 flex flex-col items-center text-center gap-3 ${
         dark
           ? "border-slate-700 bg-slate-900/90 text-white"
-          : "border-[#E8E0D2] bg-white text-[#1C1936]"
+          : "border-track bg-card text-ink"
       }`}
     >
       <div className="text-xs font-extrabold uppercase tracking-widest opacity-70">
@@ -71,7 +71,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
         {code.split("").map((ch, idx) => (
           <span
             key={idx}
-            className="font-display inline-flex h-13 w-12 items-center justify-center rounded-2xl bg-[#1C1936] text-2xl font-bold text-[#FAF7F0] tile-bevel"
+            className="font-display inline-flex h-13 w-12 items-center justify-center rounded-2xl bg-inverse text-2xl font-bold text-on-inverse tile-bevel"
           >
             {ch}
           </span>
@@ -79,7 +79,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
       </div>
 
       {qrDataUrl && (
-        <div className="rounded-2xl bg-white p-2.5 shadow-sm border border-[#EAE2D4]">
+        <div className="rounded-2xl bg-card p-2.5 shadow-sm border border-track">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={qrDataUrl}
@@ -89,7 +89,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
         </div>
       )}
 
-      <p className={`text-xs ${dark ? "text-slate-300" : "text-[#5C5876]"}`}>
+      <p className={`text-xs ${dark ? "text-slate-300" : "text-muted"}`}>
         Scan QR or share <span className="font-mono font-bold">/j/{code}</span>
       </p>
 
@@ -97,7 +97,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE5A3B] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#DC4B2D] transition"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-a-ws px-3.5 py-2 text-xs font-bold text-on-accent hover:bg-a-ws transition"
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? "Link copied!" : "Copy invite link"}
@@ -109,7 +109,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
             dark
               ? "border-slate-600 bg-slate-800 text-white hover:bg-slate-700"
-              : "border-[#DED5C5] bg-[#FAF7F0] text-[#1C1936] hover:bg-[#EFE8DB]"
+              : "border-track bg-page text-ink hover:bg-chip"
           }`}
         >
           <Share2 className="h-3.5 w-3.5" />
@@ -120,7 +120,7 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
           <Link
             href={`/tv/${code}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#0F766E]/40 bg-[#0F766E]/10 px-3.5 py-2 text-xs font-bold text-[#0F766E] hover:bg-[#0F766E]/20 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-a-ooo/40 bg-a-ooo/10 px-3.5 py-2 text-xs font-bold text-a-ooo hover:bg-a-ooo/20 transition"
           >
             <Monitor className="h-3.5 w-3.5" />
             Open TV Screen

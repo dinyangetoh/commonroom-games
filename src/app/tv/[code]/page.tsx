@@ -125,20 +125,20 @@ export default function TvBigScreenPage({
       : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#171A3A] to-[#0F172A] text-white flex flex-col">
+    <div className="tv min-h-screen text-white flex flex-col">
       {/* TV Top Bar */}
       <header className="flex items-center justify-between px-6 sm:px-10 py-4 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="flex gap-1">
-            <span className="font-display h-9 w-9 rounded-xl bg-[#FAF7F0] text-[#1C1936] font-bold flex items-center justify-center text-lg">
+            <span className="font-display h-9 w-9 rounded-xl bg-page text-ink font-bold flex items-center justify-center text-lg">
               W
             </span>
-            <span className="font-display h-9 w-9 rounded-xl bg-[#EE5A3B] text-white font-bold flex items-center justify-center text-lg">
+            <span className="font-display h-9 w-9 rounded-xl bg-a-ws text-white font-bold flex items-center justify-center text-lg">
               S
             </span>
           </div>
           <span className="font-display text-2xl font-bold tracking-tight">WordShift</span>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-extrabold tracking-widest uppercase">
+          <span className="rounded-full bg-card/10 px-3 py-1 text-xs font-extrabold tracking-widest uppercase">
             TV · {code}
           </span>
         </div>
@@ -149,7 +149,7 @@ export default function TvBigScreenPage({
           className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition ${
             readAloud
               ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
-              : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+              : "border-white/15 bg-card/5 text-slate-300 hover:bg-card/10"
           }`}
         >
           {readAloud ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -163,7 +163,7 @@ export default function TvBigScreenPage({
           {reactions.slice(-5).map((r) => (
             <div
               key={r.id}
-              className="animate-float-up rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-4 py-2 text-lg font-bold flex items-center gap-2"
+              className="animate-float-up rounded-full bg-card/15 backdrop-blur-md border border-white/20 px-4 py-2 text-lg font-bold flex items-center gap-2"
             >
               <span className="text-3xl">{r.emoji}</span>
               <span className="text-sm">{r.playerName}</span>
@@ -195,11 +195,11 @@ export default function TvBigScreenPage({
 
             <div className="lg:col-span-7 space-y-6">
               <div>
-                <div className="text-sm font-extrabold uppercase tracking-widest text-[#F5A623]">
+                <div className="text-sm font-extrabold uppercase tracking-widest text-a-spot">
                   Waiting for players to join
                 </div>
                 <h1 className="font-display text-4xl sm:text-5xl font-bold mt-1">
-                  Scan QR or enter <span className="text-[#EE5A3B]">{snapshot.code}</span>
+                  Scan QR or enter <span className="text-a-ws">{snapshot.code}</span>
                 </h1>
                 <p className="text-slate-300 mt-2">
                   Mode: <strong className="capitalize">{snapshot.config.mode}</strong> ·{" "}
@@ -212,7 +212,7 @@ export default function TvBigScreenPage({
                 {snapshot.players.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 flex items-center gap-3 animate-pop"
+                    className="rounded-2xl border border-white/15 bg-card/10 px-4 py-3 flex items-center gap-3 animate-pop"
                   >
                     <span className="text-3xl">{p.avatar}</span>
                     <div className="min-w-0">
@@ -229,7 +229,7 @@ export default function TvBigScreenPage({
         {/* TV COUNTDOWN */}
         {snapshot && snapshot.phase === "COUNTDOWN" && (
           <div className="text-center space-y-4 animate-pop">
-            <div className="text-lg font-extrabold uppercase tracking-widest text-[#F5A623]">
+            <div className="text-lg font-extrabold uppercase tracking-widest text-a-spot">
               Phones ready!
             </div>
             <div className="font-display text-[10rem] leading-none font-bold text-white">
@@ -243,11 +243,11 @@ export default function TvBigScreenPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Center-Left Big Tiles & Turn */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="rounded-[2rem] border border-white/15 bg-white/5 backdrop-blur-md p-8 text-center space-y-6">
+              <div className="rounded-[2rem] border border-white/15 bg-card/5 backdrop-blur-md p-8 text-center space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     {isArena ? (
-                      <span className="rounded-full bg-[#EE5A3B] px-4 py-1.5 font-display text-lg font-bold">
+                      <span className="rounded-full bg-a-ws px-4 py-1.5 font-display text-lg font-bold">
                         ARENA · Word {game.arenaWordIndex}/{game.config.end.value ?? 15}
                       </span>
                     ) : (
@@ -306,14 +306,14 @@ export default function TvBigScreenPage({
                 )}
 
                 {eventBanner && (
-                  <div className="rounded-2xl bg-[#EE5A3B] px-5 py-3 font-display text-xl font-bold text-white animate-pop">
+                  <div className="rounded-2xl bg-a-ws px-5 py-3 font-display text-xl font-bold text-white animate-pop">
                     {eventBanner}
                   </div>
                 )}
               </div>
 
               {/* Recent Ladder Strip */}
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-5 space-y-3">
+              <div className="rounded-3xl border border-white/10 bg-card/5 p-5 space-y-3">
                 <h2 className="font-display text-sm font-bold uppercase tracking-widest text-slate-400">
                   Word Ladder ({game.ladder.length} words)
                 </h2>
@@ -322,7 +322,7 @@ export default function TvBigScreenPage({
             </div>
 
             {/* Right Scoreboard */}
-            <div className="lg:col-span-4 rounded-3xl border border-white/10 bg-white/5 p-5 space-y-4">
+            <div className="lg:col-span-4 rounded-3xl border border-white/10 bg-card/5 p-5 space-y-4">
               <h2 className="font-display text-lg font-bold text-amber-300">
                 {isArena ? "Top 10 Leaderboard" : "Scoreboard"}
               </h2>
@@ -340,7 +340,7 @@ export default function TvBigScreenPage({
         {snapshot && snapshot.phase === "GAME_OVER" && game && (
           <div className="space-y-8 animate-pop">
             <div className="text-center space-y-2">
-              <div className="text-sm font-extrabold uppercase tracking-widest text-[#F5A623]">
+              <div className="text-sm font-extrabold uppercase tracking-widest text-a-spot">
                 Game Over
               </div>
               <ResultHeadline
@@ -355,7 +355,7 @@ export default function TvBigScreenPage({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-6 rounded-3xl border border-white/15 bg-white/5 p-6 space-y-4">
+              <div className="lg:col-span-6 rounded-3xl border border-white/15 bg-card/5 p-6 space-y-4">
                 <h2 className="font-display text-2xl font-bold text-amber-300">
                   Final Standings
                 </h2>

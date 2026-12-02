@@ -195,9 +195,13 @@ export function DrawPad({
     if (!ctx) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Theme colours, read at draw time so Light and Dark both work
+    const css = getComputedStyle(canvas);
+    const guide = css.getPropertyValue("--track").trim() || "#D9CCB5";
+    const ink = css.getPropertyValue("--ink").trim() || "#2E2420";
 
     // Subtle ruled guide lines
-    ctx.strokeStyle = "#EFE8DB";
+    ctx.strokeStyle = guide;
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -208,7 +212,7 @@ export function DrawPad({
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.strokeStyle = "#1C1936";
+    ctx.strokeStyle = ink;
     ctx.lineWidth = 7;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -300,7 +304,7 @@ export function DrawPad({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="w-full h-[160px] rounded-2xl border-2 border-dashed border-[#D5CBB8] bg-white touch-none cursor-crosshair shadow-inner"
+          className="w-full h-[160px] rounded-2xl border-2 border-dashed border-dash bg-card touch-none cursor-crosshair shadow-inner"
         />
         {strokes.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold text-[#A099B0]">
@@ -312,7 +316,7 @@ export function DrawPad({
             type="button"
             onClick={undoStroke}
             disabled={strokes.length === 0}
-            className="rounded-lg bg-[#FAF7F0] p-1.5 text-[#5C5876] border border-[#E5DDD0] hover:bg-[#EFE8DB] disabled:opacity-35"
+            className="rounded-lg bg-page p-1.5 text-muted border border-track hover:bg-chip disabled:opacity-35"
             title="Undo stroke"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -321,7 +325,7 @@ export function DrawPad({
             type="button"
             onClick={clearPad}
             disabled={strokes.length === 0}
-            className="rounded-lg bg-[#FAF7F0] p-1.5 text-[#5C5876] border border-[#E5DDD0] hover:bg-[#EFE8DB] disabled:opacity-35"
+            className="rounded-lg bg-page p-1.5 text-muted border border-track hover:bg-chip disabled:opacity-35"
             title="Clear pad"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -333,7 +337,7 @@ export function DrawPad({
       <div className="flex items-center justify-center gap-2 min-h-[44px]">
         {predictions.length > 0 ? (
           <>
-            <span className="text-xs font-bold text-[#6D6885]">Did you write:</span>
+            <span className="text-xs font-bold text-muted">Did you write:</span>
             {predictions.map((pred, idx) => (
               <button
                 key={pred.letter}
@@ -341,8 +345,8 @@ export function DrawPad({
                 onClick={() => handleSelectPrediction(pred.letter)}
                 className={`font-display h-11 min-w-[48px] rounded-xl px-3 text-xl font-bold transition active:translate-y-0.5 ${
                   idx === 0
-                    ? "bg-[#EE5A3B] text-white tile-bevel-active"
-                    : "bg-white text-[#1C1936] border-2 border-[#DED5C5] hover:border-[#EE5A3B]"
+                    ? "bg-a-ws text-on-accent tile-bevel-active"
+                    : "bg-card text-ink border-2 border-track hover:border-a-ws"
                 }`}
               >
                 {pred.letter}
@@ -350,7 +354,7 @@ export function DrawPad({
             ))}
           </>
         ) : (
-          <span className="text-xs text-[#8A849E]">
+          <span className="text-xs text-faint">
             On-device letter reader — capitals or lowercase both work!
           </span>
         )}

@@ -7,6 +7,8 @@ import type { AgeGroup, GameAccent, RoundPattern } from "@/engine/types";
 export interface GameCatalogEntry {
   id: string;
   title: string;
+  /** For tight spots such as the phone shelf */
+  shortTitle: string;
   /** One line for the game shelf */
   tagline: string;
   accent: GameAccent;
@@ -23,6 +25,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
   {
     id: "wordshift",
     title: "WordShift",
+    shortTitle: "WordShift",
     tagline: "Change one letter to make a new word. Pass it on!",
     accent: "wordshift",
     icon: "🔤",
@@ -35,6 +38,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
   {
     id: "odd-one-out",
     title: "Odd One Out",
+    shortTitle: "Odd One Out",
     tagline: "Which picture doesn't belong? Then tell the room why.",
     accent: "odd-one-out",
     icon: "🧩",
@@ -46,6 +50,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
   {
     id: "spot-the-missing",
     title: "Spot the Missing Piece",
+    shortTitle: "Spot the Missing",
     tagline: "Look closely. Something disappears. What was it?",
     accent: "spot-the-missing",
     icon: "🔍",

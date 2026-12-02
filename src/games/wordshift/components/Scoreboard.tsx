@@ -31,7 +31,7 @@ export function Scoreboard({
           className={`rounded-2xl border px-4 py-2.5 text-sm font-bold flex items-center justify-between ${
             dark
               ? "border-amber-400/40 bg-amber-500/10 text-amber-200"
-              : "border-[#F5A623]/50 bg-[#FEF3C7] text-[#92400E]"
+              : "border-a-spot/50 bg-badge-gold text-badge-gold-ink"
           }`}
         >
           <span>
@@ -52,24 +52,24 @@ export function Scoreboard({
                 player.eliminated
                   ? dark
                     ? "border-slate-800 bg-slate-900/40 opacity-50"
-                    : "border-[#EAE2D4] bg-[#F5F1E9] opacity-55"
+                    : "border-track bg-chip opacity-55"
                   : isTurn
                   ? dark
-                    ? "border-[#EE5A3B] bg-[#EE5A3B]/20 text-white"
-                    : "border-[#EE5A3B] bg-[#FFF4F1] text-[#1C1936]"
+                    ? "border-a-ws bg-a-ws/20 text-white"
+                    : "border-a-ws bg-a-ws/12 text-ink"
                   : dark
                   ? "border-slate-700/80 bg-slate-800/70 text-slate-100"
-                  : "border-[#EAE2D4] bg-white text-[#1C1936]"
+                  : "border-track bg-card text-ink"
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                     idx === 0
-                      ? "bg-[#F5A623] text-white"
+                      ? "bg-a-spot text-ink-fixed"
                       : dark
                       ? "bg-slate-700 text-slate-300"
-                      : "bg-[#EFE8DB] text-[#5C5876]"
+                      : "bg-chip text-muted"
                   }`}
                 >
                   {idx === 0 ? <Crown className="h-3.5 w-3.5" /> : idx + 1}
@@ -95,7 +95,7 @@ export function Scoreboard({
                       </span>
                     )}
                     {isTurn && (
-                      <span className="rounded-full bg-[#EE5A3B] px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                      <span className="rounded-full bg-a-ws px-2 py-0.5 text-[10px] font-extrabold uppercase text-on-accent">
                         Turn
                       </span>
                     )}
@@ -105,7 +105,7 @@ export function Scoreboard({
                       {player.validWords} {player.validWords === 1 ? "word" : "words"}
                     </span>
                     {player.streak >= 2 && (
-                      <span className="inline-flex items-center gap-0.5 text-[#EE5A3B] font-bold">
+                      <span className="inline-flex items-center gap-0.5 text-a-ws font-bold">
                         <Flame className="h-3 w-3" /> {player.streak}
                       </span>
                     )}
@@ -146,8 +146,8 @@ export function AwardsShowcase({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Trophy className="h-5 w-5 text-[#F5A623]" />
-        <h3 className={`font-display text-lg font-bold ${dark ? "text-white" : "text-[#1C1936]"}`}>
+        <Trophy className="h-5 w-5 text-a-spot" />
+        <h3 className={`font-display text-lg font-bold ${dark ? "text-white" : "text-ink"}`}>
           Game Awards
         </h3>
       </div>
@@ -158,21 +158,21 @@ export function AwardsShowcase({
             className={`rounded-2xl border p-3.5 flex items-center gap-3 ${
               dark
                 ? "border-slate-700 bg-slate-800/80 text-white"
-                : "border-[#EAE2D4] bg-white text-[#1C1936]"
+                : "border-track bg-card text-ink"
             }`}
           >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF3C7] text-2xl">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-badge-gold text-2xl">
               {aw.avatar}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <Award className="h-3.5 w-3.5 text-[#F5A623] shrink-0" />
+                <Award className="h-3.5 w-3.5 text-a-spot shrink-0" />
                 <span className="font-display text-sm font-bold leading-tight">{aw.title}</span>
               </div>
-              <p className={`text-xs ${dark ? "text-slate-300" : "text-[#5C5876]"}`}>
+              <p className={`text-xs ${dark ? "text-slate-300" : "text-muted"}`}>
                 <span className="font-bold">{aw.playerName}</span> · {aw.valueLabel}
               </p>
-              <p className={`text-[11px] leading-snug ${dark ? "text-slate-400" : "text-[#8A849E]"}`}>
+              <p className={`text-[11px] leading-snug ${dark ? "text-slate-400" : "text-faint"}`}>
                 {aw.description}
               </p>
             </div>

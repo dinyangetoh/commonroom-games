@@ -153,29 +153,29 @@ export default function EndlessSoloPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/solo"
-              className="rounded-xl border border-[#DED5C5] bg-white p-2 text-[#5C5876] hover:text-[#1C1936]"
+              className="rounded-xl border border-track bg-card p-2 text-muted hover:text-ink"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1C1936]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
                 Endless Chain
               </h1>
-              <p className="text-xs text-[#5C5876]">
+              <p className="text-xs text-muted">
                 Timer shrinks every 5 words · Chain multiplier ×1.5 at 5, ×2 at 10
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex rounded-xl border border-[#DED5C5] bg-white p-0.5 text-xs font-bold">
+            <div className="flex rounded-xl border border-track bg-card p-0.5 text-xs font-bold">
               {([3, 4, 5] as WordLength[]).map((l) => (
                 <button
                   key={l}
                   type="button"
                   onClick={() => setWordLength(l)}
                   className={`rounded-lg px-2.5 py-1 transition ${
-                    wordLength === l ? "bg-[#1C1936] text-white" : "text-[#5C5876]"
+                    wordLength === l ? "bg-inverse text-on-accent" : "text-muted"
                   }`}
                 >
                   {l}L
@@ -186,7 +186,7 @@ export default function EndlessSoloPage() {
             <button
               type="button"
               onClick={() => setShowMeanings((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#DED5C5] bg-white px-3 py-1.5 text-xs font-bold text-[#5C5876]"
+              className="inline-flex items-center gap-1 rounded-xl border border-track bg-card px-3 py-1.5 text-xs font-bold text-muted"
             >
               {showMeanings ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
               Meanings
@@ -195,37 +195,37 @@ export default function EndlessSoloPage() {
         </div>
 
         {loading || !gameState || !player || !currentStep || !rules ? (
-          <div className="py-16 text-center text-sm font-semibold text-[#5C5876]">
+          <div className="py-16 text-center text-sm font-semibold text-muted">
             Loading word graph…
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-7 space-y-4">
               {/* Stats Strip */}
-              <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="rounded-3xl border border-track bg-card p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div>
-                    <div className="text-[11px] font-bold uppercase text-[#8A849E]">Chain</div>
-                    <div className="font-display text-2xl font-bold text-[#1C1936]">
+                    <div className="text-[11px] font-bold uppercase text-faint">Chain</div>
+                    <div className="font-display text-2xl font-bold text-ink">
                       {wordsBuilt}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold uppercase text-[#8A849E]">Score</div>
-                    <div className="font-display text-2xl font-bold text-[#0F766E]">
+                    <div className="text-[11px] font-bold uppercase text-faint">Score</div>
+                    <div className="font-display text-2xl font-bold text-a-ooo">
                       {player.score}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold uppercase text-[#8A849E]">Streak</div>
-                    <div className="font-display text-2xl font-bold text-[#EE5A3B] flex items-center gap-1">
+                    <div className="text-[11px] font-bold uppercase text-faint">Streak</div>
+                    <div className="font-display text-2xl font-bold text-a-ws flex items-center gap-1">
                       <Flame className="h-5 w-5" />
                       {player.streak}
                     </div>
                   </div>
                   <div className="hidden sm:block">
-                    <div className="text-[11px] font-bold uppercase text-[#8A849E]">Best</div>
-                    <div className="font-display text-2xl font-bold text-[#B45309] flex items-center gap-1">
+                    <div className="text-[11px] font-bold uppercase text-faint">Best</div>
+                    <div className="font-display text-2xl font-bold text-badge-gold-ink flex items-center gap-1">
                       <Trophy className="h-4 w-4" />
                       {bestWords}
                     </div>
@@ -242,7 +242,7 @@ export default function EndlessSoloPage() {
               </div>
 
               {gameState.status === "playing" ? (
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-5 sm:p-6 space-y-4">
+                <div className="rounded-3xl border border-track bg-card p-5 sm:p-6 space-y-4">
                   <WordInput
                     currentWord={currentStep.word}
                     lettersPerTurn={1}
@@ -270,25 +270,25 @@ export default function EndlessSoloPage() {
                     <button
                       type="button"
                       onClick={giveUp}
-                      className="text-xs font-bold text-[#8A849E] hover:text-rose-600 underline"
+                      className="text-xs font-bold text-faint hover:text-rose-600 underline"
                     >
                       Stuck? End run &amp; see possible words
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-6 space-y-5 animate-pop">
+                <div className="rounded-3xl border border-track bg-card p-6 space-y-5 animate-pop">
                   <div className="text-center space-y-2">
-                    <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
+                    <div className="text-xs font-extrabold uppercase tracking-widest text-a-ws">
                       {gameState.finishReason}
                     </div>
-                    <h2 className="font-display text-3xl font-bold text-[#1C1936]">
+                    <h2 className="font-display text-3xl font-bold text-ink">
                       {wordsBuilt}-Word Chain · {player.score} pts
                     </h2>
                     <button
                       type="button"
                       onClick={() => startNewRun(wordLength)}
-                      className="mt-2 inline-flex items-center gap-2 rounded-2xl bg-[#EE5A3B] px-6 py-3 font-display text-lg font-bold text-white tile-bevel-active"
+                      className="mt-2 inline-flex items-center gap-2 rounded-2xl bg-a-ws px-6 py-3 font-display text-lg font-bold text-on-accent tile-bevel-active"
                     >
                       <RefreshCw className="h-5 w-5" />
                       Play Again
@@ -297,8 +297,8 @@ export default function EndlessSoloPage() {
 
                   {/* Words you could have used — key learning moment from spec! */}
                   {missedSuggestions.length > 0 && (
-                    <div className="rounded-2xl border border-[#0F766E]/25 bg-[#CCFBF1]/30 p-4 space-y-2">
-                      <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
+                    <div className="rounded-2xl border border-a-ooo/25 bg-a-ooo/30 p-4 space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-a-ooo">
                         <BookOpen className="h-4 w-4" />
                         Words you could have played from {currentStep.word}:
                       </div>
@@ -306,7 +306,7 @@ export default function EndlessSoloPage() {
                         {missedSuggestions.map((w) => (
                           <div
                             key={w}
-                            className="rounded-xl bg-white border border-[#0F766E]/20 px-3 py-1.5 text-sm font-display font-bold text-[#1C1936]"
+                            className="rounded-xl bg-card border border-a-ooo/20 px-3 py-1.5 text-sm font-display font-bold text-ink"
                             title={meanings[w] ?? ""}
                           >
                             {w}
@@ -320,8 +320,8 @@ export default function EndlessSoloPage() {
             </div>
 
             {/* Right: Word Ladder with meanings */}
-            <div className="lg:col-span-5 rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3 max-h-[540px] overflow-y-auto">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+            <div className="lg:col-span-5 rounded-3xl border border-track bg-card p-4 space-y-3 max-h-[540px] overflow-y-auto">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                 Your Ladder ({gameState.ladder.length})
               </h3>
               <WordLadder

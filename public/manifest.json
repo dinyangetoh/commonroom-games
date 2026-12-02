@@ -1,9 +1,9 @@
 {
-  "name": "WordShift",
-  "short_name": "WordShift",
-  "description": "Change one letter. Make a new word. Keep the chain going.",
+  "name": "Common Room Games",
+  "short_name": "Common Room",
+  "description": "Short party games for everyone in the room, from age 4 to grandparents.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF7F0",
-  "theme_color": "#EE5A3B"
+  "background_color": "#F1E8D8",
+  "theme_color": "#C8472A"
 }

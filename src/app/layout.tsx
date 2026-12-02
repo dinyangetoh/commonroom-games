@@ -1,10 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import { Andika, Grandstander } from "next/font/google";
+import { SUITE_NAME, SUITE_TAGLINE } from "@/lib/brand";
+import { THEME_BOOT_SCRIPT } from "@/ui-kit/theme";
 import "./globals.css";
 
+const grandstander = Grandstander({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-grandstander",
+  display: "swap",
+});
+
+const andika = Andika({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-andika",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "WordShift — Change One Letter. Keep the Chain Going.",
-  description:
-    "A tactile word-ladder game for families, friends, events, and solo players. Play on one phone, everyone's phones, or a TV big screen.",
+  title: {
+    default: SUITE_NAME,
+    template: `%s · ${SUITE_NAME}`,
+  },
+  description: `${SUITE_TAGLINE} Play on one phone, everyone's phones, or a TV.`,
   manifest: "/manifest.json",
 };
 
@@ -12,7 +31,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#FAF7F0",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F1E8D8" },
+    { media: "(prefers-color-scheme: dark)", color: "#15142E" },
+  ],
 };
 
 export default function RootLayout({
@@ -21,10 +43,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased selection:bg-[#EE5A3B]/20">
-        {children}
-      </body>
+    <html
+      lang="en"
+      data-theme="auto"
+      className={`${grandstander.variable} ${andika.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies the saved Light/Dark choice before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen antialiased selection:bg-a-ws/20">{children}</body>
     </html>
   );
 }

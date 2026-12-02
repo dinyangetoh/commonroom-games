@@ -43,7 +43,7 @@ export function TurnTimer({
         className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 font-display font-bold animate-pulse ${
           dark
             ? "border-rose-500/60 bg-rose-950/60 text-rose-200"
-            : "border-[#EE5A3B]/40 bg-[#FFF1EC] text-[#C83B1F]"
+            : "border-a-ws/40 bg-a-ws/12 text-[#C83B1F]"
         }`}
       >
         <Bomb className="h-5 w-5" />
@@ -56,7 +56,7 @@ export function TurnTimer({
     return (
       <div
         className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
-          dark ? "bg-slate-800 text-slate-300" : "bg-[#EFE8DB] text-[#5C5876]"
+          dark ? "bg-slate-800 text-slate-300" : "bg-chip text-muted"
         }`}
       >
         <Clock className="h-3.5 w-3.5" />
@@ -74,16 +74,16 @@ export function TurnTimer({
   return (
     <div className="w-full max-w-xs">
       <div className="flex items-center justify-between text-xs font-bold mb-1">
-        <span className={dark ? "text-slate-300" : "text-[#5C5876]"}>
+        <span className={dark ? "text-slate-300" : "text-muted"}>
           {paused ? "Paused" : "Time left"}
         </span>
         <span
           className={`font-display text-base tabular-nums ${
             urgent
-              ? "text-[#EE5A3B] animate-pulse"
+              ? "text-a-ws animate-pulse"
               : dark
               ? "text-white"
-              : "text-[#1C1936]"
+              : "text-ink"
           }`}
         >
           {remainingSec}s
@@ -91,16 +91,16 @@ export function TurnTimer({
       </div>
       <div
         className={`h-2.5 w-full overflow-hidden rounded-full ${
-          dark ? "bg-slate-800" : "bg-[#EAE2D4]"
+          dark ? "bg-slate-800" : "bg-track"
         }`}
       >
         <div
           className={`h-full rounded-full transition-all duration-100 ${
             urgent
-              ? "bg-[#EE5A3B]"
+              ? "bg-a-ws"
               : remainingSec <= 10
-              ? "bg-[#F5A623]"
-              : "bg-[#0F766E]"
+              ? "bg-a-spot"
+              : "bg-a-ooo"
           }`}
           style={{ width: `${pct}%` }}
         />

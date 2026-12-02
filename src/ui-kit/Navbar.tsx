@@ -3,82 +3,64 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Flame, Home, Smartphone, Users } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
+import { Wordmark } from "./Wordmark";
 
+const WORDSHIFT_LINKS = [
+  { href: "/play/local", label: "One Device", icon: Smartphone, match: (p: string) => p === "/play/local" },
+  {
+    href: "/play/online",
+    label: "Online Room",
+    icon: Users,
+    match: (p: string) => p === "/play/online" || p.startsWith("/r/"),
+  },
+  { href: "/solo", label: "Solo", icon: Flame, match: (p: string) => p.startsWith("/solo") },
+  { href: "/words", label: "Words", icon: BookOpen, match: (p: string) => p === "/words" },
+] as const;
+
+/** Suite header. Inside a game's pages it also shows that game's sections. */
 export function Navbar() {
-  const pathname = usePathname();
-  const isTv = pathname?.startsWith("/tv/");
-  if (isTv) return null;
+  const pathname = usePathname() ?? "/";
+  if (pathname.startsWith("/tv/")) return null;
+  const inWordShift = pathname !== "/";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E8E0D2] bg-[#FAF7F0]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex items-center gap-1">
-            {["W", "S"].map((ch, i) => (
-              <span
-                key={ch}
-                className={`font-display inline-flex h-8 w-8 items-center justify-center rounded-lg text-base font-bold tile-bevel transition-transform group-hover:-translate-y-0.5 ${
-                  i === 0
-                    ? "bg-[#1C1936] text-[#FAF7F0]"
-                    : "bg-[#EE5A3B] text-white"
-                }`}
-              >
-                {ch}
-              </span>
-            ))}
-          </div>
-          <span className="font-display text-xl font-bold tracking-tight text-[#1C1936]">
-            WordShift
-          </span>
-        </Link>
+    <header className="sticky top-0 z-40 border-b-2 border-line bg-page/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/" className="shrink-0" aria-label="Home">
+            <Wordmark size={18} />
+          </Link>
+          {inWordShift && (
+            <Link
+              href="/games/wordshift"
+              className="hidden sm:inline-flex items-center rounded-full border-2 border-line bg-a-ws px-3 py-1 font-display text-sm font-bold text-on-accent"
+            >
+              WordShift
+            </Link>
+          )}
+        </div>
 
-        <nav className="flex items-center gap-1 sm:gap-2 text-sm font-semibold">
-          <Link
-            href="/play/local"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition ${
-              pathname === "/play/local"
-                ? "bg-[#1C1936] text-white"
-                : "text-[#4D4866] hover:bg-[#EFE8DB]"
-            }`}
-          >
-            <Smartphone className="h-4 w-4" />
-            <span className="hidden sm:inline">One Device</span>
-          </Link>
-          <Link
-            href="/play/online"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition ${
-              pathname === "/play/online" || pathname?.startsWith("/r/")
-                ? "bg-[#1C1936] text-white"
-                : "text-[#4D4866] hover:bg-[#EFE8DB]"
-            }`}
-          >
-            <Users className="h-4 w-4" />
-            <span className="hidden sm:inline">Online Room</span>
-          </Link>
-          <Link
-            href="/solo"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition ${
-              pathname?.startsWith("/solo")
-                ? "bg-[#EE5A3B] text-white"
-                : "text-[#4D4866] hover:bg-[#EFE8DB]"
-            }`}
-          >
-            <Flame className="h-4 w-4" />
-            <span>Solo</span>
-          </Link>
-          <Link
-            href="/words"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 transition ${
-              pathname === "/words"
-                ? "bg-[#0F766E] text-white"
-                : "text-[#4D4866] hover:bg-[#EFE8DB]"
-            }`}
-            title="Word Collection"
-          >
-            <BookOpen className="h-4 w-4" />
-            <span className="hidden md:inline">Words</span>
-          </Link>
-        </nav>
+        <div className="flex items-center gap-1 sm:gap-2">
+          {inWordShift && (
+            <nav className="flex items-center gap-1 text-sm font-bold" aria-label="WordShift">
+              {WORDSHIFT_LINKS.map(({ href, label, icon: Icon, match }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  title={label}
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 transition ${
+                    match(pathname) ? "bg-inverse text-on-inverse" : "text-muted hover:bg-chip"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="hidden md:inline">{label}</span>
+                </Link>
+              ))}
+            </nav>
+          )}
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
@@ -86,10 +68,7 @@ export function Navbar() {
 
 export function BackHomeLink({ href = "/", label = "Back" }: { href?: string; label?: string }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5C5876] hover:text-[#1C1936]"
-    >
+    <Link href={href} className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-ink">
       <Home className="h-4 w-4" />
       {label}
     </Link>

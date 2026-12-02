@@ -17,10 +17,10 @@ export function ResultHeadline({ players, finishReason, coop, variant = "phone" 
       {isTv ? (
         <h1 className="font-display text-5xl sm:text-6xl font-bold">{title}</h1>
       ) : (
-        <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1C1936]">{title}</h2>
+        <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">{title}</h2>
       )}
       {subtitle && (
-        <p className={isTv ? "text-xl font-semibold text-slate-300" : "text-sm font-semibold text-[#5C5876]"}>
+        <p className={isTv ? "text-xl font-semibold text-slate-300" : "text-sm font-semibold text-muted"}>
           {subtitle}
         </p>
       )}

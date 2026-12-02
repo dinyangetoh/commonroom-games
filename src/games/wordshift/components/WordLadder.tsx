@@ -34,18 +34,18 @@ export function WordLadder({
             className={`rounded-2xl border px-3.5 py-2.5 transition-all animate-pop ${
               dark
                 ? isLatest
-                  ? "border-[#EE5A3B]/60 bg-slate-800/90 text-white"
+                  ? "border-a-ws/60 bg-slate-800/90 text-white"
                   : "border-slate-700/70 bg-slate-900/60 text-slate-200"
                 : isLatest
-                ? "border-[#EE5A3B]/40 bg-[#FFF7F4] text-[#1C1936]"
-                : "border-[#EAE2D4] bg-white text-[#1C1936]"
+                ? "border-a-ws/40 bg-a-ws/12 text-ink"
+                : "border-track bg-card text-ink"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className={`text-xs font-bold tabular-nums w-5 text-center ${
-                    dark ? "text-slate-400" : "text-[#8A849E]"
+                    dark ? "text-slate-400" : "text-faint"
                   }`}
                 >
                   {origIdx === 0 ? "★" : origIdx}
@@ -60,10 +60,10 @@ export function WordLadder({
                         key={ci}
                         className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-base relative ${
                           changed
-                            ? "bg-[#EE5A3B] text-white underline decoration-2 underline-offset-2"
+                            ? "bg-a-ws text-on-accent underline decoration-2 underline-offset-2"
                             : dark
                             ? "bg-slate-700 text-slate-100"
-                            : "bg-[#F3EFE6] text-[#1C1936]"
+                            : "bg-chip text-ink"
                         }`}
                       >
                         {ch}
@@ -78,7 +78,7 @@ export function WordLadder({
                     className={`hidden sm:inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
                       dark
                         ? "bg-slate-700 text-amber-300"
-                        : "bg-[#F5EFE6] text-[#7A6F60]"
+                        : "bg-chip text-[#7A6F60]"
                     }`}
                   >
                     {step.changedAt.map((i) => `${prevWord[i]}→${step.word[i]}`).join(", ")}
@@ -88,16 +88,16 @@ export function WordLadder({
 
               <div className="flex items-center gap-2 shrink-0 text-xs">
                 {step.playerName ? (
-                  <span className={dark ? "text-slate-300 font-semibold" : "text-[#5C5876] font-semibold"}>
+                  <span className={dark ? "text-slate-300 font-semibold" : "text-muted font-semibold"}>
                     {step.playerName}
                   </span>
                 ) : (
-                  <span className={dark ? "text-slate-400 italic" : "text-[#8A849E] italic"}>
+                  <span className={dark ? "text-slate-400 italic" : "text-faint italic"}>
                     Start
                   </span>
                 )}
                 {step.points > 0 && (
-                  <span className="rounded-full bg-[#0F766E]/15 px-2 py-0.5 font-extrabold text-[#0F766E] dark:text-emerald-300">
+                  <span className="rounded-full bg-a-ooo/15 px-2 py-0.5 font-extrabold text-a-ooo dark:text-emerald-300">
                     +{step.points}
                   </span>
                 )}
@@ -112,7 +112,7 @@ export function WordLadder({
                     className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       dark
                         ? "bg-amber-500/20 text-amber-300"
-                        : "bg-[#FEF3C7] text-[#92400E]"
+                        : "bg-badge-gold text-badge-gold-ink"
                     }`}
                   >
                     <Sparkles className="h-2.5 w-2.5" />
@@ -125,7 +125,7 @@ export function WordLadder({
             {showMeanings && meaning && (
               <p
                 className={`mt-1.5 pl-7 text-xs leading-relaxed ${
-                  dark ? "text-slate-300" : "text-[#5C5876]"
+                  dark ? "text-slate-300" : "text-muted"
                 }`}
               >
                 <span className="font-bold">{step.word}:</span> {meaning}

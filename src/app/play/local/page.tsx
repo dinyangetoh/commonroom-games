@@ -371,10 +371,10 @@ export default function LocalPlayPage() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="font-display text-3xl font-bold text-[#1C1936]">
+                <h1 className="font-display text-3xl font-bold text-ink">
                   Pass &amp; Play (One Device)
                 </h1>
-                <p className="text-sm text-[#5C5876]">
+                <p className="text-sm text-muted">
                   Add players at the table. Passing the phone never costs timer seconds.
                 </p>
               </div>
@@ -383,8 +383,8 @@ export default function LocalPlayPage() {
                 onClick={() => setReadAloud((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                   readAloud
-                    ? "border-[#0F766E] bg-[#0F766E]/10 text-[#0F766E]"
-                    : "border-[#DED5C5] bg-white text-[#5C5876]"
+                    ? "border-a-ooo bg-a-ooo/10 text-a-ooo"
+                    : "border-track bg-card text-muted"
                 }`}
               >
                 {readAloud ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -394,16 +394,16 @@ export default function LocalPlayPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Players Panel */}
-              <div className="lg:col-span-5 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-4">
+              <div className="lg:col-span-5 rounded-3xl border border-track bg-card p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-[#1C1936]">
+                  <h2 className="font-display text-lg font-bold text-ink">
                     Players ({players.length}/8)
                   </h2>
                   <button
                     type="button"
                     onClick={shufflePlayers}
                     disabled={players.length < 2}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#DED5C5] px-2.5 py-1 text-xs font-bold text-[#5C5876] hover:bg-[#FAF7F0] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-xl border border-track px-2.5 py-1 text-xs font-bold text-muted hover:bg-page disabled:opacity-40"
                   >
                     <Shuffle className="h-3.5 w-3.5" />
                     Shuffle
@@ -415,13 +415,13 @@ export default function LocalPlayPage() {
                   {players.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between rounded-2xl border border-[#EAE2D4] bg-[#FAF7F0] px-3 py-2"
+                      className="flex items-center justify-between rounded-2xl border border-track bg-page px-3 py-2"
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-2xl">{p.avatar}</span>
                         <div>
-                          <div className="font-bold text-sm text-[#1C1936]">{p.name}</div>
-                          <div className="text-[11px] font-semibold text-[#6D6885] capitalize">
+                          <div className="font-bold text-sm text-ink">{p.name}</div>
+                          <div className="text-[11px] font-semibold text-muted capitalize">
                             {p.ageGroup}
                           </div>
                         </div>
@@ -430,7 +430,7 @@ export default function LocalPlayPage() {
                         type="button"
                         onClick={() => removePlayer(p.id)}
                         disabled={players.length <= 1}
-                        className="rounded-lg p-1.5 text-[#8A849E] hover:text-rose-600 disabled:opacity-30"
+                        className="rounded-lg p-1.5 text-faint hover:text-rose-600 disabled:opacity-30"
                         title="Remove player"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -442,7 +442,7 @@ export default function LocalPlayPage() {
                 {/* Quick-tap saved family names */}
                 {savedRoster.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A849E]">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-faint">
                       Saved Family Quick-Tap
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -451,7 +451,7 @@ export default function LocalPlayPage() {
                           key={sp.id}
                           type="button"
                           onClick={() => quickAddSaved(sp)}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#E5DDD0] bg-white px-2.5 py-1 text-xs font-bold text-[#1C1936] hover:border-[#EE5A3B]"
+                          className="inline-flex items-center gap-1 rounded-full border border-track bg-card px-2.5 py-1 text-xs font-bold text-ink hover:border-a-ws"
                         >
                           <span>{sp.avatar}</span>
                           <span>{sp.name}</span>
@@ -462,7 +462,7 @@ export default function LocalPlayPage() {
                 )}
 
                 {/* Add player form */}
-                <form onSubmit={addPlayer} className="space-y-3 pt-2 border-t border-[#EFE8DB]">
+                <form onSubmit={addPlayer} className="space-y-3 pt-2 border-t border-chip">
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -470,12 +470,12 @@ export default function LocalPlayPage() {
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder="Add player name..."
                       maxLength={16}
-                      className="w-full rounded-xl border border-[#DED5C5] bg-[#FAF7F0] px-3 py-2 text-sm font-semibold text-[#1C1936] focus:border-[#EE5A3B] focus:outline-none"
+                      className="w-full rounded-xl border border-track bg-page px-3 py-2 text-sm font-semibold text-ink focus:border-a-ws focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={!newName.trim() || players.length >= 8}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#1C1936] px-3.5 py-2 text-xs font-bold text-white disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-xl bg-inverse px-3.5 py-2 text-xs font-bold text-on-accent disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" />
                       Add
@@ -491,8 +491,8 @@ export default function LocalPlayPage() {
                         onClick={() => setNewAvatar(av)}
                         className={`h-8 w-8 rounded-xl text-lg flex items-center justify-center border transition ${
                           newAvatar === av
-                            ? "border-[#EE5A3B] bg-[#FFF1EC] scale-110"
-                            : "border-transparent hover:bg-[#FAF7F0]"
+                            ? "border-a-ws bg-a-ws/12 scale-110"
+                            : "border-transparent hover:bg-page"
                         }`}
                       >
                         {av}
@@ -509,8 +509,8 @@ export default function LocalPlayPage() {
                         onClick={() => setNewAge(ag.id)}
                         className={`rounded-xl border px-2.5 py-1.5 text-left transition ${
                           newAge === ag.id
-                            ? "border-[#EE5A3B] bg-[#FFF4F1] text-[#1C1936]"
-                            : "border-[#EAE2D4] bg-white text-[#5C5876]"
+                            ? "border-a-ws bg-a-ws/12 text-ink"
+                            : "border-track bg-card text-muted"
                         }`}
                       >
                         <div className="text-xs font-bold">{ag.label}</div>
@@ -522,7 +522,7 @@ export default function LocalPlayPage() {
               </div>
 
               {/* Rules Config Panel */}
-              <div className="lg:col-span-7 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-5">
+              <div className="lg:col-span-7 rounded-3xl border border-track bg-card p-5 space-y-5">
                 <ConfigPanel
                   config={config}
                   onChange={(next) => setConfig(next)}
@@ -533,7 +533,7 @@ export default function LocalPlayPage() {
                   type="button"
                   disabled={loading || players.length < 1}
                   onClick={startLocalGame}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#EE5A3B] py-4 font-display text-xl font-bold text-white tile-bevel-active hover:bg-[#DC4B2D] disabled:opacity-50 transition"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-a-ws py-4 font-display text-xl font-bold text-on-accent tile-bevel-active hover:bg-a-ws disabled:opacity-50 transition"
                 >
                   <Play className="h-5 w-5 fill-current" />
                   {loading ? "Loading Word Graph..." : "Start Game"}
@@ -547,27 +547,27 @@ export default function LocalPlayPage() {
         {stage === "handoff" && gameState && currentPlayer && (
           <div className="mx-auto max-w-md py-8 text-center space-y-6 animate-pop">
             {lastTurnStepNote && (
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#0F766E]/10 border border-[#0F766E]/30 px-4 py-1.5 text-sm font-bold text-[#0F766E]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-a-ooo/10 border border-a-ooo/30 px-4 py-1.5 text-sm font-bold text-a-ooo">
                 <CheckCircle2 className="h-4 w-4" />
                 {lastTurnStepNote}
               </div>
             )}
 
-            <div className="rounded-[2rem] border border-[#E8E0D2] bg-white p-8 shadow-sm space-y-5">
-              <div className="text-xs font-extrabold uppercase tracking-widest text-[#8A849E]">
+            <div className="rounded-[2rem] border border-track bg-card p-8 shadow-sm space-y-5">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-faint">
                 Round {gameState.round} · Pass the device
               </div>
 
-              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-[#FFF1EC] text-6xl shadow-inner">
+              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-a-ws/12 text-6xl shadow-inner">
                 {currentPlayer.avatar}
               </div>
 
               <div>
-                <h2 className="font-display text-3xl font-bold text-[#1C1936]">
+                <h2 className="font-display text-3xl font-bold text-ink">
                   Pass to {currentPlayer.name}
                 </h2>
                 {gameState.config.handicaps && currentPlayer.ageGroup !== "adult" && (
-                  <p className="mt-1 text-xs font-bold text-[#0F766E] capitalize">
+                  <p className="mt-1 text-xs font-bold text-a-ooo capitalize">
                     {currentPlayer.ageGroup} handicap active (
                     {activeRules?.turnSeconds ? `${activeRules.turnSeconds}s` : "No timer"} ·{" "}
                     {activeRules?.position === "any" ? "Any letter" : activeRules?.position})
@@ -575,16 +575,16 @@ export default function LocalPlayPage() {
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#FAF7F0] p-3 text-xs font-semibold text-[#5C5876]">
+              <div className="rounded-2xl bg-page p-3 text-xs font-semibold text-muted">
                 Current word:{" "}
-                <span className="font-display text-base font-bold text-[#1C1936] tracking-wider">
+                <span className="font-display text-base font-bold text-ink tracking-wider">
                   {currentStep?.word}
                 </span>
                 {gameState.config.targetWord && (
                   <>
                     {" "}
                     → Target:{" "}
-                    <span className="font-display text-base font-bold text-[#EE5A3B] tracking-wider">
+                    <span className="font-display text-base font-bold text-a-ws tracking-wider">
                       {gameState.config.targetWord}
                     </span>
                   </>
@@ -594,7 +594,7 @@ export default function LocalPlayPage() {
               <button
                 type="button"
                 onClick={beginTurnFromHandoff}
-                className="w-full rounded-2xl bg-[#EE5A3B] py-4 font-display text-xl font-bold text-white tile-bevel-active hover:bg-[#DC4B2D] active:translate-y-0.5 transition"
+                className="w-full rounded-2xl bg-a-ws py-4 font-display text-xl font-bold text-on-accent tile-bevel-active hover:bg-a-ws active:translate-y-0.5 transition"
               >
                 I&apos;m ready!
               </button>
@@ -606,24 +606,24 @@ export default function LocalPlayPage() {
         {stage === "playing" && gameState && currentPlayer && currentStep && activeRules && (
           <div className="space-y-5">
             {/* Top Status Bar */}
-            <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="rounded-3xl border border-track bg-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF1EC] text-3xl">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-a-ws/12 text-3xl">
                   {currentPlayer.avatar}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-xl font-bold text-[#1C1936]">
+                    <span className="font-display text-xl font-bold text-ink">
                       {currentPlayer.name}&apos;s turn
                     </span>
-                    <span className="rounded-full bg-[#EFE8DB] px-2.5 py-0.5 text-xs font-bold text-[#5C5876]">
+                    <span className="rounded-full bg-chip px-2.5 py-0.5 text-xs font-bold text-muted">
                       Round {gameState.round}
                       {gameState.config.end.kind === "rounds" && gameState.config.end.value
                         ? ` / ${gameState.config.end.value}`
                         : ""}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-[#6D6885]">
+                  <div className="text-xs font-semibold text-muted">
                     {activeRules.position === "any"
                       ? "Any position"
                       : activeRules.position === "last"
@@ -648,15 +648,15 @@ export default function LocalPlayPage() {
 
             {/* Target Ladder Goal or Modifier Card Banner */}
             {gameState.config.mode === "target" && gameState.config.targetWord && (
-              <div className="rounded-2xl border border-[#0F766E]/30 bg-[#0F766E]/10 px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#0F766E]">
+              <div className="rounded-2xl border border-a-ooo/30 bg-a-ooo/10 px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm font-bold text-a-ooo">
                   <Target className="h-5 w-5" />
                   Target word:{" "}
                   <span className="font-display text-lg tracking-widest">
                     {gameState.config.targetWord}
                   </span>
                 </div>
-                <span className="text-xs font-bold text-[#0F766E]">
+                <span className="text-xs font-bold text-a-ooo">
                   Steps: {wordsBuilt}
                   {gameState.config.targetPar ? ` (Par ${gameState.config.targetPar})` : ""}
                 </span>
@@ -664,7 +664,7 @@ export default function LocalPlayPage() {
             )}
 
             {gameState.activeModifier && (
-              <div className="rounded-2xl border border-[#F5A623]/50 bg-[#FEF3C7] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#92400E]">
+              <div className="rounded-2xl border border-a-spot/50 bg-badge-gold px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-badge-gold-ink">
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>
                   Modifier Card: <strong>{gameState.activeModifier.name}</strong> —{" "}
@@ -674,14 +674,14 @@ export default function LocalPlayPage() {
             )}
 
             {banner && (
-              <div className="rounded-2xl bg-[#1C1936] px-4 py-2.5 text-center text-sm font-bold text-[#FAF7F0] animate-pop">
+              <div className="rounded-2xl bg-inverse px-4 py-2.5 text-center text-sm font-bold text-on-inverse animate-pop">
                 {banner}
               </div>
             )}
 
             {/* Main Board & Input */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 rounded-3xl border border-[#E8E0D2] bg-white p-5 sm:p-6 space-y-4">
+              <div className="lg:col-span-7 rounded-3xl border border-track bg-card p-5 sm:p-6 space-y-4">
                 <WordInput
                   currentWord={currentStep.word}
                   lettersPerTurn={activeRules.lettersPerTurn}
@@ -741,8 +741,8 @@ export default function LocalPlayPage() {
 
               {/* Side: Live Scoreboard + Ladder */}
               <div className="lg:col-span-5 space-y-4">
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3">
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+                <div className="rounded-3xl border border-track bg-card p-4 space-y-3">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                     Scoreboard
                   </h3>
                   <Scoreboard
@@ -752,8 +752,8 @@ export default function LocalPlayPage() {
                   />
                 </div>
 
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3 max-h-[360px] overflow-y-auto">
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+                <div className="rounded-3xl border border-track bg-card p-4 space-y-3 max-h-[360px] overflow-y-auto">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                     Word Ladder ({gameState.ladder.length})
                   </h3>
                   <WordLadder ladder={gameState.ladder} meanings={meanings} />
@@ -766,8 +766,8 @@ export default function LocalPlayPage() {
         {/* GAME OVER STAGE */}
         {stage === "gameover" && gameState && (
           <div className="space-y-6 animate-pop">
-            <div className="rounded-[2rem] border border-[#E8E0D2] bg-white p-6 sm:p-8 text-center space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
+            <div className="rounded-[2rem] border border-track bg-card p-6 sm:p-8 text-center space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-a-ws">
                 Game Complete
               </div>
               <ResultHeadline
@@ -783,7 +783,7 @@ export default function LocalPlayPage() {
                 <button
                   type="button"
                   onClick={startLocalGame}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#EE5A3B] px-6 py-3 font-display text-lg font-bold text-white tile-bevel-active"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-a-ws px-6 py-3 font-display text-lg font-bold text-on-accent tile-bevel-active"
                 >
                   <RefreshCw className="h-5 w-5" />
                   Play Again
@@ -791,7 +791,7 @@ export default function LocalPlayPage() {
                 <button
                   type="button"
                   onClick={() => setStage("setup")}
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#DED5C5] bg-[#FAF7F0] px-5 py-3 font-display text-lg font-bold text-[#1C1936]"
+                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-track bg-page px-5 py-3 font-display text-lg font-bold text-ink"
                 >
                   Change Rules
                 </button>
@@ -800,8 +800,8 @@ export default function LocalPlayPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-6 space-y-5">
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-3">
-                  <h3 className="font-display text-lg font-bold text-[#1C1936]">
+                <div className="rounded-3xl border border-track bg-card p-5 space-y-3">
+                  <h3 className="font-display text-lg font-bold text-ink">
                     Final Standings
                   </h3>
                   <Scoreboard players={gameState.players} />
@@ -809,8 +809,8 @@ export default function LocalPlayPage() {
                 <AwardsShowcase awards={computeAwards(gameState)} />
               </div>
 
-              <div className="lg:col-span-6 rounded-3xl border border-[#E8E0D2] bg-white p-5 space-y-3">
-                <h3 className="font-display text-lg font-bold text-[#1C1936]">
+              <div className="lg:col-span-6 rounded-3xl border border-track bg-card p-5 space-y-3">
+                <h3 className="font-display text-lg font-bold text-ink">
                   Full Word Ladder ({gameState.ladder.length} words)
                 </h3>
                 <WordLadder

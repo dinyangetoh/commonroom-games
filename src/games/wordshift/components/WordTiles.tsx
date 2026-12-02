@@ -55,23 +55,23 @@ export function WordTiles({
         const isLocked = lockedIndices.includes(idx);
 
         let tileColors = dark
-          ? "bg-[#FAF7F0] text-[#1C1936] border-2 border-[#E2D9C8] tile-bevel-dark"
-          : "bg-white text-[#1C1936] border-2 border-[#DED5C5] tile-bevel";
+          ? "bg-page text-ink border-2 border-track tile-bevel-dark"
+          : "bg-card text-ink border-2 border-track tile-bevel";
 
         if (isSelected) {
           tileColors =
-            "bg-[#FFF1EC] text-[#EE5A3B] border-[3px] border-[#EE5A3B] tile-bevel-active -translate-y-1";
+            "bg-a-ws/12 text-a-ws border-[3px] border-a-ws tile-bevel-active -translate-y-1";
         } else if (isChanged) {
           tileColors = dark
-            ? "bg-[#EE5A3B] text-white border-2 border-[#FF8F76] tile-bevel-dark"
-            : "bg-[#EE5A3B] text-white border-2 border-[#D44426] tile-bevel-active";
+            ? "bg-a-ws text-on-accent border-2 border-a-ws tile-bevel-dark"
+            : "bg-a-ws text-on-accent border-2 border-[#D44426] tile-bevel-active";
         } else if (isHint) {
           tileColors =
-            "bg-[#FEF3C7] text-[#92400E] border-[3px] border-[#F5A623] tile-bevel animate-pulse";
+            "bg-badge-gold text-badge-gold-ink border-[3px] border-a-spot tile-bevel animate-pulse";
         } else if (isLocked) {
           tileColors = dark
             ? "bg-slate-800/70 text-slate-400 border-2 border-slate-700"
-            : "bg-[#F3EFE6] text-[#9B95AA] border-2 border-[#E5DEC9]";
+            : "bg-chip text-[#9B95AA] border-2 border-track";
         }
 
         const Tag = onSelectIndex && !isLocked ? "button" : "div";
@@ -95,11 +95,11 @@ export function WordTiles({
                   aria-hidden
                   className={`absolute -top-2 left-1/2 -translate-x-1/2 rotate-45 rounded-[2px] ${
                     size === "tv" ? "h-3.5 w-3.5" : "h-2.5 w-2.5"
-                  } bg-[#F5A623] border border-white`}
+                  } bg-a-spot border border-white`}
                 />
                 <span
                   aria-hidden
-                  className="absolute bottom-1.5 left-1/2 -translate-x-1/2 h-1 w-1/2 rounded-full bg-white/80"
+                  className="absolute bottom-1.5 left-1/2 -translate-x-1/2 h-1 w-1/2 rounded-full bg-card/80"
                 />
               </>
             )}
@@ -108,7 +108,7 @@ export function WordTiles({
             {isHint && !isSelected && (
               <span
                 aria-hidden
-                className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F5A623] px-1.5 py-0.5 text-[10px] font-sans font-extrabold uppercase tracking-wider text-white shadow"
+                className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-a-spot px-1.5 py-0.5 text-[10px] font-sans font-extrabold uppercase tracking-wider text-ink-fixed shadow"
               >
                 Hint
               </span>
@@ -116,7 +116,7 @@ export function WordTiles({
 
             {/* Active blank cursor */}
             {isSelected && isCleared ? (
-              <span className="h-7 w-0.5 rounded-full bg-[#EE5A3B] animate-pulse" />
+              <span className="h-7 w-0.5 rounded-full bg-a-ws animate-pulse" />
             ) : (
               <span>{displayChar}</span>
             )}
