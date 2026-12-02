@@ -35,7 +35,7 @@ export function GameIntro({
       <div className="flex flex-col items-center gap-3">
         <span
           className={`sb-tile flex items-center justify-center ${accentFill[game.accent]} ${
-            tv ? "h-28 w-28 rounded-[32px] text-6xl" : "h-20 w-20 rounded-[24px] text-4xl"
+            tv ? "h-28 w-28 rounded-[32px] text-6xl" : "h-20 w-20 rounded-[24px] text-4xl md:h-28 md:w-28 md:text-6xl"
           }`}
           aria-hidden
         >
@@ -46,29 +46,29 @@ export function GameIntro({
             {gameNumber}
           </span>
         )}
-        <h1 className={`font-display font-extrabold ${tv ? "text-[72px] leading-none" : "text-[34px] leading-tight"}`}>
+        <h1 className={`font-display font-extrabold ${tv ? "text-[72px] leading-none" : "text-[34px] leading-tight md:text-[56px]"}`}>
           {game.title}
         </h1>
       </div>
 
-      <ol className={`grid w-full grid-cols-3 ${tv ? "max-w-5xl gap-8" : "gap-2.5"}`}>
+      <ol className={`grid w-full grid-cols-3 ${tv ? "max-w-5xl gap-8" : "max-w-3xl gap-2.5 md:gap-5"}`}>
         {game.howToPlay.steps.map((step, i) => (
           <li
             key={step.text}
-            className={`sb-card flex flex-col items-center ${tv ? "gap-4 p-8" : "gap-2 p-3"}`}
+            className={`sb-card flex flex-col items-center ${tv ? "gap-4 p-8" : "gap-2 p-3 md:gap-3 md:p-6"}`}
             style={{ transform: `rotate(${(i - 1) * 1.2}deg)` }}
           >
-            <span className={tv ? "text-7xl" : "text-4xl"} aria-hidden>
+            <span className={tv ? "text-7xl" : "text-4xl md:text-6xl"} aria-hidden>
               {step.icon}
             </span>
-            <span className={`font-display font-bold leading-tight ${tv ? "text-[34px]" : "text-[15px]"}`}>
+            <span className={`font-display font-bold leading-tight ${tv ? "text-[34px]" : "text-[15px] md:text-2xl"}`}>
               {step.text}
             </span>
           </li>
         ))}
       </ol>
 
-      <p className={`font-display font-bold ${tv ? "text-4xl" : "text-xl"}`}>
+      <p className={`font-display font-bold ${tv ? "text-4xl" : "text-xl md:text-3xl"}`}>
         Starting in <span className="text-a-ws">{left}</span>
       </p>
 

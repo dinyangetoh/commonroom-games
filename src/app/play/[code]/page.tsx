@@ -85,7 +85,7 @@ export default function PlayPage({ params }: { params: Promise<{ code: string }>
   const canAdd = ["LOBBY", "BETWEEN_GAMES", "GAME_OVER"].includes(client.snapshot.phase);
 
   return (
-    <ScreenShell code={code} banner={reconnecting} wide={client.isHost}>
+    <ScreenShell code={code} banner={reconnecting} width="wide">
       <GameNightPhone client={client} onAddPlayer={canAdd ? () => setAdding(true) : undefined} />
       {adding && (
         <AddPlayerSheet

@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, Monitor, Plus, Smartphone, Users, Video } from "lucide-react";
+import { Check, ChevronLeft, Monitor, Pencil, Plus, Smartphone, Users, Video, X } from "lucide-react";
 import { AGE_ORDER, type Preset, type ScoringStyle, type SetupType } from "@/engine/types";
 import { getCatalogEntry, READY_GAMES } from "@/games/catalog";
 import { ROOM_NAME } from "@/lib/brand";
@@ -72,9 +72,9 @@ function StartGameNight() {
 
   const [step, setStep] = useState(isSetup(presetSetup) ? 2 : 1);
   const [setup, setSetup] = useState<SetupType>(isSetup(presetSetup) ? presetSetup : "tv");
-  const { members, save } = useFamily();
+  const { members, save, remove } = useFamily();
   const [picked, setPicked] = useState<string[]>([]);
-  const [guests, setGuests] = useState<Person[]>([]);
+  const [editing, setEditing] = useState(false);
   const [addingGuest, setAddingGuest] = useState(false);
   const [playlist, setPlaylist] = useState<string[]>(presetGame ? [presetGame] : READY_GAMES.map((g) => g.id));
   const [difficulty, setDifficulty] = useState<Preset>("easy");
@@ -89,9 +89,8 @@ function StartGameNight() {
         .map((id) => members.find((m) => m.id === id))
         .filter((m): m is Member => !!m)
         .map((m) => ({ key: m.id, name: m.name, avatar: m.avatar, ageGroup: m.ageGroup })),
-      ...guests,
     ],
-    [picked, members, guests]
+    [picked, members]
   );
   // The host is the first adult picked (or whoever was picked first)
   const host = people.find((p) => AGE_ORDER[p.ageGroup] >= AGE_ORDER.adult) ?? people[0];
@@ -159,7 +158,7 @@ function StartGameNight() {
   };
 
   return (
-    <ScreenShell backHref={step === 1 ? "/" : undefined}>
+    <ScreenShell backHref={step === 1 ? "/" : undefined} width="medium">
       {step > 1 && (
         <button type="button" onClick={() => setStep(step - 1)} className="-mt-2 mb-2 inline-flex min-h-11 items-center gap-1 font-bold">
           <ChevronLeft className="h-5 w-5" /> Back
@@ -170,7 +169,7 @@ function StartGameNight() {
       {step === 1 && (
         <section className="mt-2 flex flex-col gap-4">
           <h1 className="font-display text-[30px] font-extrabold">Where are you playing?</h1>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {SETUPS.map(({ id, title, note, icon: Icon }, i) => (
               <button
                 key={id}
@@ -189,7 +188,7 @@ function StartGameNight() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setStep(2)} className="sb-button min-h-[66px] bg-a-ws text-[22px] text-on-accent">
+          <button type="button" onClick={() => setStep(2)} className="sb-button min-h-[66px] w-full bg-a-ws text-[22px] text-on-accent md:mx-auto md:max-w-md">
             Next: who&apos;s playing?
           </button>
         </section>
@@ -197,57 +196,83 @@ function StartGameNight() {
 
       {step === 2 && (
         <section className="mt-2 flex flex-col gap-4">
-          <div className="flex items-baseline justify-between">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="font-display text-[30px] font-extrabold">{local ? "Who's playing?" : "Who's on this phone?"}</h1>
-            <span className="font-bold text-muted">{people.length} picked</span>
+            <span className="flex items-center gap-3">
+              <span className="font-bold text-muted">{people.length} picked</span>
+              {members.length > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={editing}
+                  onClick={() => setEditing((v) => !v)}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-line bg-card px-3.5 font-bold"
+                >
+                  {editing ? <Check className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+                  {editing ? "Done" : "Edit family"}
+                </button>
+              )}
+            </span>
           </div>
-          <div className="grid grid-cols-3 gap-2.5">
+          <p className="-mt-2 text-muted">
+            {editing
+              ? "Tap someone to forget them on this device."
+              : "Tap someone to add them, tap again to take them out."}
+          </p>
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
             {members.map((m) => {
               const on = picked.includes(m.id);
               return (
                 <button
                   key={m.id}
                   type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(m.id)}
-                  className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2.5 transition ${
-                    on ? "sb-pressed border-line bg-badge-green text-badge-green-ink" : "border-line/30 bg-card"
+                  aria-pressed={editing ? undefined : on}
+                  aria-label={editing ? `Forget ${m.name}` : on ? `${m.name} is playing. Tap to take out` : `Add ${m.name}`}
+                  onClick={() => {
+                    if (editing) {
+                      remove(m.id);
+                      setPicked((list) => list.filter((x) => x !== m.id));
+                    } else {
+                      toggle(m.id);
+                    }
+                  }}
+                  className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 p-2.5 transition ${
+                    editing
+                      ? "border-dashed border-a-ws bg-card"
+                      : on
+                        ? "sb-pressed border-line bg-badge-green text-badge-green-ink"
+                        : "border-line/30 bg-card opacity-80 hover:opacity-100"
                   }`}
                 >
-                  <Avatar avatar={m.avatar} colorKey={m.id} size={60} />
+                  {editing ? (
+                    <span className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-a-ws text-on-accent">
+                      <X className="h-4 w-4" />
+                    </span>
+                  ) : (
+                    on && (
+                      <span className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-a-spot text-ink-fixed">
+                        <Check className="h-4 w-4" />
+                      </span>
+                    )
+                  )}
+                  <Avatar avatar={m.avatar} colorKey={m.id} size={60} dimmed={!on && !editing} />
                   <span className="font-display font-bold">{m.name}</span>
                   <span className="text-xs">
-                    {AGE_LABEL[m.ageGroup]}
-                    {host?.key === m.id ? " · host" : ""}
+                    {editing ? "Forget" : on ? `${AGE_LABEL[m.ageGroup]}${host?.key === m.id ? " · host" : ""}` : "Tap to add"}
                   </span>
                 </button>
               );
             })}
-            {guests.map((g) => (
+            {!editing && (
               <button
-                key={g.key}
                 type="button"
-                onClick={() => setGuests((list) => list.filter((x) => x.key !== g.key))}
-                className="sb-pressed flex flex-col items-center gap-1 rounded-2xl border-2 border-line bg-badge-green p-2.5 text-badge-green-ink"
-                aria-label={`Remove ${g.name}`}
+                onClick={() => setAddingGuest(true)}
+                className="flex min-h-[120px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-dash bg-card p-2.5"
               >
-                <Avatar avatar={g.avatar} colorKey={g.key} size={60} />
-                <span className="font-display font-bold">{g.name}</span>
-                <span className="text-xs">
-                  {AGE_LABEL[g.ageGroup]}
-                  {host?.key === g.key ? " · host" : ""}
-                </span>
+                <Plus className="h-8 w-8" />
+                <span className="font-display font-bold">Add {members.length ? "someone" : "a player"}</span>
+                <span className="text-xs text-muted">no sign-in</span>
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setAddingGuest(true)}
-              className="flex min-h-[120px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-dash bg-card p-2.5"
-            >
-              <Plus className="h-8 w-8" />
-              <span className="font-display font-bold">Add {members.length ? "someone" : "a player"}</span>
-              <span className="text-xs text-muted">no sign-in</span>
-            </button>
+            )}
           </div>
 
           {addingGuest && (
@@ -273,9 +298,9 @@ function StartGameNight() {
           )}
           <button
             type="button"
-            disabled={people.length === 0}
+            disabled={people.length === 0 || editing}
             onClick={() => setStep(3)}
-            className="sb-button min-h-[66px] bg-a-ws text-[22px] text-on-accent disabled:opacity-50"
+            className="sb-button min-h-[66px] w-full bg-a-ws text-[22px] text-on-accent md:mx-auto md:max-w-md disabled:opacity-50"
           >
             Next: what shall we play?
           </button>
@@ -294,38 +319,43 @@ function StartGameNight() {
             </span>
           </div>
 
-          <PlaylistEditor playlist={playlist} onChange={setPlaylist} />
-          <button type="button" onClick={surprise} className="sb-button min-h-[56px] bg-card text-lg text-ink">
-            Surprise us{youngest ? ` (picks for ${youngest.name})` : ""}
-          </button>
-
-          <Segmented<Preset>
-            label="How hard?"
-            value={difficulty}
-            onChange={setDifficulty}
-            options={[
-              { id: "easy", label: "Easy" },
-              { id: "normal", label: "Normal" },
-              { id: "hard", label: "Hard" },
-            ]}
-          />
-          <Segmented<ScoringStyle | "teams">
-            label="How do we score?"
-            value={scoring}
-            onChange={(v) => v !== "teams" && setScoring(v)}
-            options={[
-              { id: "solo", label: "Everyone" },
-              { id: "teams", label: "Teams", disabled: true },
-              { id: "coop", label: "Co-op" },
-            ]}
-          />
+          <div className="grid gap-5 md:grid-cols-2 md:gap-8">
+            <div className="flex flex-col gap-4">
+              <PlaylistEditor playlist={playlist} onChange={setPlaylist} />
+              <button type="button" onClick={surprise} className="sb-button min-h-[56px] bg-card text-lg text-ink">
+                Surprise us{youngest ? ` (picks for ${youngest.name})` : ""}
+              </button>
+            </div>
+            <div className="flex flex-col gap-5">
+              <Segmented<Preset>
+                label="How hard?"
+                value={difficulty}
+                onChange={setDifficulty}
+                options={[
+                  { id: "easy", label: "Easy" },
+                  { id: "normal", label: "Normal" },
+                  { id: "hard", label: "Hard" },
+                ]}
+              />
+              <Segmented<ScoringStyle | "teams">
+                label="How do we score?"
+                value={scoring}
+                onChange={(v) => v !== "teams" && setScoring(v)}
+                options={[
+                  { id: "solo", label: "Everyone" },
+                  { id: "teams", label: "Teams", disabled: true },
+                  { id: "coop", label: "Co-op" },
+                ]}
+              />
+            </div>
+          </div>
 
           {error && <p className="rounded-2xl bg-a-ws/12 px-4 py-2 font-bold text-a-ws">{error}</p>}
           <button
             type="button"
             disabled={busy || playlist.length === 0 || !host}
             onClick={open}
-            className="sb-button min-h-[66px] bg-a-ws text-[22px] text-on-accent disabled:opacity-50"
+            className="sb-button min-h-[66px] w-full bg-a-ws text-[22px] text-on-accent md:mx-auto md:max-w-md disabled:opacity-50"
           >
             {busy ? "Opening…" : local ? "Start playing" : "Open the Common Room"}
           </button>

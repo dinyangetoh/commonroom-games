@@ -281,3 +281,24 @@ body {
     transition: none;
   }
 }
+
+/* Theme-aware artwork: the horizontal logo has light lettering in Dark mode and on the TV */
+.art-dark {
+  display: none;
+}
+:root[data-theme="dark"] .art-light,
+.tv .art-light {
+  display: none;
+}
+:root[data-theme="dark"] .art-dark,
+.tv .art-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .art-light {
+    display: none;
+  }
+  :root[data-theme="auto"] .art-dark {
+    display: block;
+  }
+}

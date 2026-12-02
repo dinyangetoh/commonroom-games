@@ -16,7 +16,7 @@ export function WordShiftGameOverSummary({ snapshot: raw, variant }: { snapshot:
         <ResultHeadline players={game.players} finishReason={game.finishReason} coop={game.config.coop} variant={variant} />
         {game.coopStars && <div className={tv ? "pt-3 text-6xl" : "pt-2 text-4xl"}>{"⭐".repeat(game.coopStars)}</div>}
       </div>
-      <div className={`grid gap-4 ${tv ? "grid-cols-2" : "grid-cols-1"}`}>
+      <div className={`grid gap-4 ${tv ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"}`}>
         <div className="sb-card p-4">
           <h3 className={`mb-2 font-display font-bold ${tv ? "text-3xl" : "text-lg"}`}>WordShift scores</h3>
           <Scoreboard players={game.players} isArena={isArena} dark={tv} compact={!tv} />

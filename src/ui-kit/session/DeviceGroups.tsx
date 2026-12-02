@@ -8,6 +8,7 @@ export function DeviceGroups({
   myDeviceId,
   variant = "phone",
   showRoles = false,
+  local = false,
   onKick,
 }: {
   devices: PublicDevice[];
@@ -16,6 +17,8 @@ export function DeviceGroups({
   variant?: "phone" | "tv";
   /** Show "Helper" / "Answers" (between games and during a game) */
   showRoles?: boolean;
+  /** One device passed round: label it "This device" */
+  local?: boolean;
   /** Host only: remove a player */
   onKick?: (playerId: string) => void;
 }) {
@@ -30,7 +33,9 @@ export function DeviceGroups({
         const first = onDevice[0];
         const label =
           device.id === myDeviceId
-            ? "This phone (you)"
+            ? local
+              ? "On this device"
+              : "This phone (you)"
             : `${first.name}'s ${onDevice.length > 1 ? "screen" : "phone"}`;
         return (
           <li
@@ -40,7 +45,7 @@ export function DeviceGroups({
             <div className={`mb-2 flex items-center justify-between font-bold uppercase tracking-wider text-muted ${tv ? "text-xl" : "text-xs"}`}>
               <span>
                 {label}
-                {first.isHost || onDevice.some((p) => p.isHost) ? " · host" : ""}
+                {!local && onDevice.some((p) => p.isHost) ? " · host" : ""}
               </span>
               {!device.connected && <span>reconnecting…</span>}
             </div>
@@ -64,7 +69,7 @@ export function DeviceGroups({
                     <button
                       type="button"
                       onClick={() => onKick(p.id)}
-                      className="rounded-full px-2 py-1 text-xs font-bold text-muted underline"
+                      className="inline-flex min-h-11 items-center rounded-full border-2 border-line/40 px-3 text-sm font-bold text-muted hover:border-line hover:text-ink"
                       aria-label={`Remove ${p.name}`}
                     >
                       Remove

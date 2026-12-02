@@ -1,4 +1,4 @@
-import { SUITE_NAME } from "@/lib/brand";
+import { SUITE_MOTTO, SUITE_NAME } from "@/lib/brand";
 
 /** The app icon: the family round the table under the lamp. */
 export function AppIcon({ size = 40 }: { size?: number }) {
@@ -8,20 +8,19 @@ export function AppIcon({ size = 40 }: { size?: number }) {
   );
 }
 
-/** "Common / Room / Games" in Grandstander 800 with Room in tomato, optionally beside the icon. */
-export function Wordmark({ size = 21, withIcon = true }: { size?: number; withIcon?: boolean }) {
+/**
+ * The horizontal logo for headers, on a transparent background: brown lettering in Light
+ * mode, light lettering in Dark mode and on the TV (switched in CSS, so no flash).
+ * Size it with height classes, e.g. "h-[60px] md:h-[76px]".
+ */
+export function Wordmark({ className = "h-[60px] md:h-[76px]" }: { className?: string }) {
+  const common = { alt: `${SUITE_NAME}: ${SUITE_MOTTO}`, width: 1200, height: 487 };
   return (
-    <span className="inline-flex items-center gap-2">
-      {withIcon && <AppIcon size={Math.round(size * 2.1)} />}
-      <span
-        className="font-display font-extrabold leading-[0.95] text-ink"
-        style={{ fontSize: size }}
-        aria-label={SUITE_NAME}
-      >
-        Common
-        <br />
-        <span className="text-a-ws">Room</span> Games
-      </span>
+    <span className={`inline-flex shrink-0 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/logo-horizontal-light.webp" className="art-light h-full w-auto" {...common} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/logo-horizontal-dark.webp" className="art-dark h-full w-auto" {...common} alt="" aria-hidden />
     </span>
   );
 }

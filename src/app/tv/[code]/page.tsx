@@ -15,7 +15,7 @@ export default function TvPage({ params }: { params: Promise<{ code: string }> }
     <div className="tv flex min-h-screen flex-col px-[112px] py-[56px]">
       {snapshot && snapshot.phase !== "LOBBY" && (
         <header className="mb-10 flex items-center justify-between">
-          <Wordmark size={34} />
+          <Wordmark className="h-[96px]" />
           <span className="rounded-full border-2 border-line bg-card px-6 py-2 font-display text-[30px] font-bold tracking-[0.2em]">
             {code}
           </span>

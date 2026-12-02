@@ -40,7 +40,7 @@ export default function LocalGameNightPage() {
 
   const canAdd = ["LOBBY", "BETWEEN_GAMES"].includes(client.snapshot.phase);
   return (
-    <ScreenShell wide>
+    <ScreenShell width="wide">
       <GameNightPhone client={client} onAddPlayer={canAdd ? () => setAdding(true) : undefined} />
       {loading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/80">

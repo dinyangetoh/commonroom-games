@@ -29,7 +29,7 @@ export function Navbar() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/" className="shrink-0" aria-label="Home">
-            <Wordmark size={18} />
+            <Wordmark className="h-10 sm:h-[60px]" />
           </Link>
           {inWordShift && (
             <Link
@@ -43,13 +43,13 @@ export function Navbar() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           {inWordShift && (
-            <nav className="flex items-center gap-1 text-sm font-bold" aria-label="WordShift">
+            <nav className="flex items-center gap-0.5 text-sm font-bold sm:gap-1" aria-label="WordShift">
               {WORDSHIFT_LINKS.map(({ href, label, icon: Icon, match }) => (
                 <Link
                   key={href}
                   href={href}
                   title={label}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 transition ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 transition sm:px-3 ${
                     match(pathname) ? "bg-inverse text-on-inverse" : "text-muted hover:bg-chip"
                   }`}
                 >

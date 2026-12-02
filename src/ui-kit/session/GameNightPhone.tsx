@@ -112,7 +112,7 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
 
   if (!isHost) {
     return (
-      <section className="flex flex-col items-center gap-5 py-4 text-center">
+      <section className="mx-auto flex max-w-md flex-col items-center gap-5 py-4 text-center">
         <div className="flex">
           {mine.map((p, i) => (
             <Avatar key={p.id} avatar={p.avatar} colorKey={p.id} size={120} className={i > 0 ? "-ml-6" : ""} />
@@ -137,34 +137,54 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-muted">{local ? "Ready to play" : "You're hosting"}</p>
-          {!local && <p className="font-display text-[34px] font-extrabold tracking-[0.15em]">{snapshot.code}</p>}
+    <section className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wider text-muted">{local ? "Ready to play" : "You're hosting"}</p>
+            {!local && <p className="font-display text-[34px] font-extrabold tracking-[0.15em]">{snapshot.code}</p>}
+          </div>
+          {!local && (
+            <button
+              type="button"
+              onClick={() => controls.lock(!snapshot.locked)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-line bg-card px-4 font-bold"
+            >
+              {snapshot.locked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+              {snapshot.locked ? "Locked" : "Lock room"}
+            </button>
+          )}
         </div>
-        {!local && (
-          <button
-            type="button"
-            onClick={() => controls.lock(!snapshot.locked)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-line bg-card px-4 font-bold"
-          >
-            {snapshot.locked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
-            {snapshot.locked ? "Locked" : "Lock room"}
-          </button>
+
+        {!local && snapshot.setupType !== "tv" && (
+          <p className="rounded-2xl border-2 border-dashed border-dash bg-card px-4 py-3 text-sm">
+            Join {ROOM_NAME}: open this site on another phone and type <strong>{snapshot.code}</strong>, or{" "}
+            <Link href={`/tv/${snapshot.code}`} target="_blank" className="font-bold underline">
+              open the TV screen
+            </Link>
+            .
+          </p>
         )}
+
+        <Players client={client} onAddPlayer={onAddPlayer} />
       </div>
 
-      {!local && snapshot.setupType !== "tv" && (
-        <p className="rounded-2xl border-2 border-dashed border-dash bg-card px-4 py-3 text-sm">
-          Join {ROOM_NAME}: open this site on another phone and type <strong>{snapshot.code}</strong>, or{" "}
-          <Link href={`/tv/${snapshot.code}`} target="_blank" className="font-bold underline">
-            open the TV screen
-          </Link>
-          .
-        </p>
-      )}
+      <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+        <PlaylistEditor playlist={snapshot.session.playlist} fromIndex={snapshot.session.nextIndex} onChange={controls.setPlaylist} />
+        <HostSettings client={client} />
+        <button type="button" onClick={() => controls.start()} className="sb-button min-h-[66px] w-full bg-a-ws text-[23px] text-on-accent">
+          <Play className="h-6 w-6 fill-current" /> Start {next?.title ?? "the game"}
+        </button>
+      </div>
+    </section>
+  );
+}
 
+/** Everyone in the room, by screen, with Remove for the host. */
+function Players({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () => void }) {
+  const { snapshot, controls, isHost, myDeviceId, local } = client;
+  return (
+    <div className="flex flex-col gap-3">
       <p className="font-bold text-muted">
         {snapshot.players.length} {snapshot.players.length === 1 ? "player" : "players"}
         {!local && ` · ${snapshot.devices.length} ${snapshot.devices.length === 1 ? "screen" : "screens"}`}
@@ -172,22 +192,16 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
       <DeviceGroups
         devices={snapshot.devices}
         players={snapshot.players}
-        myDeviceId={local ? null : myDeviceId}
-        onKick={local ? undefined : controls.kick}
+        myDeviceId={myDeviceId}
+        local={local}
+        onKick={isHost ? controls.kick : undefined}
       />
       {onAddPlayer && (
         <button type="button" onClick={onAddPlayer} className="inline-flex min-h-11 items-center gap-2 self-start font-bold underline">
           <UserPlus className="h-5 w-5" /> Add a player on this {local ? "device" : "phone"}
         </button>
       )}
-
-      <PlaylistEditor playlist={snapshot.session.playlist} fromIndex={snapshot.session.nextIndex} onChange={controls.setPlaylist} />
-      <HostSettings client={client} />
-
-      <button type="button" onClick={() => controls.start()} className="sb-button min-h-[66px] w-full bg-a-ws text-[23px] text-on-accent">
-        <Play className="h-6 w-6 fill-current" /> Start {next?.title ?? "the game"}
-      </button>
-    </section>
+    </div>
   );
 }
 
@@ -263,22 +277,24 @@ function GameOver({ client }: { client: RoomClient }) {
   const { snapshot, isHost, controls } = client;
   const ui = GAME_UI[snapshot.gameId];
   return (
-    <section className="flex flex-col gap-5 animate-pop">
-      {ui && <ui.GameOverSummary snapshot={snapshot} variant="phone" />}
-      <MyPoints client={client} />
-      {snapshot.awards.length > 0 && (
-        <div className="flex flex-col gap-2.5">
-          <h2 className="font-display text-xl font-bold">Everyone&apos;s awards</h2>
-          <AwardsList awards={snapshot.awards} />
-        </div>
-      )}
-      {isHost ? (
-        <button type="button" onClick={controls.champions} className="sb-button min-h-[66px] w-full bg-a-ws text-[22px] text-on-accent">
-          See Tonight&apos;s Champions
-        </button>
-      ) : (
-        <p className="text-center font-bold text-muted">Waiting for the host…</p>
-      )}
+    <section className="grid gap-6 animate-pop lg:grid-cols-[3fr_2fr] lg:gap-10">
+      <div>{ui && <ui.GameOverSummary snapshot={snapshot} variant="phone" />}</div>
+      <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
+        <MyPoints client={client} />
+        {snapshot.awards.length > 0 && (
+          <div className="flex flex-col gap-2.5">
+            <h2 className="font-display text-xl font-bold">Everyone&apos;s awards</h2>
+            <AwardsList awards={snapshot.awards} />
+          </div>
+        )}
+        {isHost ? (
+          <button type="button" onClick={controls.champions} className="sb-button min-h-[66px] w-full bg-a-ws text-[22px] text-on-accent">
+            See Tonight&apos;s Champions
+          </button>
+        ) : (
+          <p className="text-center font-bold text-muted">Waiting for the host…</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -343,89 +359,96 @@ function Between({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: ()
   )[0];
 
   return (
-    <section className="flex flex-col gap-4">
-      <div>
-        <h1 className="font-display text-[30px] font-extrabold">Game {played} done!</h1>
-        {leader && snapshot.session.points[leader.id] !== undefined && (
-          <p className="text-muted">
-            {leader.name} leads with {snapshot.session.points[leader.id]}.
-            {snapshot.setupType === "tv" ? " The TV is showing Tonight's Champions." : ""}
-          </p>
+    <section className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+      <div className="flex flex-col gap-4">
+        <div>
+          <h1 className="font-display text-[30px] font-extrabold">Game {played} done!</h1>
+          {leader && snapshot.session.points[leader.id] !== undefined && (
+            <p className="text-muted">
+              {leader.name} leads with {snapshot.session.points[leader.id]}.
+              {snapshot.setupType === "tv" ? " The TV is showing Tonight's Champions." : ""}
+            </p>
+          )}
+        </div>
+
+        <ChampionsBoard
+          points={snapshot.session.points}
+          players={snapshot.players}
+          lastGame={last?.points}
+          highlightIds={client.myPlayerIds}
+        />
+        {isHost && (
+          <details className="sb-card p-3">
+            <summary className="min-h-11 cursor-pointer content-center font-display text-lg font-bold">Who&apos;s playing</summary>
+            <div className="mt-3">
+              <Players client={client} onAddPlayer={onAddPlayer} />
+            </div>
+          </details>
         )}
       </div>
 
-      <ChampionsBoard
-        points={snapshot.session.points}
-        players={snapshot.players}
-        lastGame={last?.points}
-        highlightIds={client.myPlayerIds}
-      />
-
-      {isHost ? (
-        <>
-          {nextGame ? (
-            <>
-              <GameCard game={nextGame} />
-              <button type="button" onClick={() => controls.start()} className="sb-button min-h-[66px] w-full bg-a-ws text-[23px] text-on-accent">
-                <Play className="h-6 w-6 fill-current" /> Next game
-              </button>
-            </>
-          ) : (
-            <p className="rounded-2xl border-2 border-dashed border-dash bg-card p-3 text-center font-bold">
-              That was the last game in the playlist.
-            </p>
-          )}
-          <div className="grid grid-cols-1 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setPicking((v) => !v)}
-              aria-expanded={picking}
-              className="sb-button min-h-[56px] bg-card text-lg text-ink"
-            >
-              Pick a different game
-            </button>
-            {picking && (
-              <div className="grid grid-cols-1 gap-2">
-                {READY_GAMES.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => controls.start(g.id)}
-                    className={`sb-tile flex min-h-[56px] items-center gap-3 rounded-2xl px-4 font-display text-lg font-bold ${accentFill[g.accent]}`}
-                  >
-                    <span aria-hidden>{g.icon}</span> {g.title}
-                  </button>
-                ))}
-              </div>
+      <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+        {isHost ? (
+          <>
+            {nextGame ? (
+              <>
+                <GameCard game={nextGame} />
+                <button type="button" onClick={() => controls.start()} className="sb-button min-h-[66px] w-full bg-a-ws text-[23px] text-on-accent">
+                  <Play className="h-6 w-6 fill-current" /> Next game
+                </button>
+              </>
+            ) : (
+              <p className="rounded-2xl border-2 border-dashed border-dash bg-card p-3 text-center font-bold">
+                That was the last game in the playlist.
+              </p>
             )}
-            {lastGame && (
-              <button type="button" onClick={() => controls.start(lastGame.id)} className="sb-button min-h-[56px] bg-card text-lg text-ink">
-                Play {lastGame.title} again
+            <div className="grid grid-cols-1 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPicking((v) => !v)}
+                aria-expanded={picking}
+                className="sb-button min-h-[56px] bg-card text-lg text-ink"
+              >
+                Pick a different game
+              </button>
+              {picking && (
+                <div className="grid grid-cols-1 gap-2">
+                  {READY_GAMES.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => controls.start(g.id)}
+                      className={`sb-tile flex min-h-[56px] items-center gap-3 rounded-2xl px-4 font-display text-lg font-bold ${accentFill[g.accent]}`}
+                    >
+                      <span aria-hidden>{g.icon}</span> {g.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {lastGame && (
+                <button type="button" onClick={() => controls.start(lastGame.id)} className="sb-button min-h-[56px] bg-card text-lg text-ink">
+                  Play {lastGame.title} again
+                </button>
+              )}
+            </div>
+            <WhoAnswers client={client} />
+            <HostSettings client={client} />
+            <button type="button" onClick={controls.endSession} className="min-h-11 font-bold text-a-ws underline">
+              End game night
+            </button>
+          </>
+        ) : (
+          <>
+            {nextGame && <GameCard game={nextGame} />}
+            {onAddPlayer && (
+              <button type="button" onClick={onAddPlayer} className="inline-flex min-h-11 items-center gap-2 self-center font-bold underline">
+                <UserPlus className="h-5 w-5" /> Add another player on this phone
               </button>
             )}
-          </div>
-          <WhoAnswers client={client} />
-          <HostSettings client={client} />
-          {onAddPlayer && (
-            <button type="button" onClick={onAddPlayer} className="inline-flex min-h-11 items-center gap-2 self-start font-bold underline">
-              <UserPlus className="h-5 w-5" /> Add a player
-            </button>
-          )}
-          <button type="button" onClick={controls.endSession} className="min-h-11 font-bold text-a-ws underline">
-            End game night
-          </button>
-        </>
-      ) : (
-        <>
-          {nextGame && <GameCard game={nextGame} />}
-          {onAddPlayer && (
-            <button type="button" onClick={onAddPlayer} className="inline-flex min-h-11 items-center gap-2 self-center font-bold underline">
-              <UserPlus className="h-5 w-5" /> Add another player on this phone
-            </button>
-          )}
-          <ReactionBar onReact={controls.react} />
-        </>
-      )}
+            <ReactionBar onReact={controls.react} />
+          </>
+        )}
+      </div>
     </section>
   );
 }
@@ -434,7 +457,7 @@ function SessionEnd({ client }: { client: RoomClient }) {
   const { snapshot, isHost, controls } = client;
   const games = snapshot.session.games.length;
   return (
-    <section className="flex flex-col gap-5 text-center animate-pop">
+    <section className="mx-auto flex max-w-2xl flex-col gap-5 text-center animate-pop">
       <div>
         <p className="font-bold uppercase tracking-wider text-muted">
           Game night over · {games} {games === 1 ? "game" : "games"}
