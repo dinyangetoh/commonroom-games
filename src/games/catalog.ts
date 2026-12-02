@@ -58,7 +58,8 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minAge: "little",
     ageLabel: "4+",
     pattern: "simultaneous",
-    status: "coming-soon",
+    href: "/host?game=odd-one-out",
+    status: "ready",
     minutes: 6,
     howToPlay: {
       steps: [

@@ -1,0 +1,29 @@
+{
+  "id": "kitchen",
+  "title": "Kitchen",
+  "scene": "Breakfast table",
+  "items": [
+    { "id": "apple-red", "label": "Red apple", "emoji": "🍎", "colours": ["red"], "categories": ["food", "fruit", "round", "sweet"] },
+    { "id": "banana", "label": "Banana", "emoji": "🍌", "colours": ["yellow"], "categories": ["food", "fruit", "sweet"] },
+    { "id": "orange", "label": "Orange", "emoji": "🍊", "colours": ["orange"], "categories": ["food", "fruit", "round", "sweet"] },
+    { "id": "grapes", "label": "Grapes", "emoji": "🍇", "colours": ["purple"], "categories": ["food", "fruit", "sweet"] },
+    { "id": "strawberry", "label": "Strawberry", "emoji": "🍓", "colours": ["red"], "categories": ["food", "fruit", "sweet"] },
+    { "id": "watermelon", "label": "Watermelon", "emoji": "🍉", "colours": ["green", "red"], "categories": ["food", "fruit", "sweet", "big"] },
+    { "id": "carrot", "label": "Carrot", "emoji": "🥕", "colours": ["orange"], "categories": ["food", "vegetable"] },
+    { "id": "tomato", "label": "Tomato", "emoji": "🍅", "colours": ["red"], "categories": ["food", "vegetable", "round"] },
+    { "id": "corn", "label": "Corn", "emoji": "🌽", "colours": ["yellow"], "categories": ["food", "vegetable"] },
+    { "id": "egg", "label": "Egg", "emoji": "🥚", "colours": ["white"], "categories": ["food", "breakfast", "from-animal"] },
+    { "id": "bread", "label": "Bread", "emoji": "🍞", "colours": ["brown"], "categories": ["food", "breakfast", "baked"] },
+    { "id": "cheese", "label": "Cheese", "emoji": "🧀", "colours": ["yellow"], "categories": ["food", "from-animal"] },
+    { "id": "milk", "label": "Milk", "emoji": "🥛", "colours": ["white"], "categories": ["food", "drink", "breakfast", "from-animal"] },
+    { "id": "cake", "label": "Cake", "emoji": "🍰", "colours": ["pink", "white"], "categories": ["food", "sweet", "baked", "party"] },
+    { "id": "ice-cream", "label": "Ice cream", "emoji": "🍦", "colours": ["white"], "categories": ["food", "sweet", "cold"] },
+    { "id": "cup", "label": "Cup", "emoji": "☕", "colours": ["white"], "categories": ["kitchen", "drink-from", "hot"] },
+    { "id": "spoon", "label": "Spoon", "emoji": "🥄", "colours": ["white"], "categories": ["kitchen", "cutlery", "metal"] },
+    { "id": "fork", "label": "Fork and knife", "emoji": "🍴", "colours": ["white"], "categories": ["kitchen", "cutlery", "metal"] },
+    { "id": "teapot", "label": "Teapot", "emoji": "🫖", "colours": ["green"], "categories": ["kitchen", "drink-from", "hot"] },
+    { "id": "pan", "label": "Frying pan", "emoji": "🍳", "colours": ["black"], "categories": ["kitchen", "cook", "hot", "metal"] },
+    { "id": "pot", "label": "Cooking pot", "emoji": "🍲", "colours": ["red"], "categories": ["kitchen", "cook", "hot"] },
+    { "id": "salt", "label": "Salt", "emoji": "🧂", "colours": ["white"], "categories": ["kitchen", "food"] }
+  ]
+}

@@ -99,6 +99,8 @@ export interface GameContext {
   /** Whatever this game stored in room memory last time (undefined at first) */
   memory: unknown;
   scoring: ScoringStyle;
+  /** One device ("local") turns everyone-at-once rounds into quick turns with handoffs */
+  setupType: SetupType;
 }
 
 export interface ActionContext extends GameContext {
@@ -127,8 +129,13 @@ export interface GameModule<TConfig = unknown, TState = unknown, TView = unknown
   onTimer(state: TState, ctx: GameContext): ModuleResult<TState>;
   nextDeadline(state: TState): number | null;
 
-  /** What every screen may see. Must never contain hidden information (answers, fuses, seeds). */
+  /** What every screen may see (the TV). Must never contain hidden information (answers, fuses, seeds). */
   publicView(state: TState): TView;
+  /**
+   * What one device may see: its own players' choices, grids or drawings, never anyone's
+   * answer before the reveal. Defaults to `publicView`.
+   */
+  playerView?(state: TState, playerIds: readonly string[]): TView;
   isFinished(state: TState): boolean;
   /** Final placements of everyone with role "player"; the engine turns these into session points. */
   placements(state: TState): Placement[];

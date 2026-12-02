@@ -26,7 +26,10 @@ import type {
 export type { RoomPhase, RoomSnapshot, PublicRoomPlayer } from "./types";
 
 export interface RoomCallbacks {
+  /** The public view: the TV and anyone not seated */
   onStateChange: (snapshot: RoomSnapshot) => void;
+  /** One device's own view (only what its players may see), sent to its socket */
+  onDeviceState?: (socketId: string, snapshot: RoomSnapshot) => void;
   onGameEvents: (events: GameEventLike[]) => void;
   onReaction: (payload: { playerId: string; playerName: string; emoji: string; at: number }) => void;
 }
@@ -618,6 +621,7 @@ export class Room {
       seats: this.seats(),
       memory: this.memory.get(this.gameId),
       scoring: this.session.scoring,
+      setupType: this.setupType,
     };
   }
 
@@ -701,7 +705,8 @@ export class Room {
     this.introTimer = null;
   }
 
-  toSnapshot(): RoomSnapshot {
+  /** The room as one device sees it, or the public (TV) view when `deviceId` is omitted. */
+  toSnapshot(deviceId?: string | null): RoomSnapshot {
     const connected = new Map(this.devices.map((d) => [d.id, d.connected]));
     return {
       code: this.code,
@@ -728,14 +733,26 @@ export class Room {
         connected: d.connected,
         playerIds: this.playersOn(d.id).map((p) => p.id),
       })),
-      game: this.gameState === null ? null : this.module.publicView(this.gameState),
+      game: this.gameView(deviceId ?? null),
       awards: this.awards,
       session: structuredClone(this.session),
       serverNow: Date.now(),
     };
   }
 
+  private gameView(deviceId: string | null): unknown {
+    if (this.gameState === null) return null;
+    if (deviceId && this.module.playerView) {
+      return this.module.playerView(this.gameState, this.playersOn(deviceId).map((p) => p.id));
+    }
+    return this.module.publicView(this.gameState);
+  }
+
   broadcast() {
     this.callbacks.onStateChange(this.toSnapshot());
+    if (!this.callbacks.onDeviceState) return;
+    for (const device of this.devices) {
+      if (device.socketId) this.callbacks.onDeviceState(device.socketId, this.toSnapshot(device.id));
+    }
   }
 }

@@ -26,6 +26,9 @@ interface SocketData {
 
 type Ack = (res: unknown) => void;
 
+/** Screens with no players (the TV) listen here for the public view. */
+const tvChannel = (code: string) => `${code}:tv`;
+
 /**
  * Socket.IO events. Every handler checks its input with Zod; the Room checks permissions.
  * Room events: room:create, room:join, room:add-player, room:update-config, room:set-playlist,
@@ -35,8 +38,9 @@ type Ack = (res: unknown) => void;
  */
 export function attachSocketHandlers(io: Server, manager: RoomManager) {
   // Rate limits from the architecture spec:
-  // at most 5 game actions/sec per socket, 10 joins/min per IP
-  const actionLimiter = new RateLimiter(5, 1000);
+  // game actions per socket, 10 joins/min per IP
+  // (10/sec so a fast pair of hands in Color & Shape Hunt isn't throttled)
+  const actionLimiter = new RateLimiter(10, 1000);
   const joinLimiter = new RateLimiter(10, 60_000);
 
   io.on("connection", (socket: Socket) => {
@@ -90,8 +94,12 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       const created = manager.createRoom(
         { playlist, difficulty, setupType, scoring, configs },
         {
+          // The TV gets the public view; each phone gets only what its players may see
           onStateChange: (snapshot) => {
-            io.to(snapshot.code).emit("room:state", snapshot);
+            io.to(tvChannel(snapshot.code)).emit("room:state", snapshot);
+          },
+          onDeviceState: (socketId, snapshot) => {
+            io.to(socketId).emit("room:state", snapshot);
           },
           onGameEvents: (events) => {
             if (events.length > 0) io.to(roomCodeRef).emit("game:event", events);
@@ -126,7 +134,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         playerId: joined.player.id,
         deviceId: joined.device.id,
         deviceToken: joined.device.token,
-        snapshot: room.toSnapshot(),
+        snapshot: room.toSnapshot(joined.device.id),
       });
     });
 
@@ -152,6 +160,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         data.roomCode = room.code;
         data.isTv = true;
         socket.join(room.code);
+        socket.join(tvChannel(room.code));
         ack?.({ ok: true, code: room.code, asTv: true, snapshot: room.toSnapshot() });
         return;
       }
@@ -185,7 +194,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         deviceId: joined.device.id,
         deviceToken: joined.device.token,
         reconnected: joined.reconnected,
-        snapshot: room.toSnapshot(),
+        snapshot: room.toSnapshot(joined.device.id),
       });
     });
 

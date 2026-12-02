@@ -2,11 +2,13 @@
 
 import type { AnyGameModule, GameRegistry } from "@/engine/types";
 import type { GameConfig } from "./wordshift/core";
+import { oddOneOutModule } from "./odd-one-out/module";
 import { localWordShiftModule, prepareLocalWordShift } from "./wordshift/module.local";
 
 /** Every game one-device play can run in the browser. */
 const modules: Record<string, AnyGameModule> = {
   [localWordShiftModule.id]: localWordShiftModule,
+  [oddOneOutModule.id]: oddOneOutModule,
 };
 
 export const localGameRegistry: GameRegistry = {

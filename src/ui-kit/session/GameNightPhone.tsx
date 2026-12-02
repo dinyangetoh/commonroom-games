@@ -171,6 +171,7 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
         <PlaylistEditor playlist={snapshot.session.playlist} fromIndex={snapshot.session.nextIndex} onChange={controls.setPlaylist} />
+        <WhoAnswers client={client} />
         <HostSettings client={client} />
         <button type="button" onClick={() => controls.start()} className="sb-button min-h-[66px] w-full bg-a-ws text-[23px] text-on-accent">
           <Play className="h-6 w-6 fill-current" /> Start {next?.title ?? "the game"}

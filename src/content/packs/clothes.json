@@ -1,0 +1,20 @@
+{
+  "id": "clothes",
+  "title": "Clothes",
+  "scene": "Getting dressed",
+  "items": [
+    { "id": "t-shirt", "label": "T-shirt", "emoji": "👕", "colours": ["blue"], "categories": ["clothes", "wear-top"] },
+    { "id": "dress", "label": "Dress", "emoji": "👗", "colours": ["blue"], "categories": ["clothes"] },
+    { "id": "jeans", "label": "Trousers", "emoji": "👖", "colours": ["blue"], "categories": ["clothes", "wear-legs"] },
+    { "id": "socks", "label": "Socks", "emoji": "🧦", "colours": ["red"], "categories": ["clothes", "wear-feet", "pair"] },
+    { "id": "shoe", "label": "Trainer", "emoji": "👟", "colours": ["white"], "categories": ["clothes", "wear-feet", "pair"] },
+    { "id": "boot", "label": "Boot", "emoji": "🥾", "colours": ["brown"], "categories": ["clothes", "wear-feet", "pair"] },
+    { "id": "hat", "label": "Hat", "emoji": "👒", "colours": ["yellow"], "categories": ["clothes", "wear-head"] },
+    { "id": "cap", "label": "Cap", "emoji": "🧢", "colours": ["blue"], "categories": ["clothes", "wear-head"] },
+    { "id": "crown", "label": "Crown", "emoji": "👑", "colours": ["yellow"], "categories": ["wear-head", "metal"] },
+    { "id": "glasses", "label": "Glasses", "emoji": "👓", "colours": ["black"], "categories": ["wear-head", "pair"] },
+    { "id": "gloves", "label": "Gloves", "emoji": "🧤", "colours": ["green"], "categories": ["clothes", "pair", "cold"] },
+    { "id": "scarf", "label": "Scarf", "emoji": "🧣", "colours": ["red"], "categories": ["clothes", "cold"] },
+    { "id": "bag", "label": "Backpack", "emoji": "🎒", "colours": ["red"], "categories": ["school"] }
+  ]
+}

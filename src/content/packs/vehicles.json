@@ -1,0 +1,24 @@
+{
+  "id": "vehicles",
+  "title": "Vehicles",
+  "scene": "Busy road",
+  "items": [
+    { "id": "car", "label": "Car", "emoji": "🚗", "colours": ["red"], "categories": ["vehicle", "road", "wheels"] },
+    { "id": "bus", "label": "Bus", "emoji": "🚌", "colours": ["yellow"], "categories": ["vehicle", "road", "wheels", "big"] },
+    { "id": "bicycle", "label": "Bicycle", "emoji": "🚲", "colours": ["green"], "categories": ["vehicle", "road", "wheels", "no-engine", "ride"] },
+    { "id": "motorbike", "label": "Motorbike", "emoji": "🏍️", "colours": ["red"], "categories": ["vehicle", "road", "wheels", "ride"] },
+    { "id": "truck", "label": "Lorry", "emoji": "🚚", "colours": ["blue"], "categories": ["vehicle", "road", "wheels", "big"] },
+    { "id": "fire-engine", "label": "Fire engine", "emoji": "🚒", "colours": ["red"], "categories": ["vehicle", "road", "wheels", "helps", "noisy"] },
+    { "id": "ambulance", "label": "Ambulance", "emoji": "🚑", "colours": ["white"], "categories": ["vehicle", "road", "wheels", "helps", "noisy"] },
+    { "id": "police-car", "label": "Police car", "emoji": "🚓", "colours": ["blue", "white"], "categories": ["vehicle", "road", "wheels", "helps", "noisy"] },
+    { "id": "train", "label": "Train", "emoji": "🚆", "colours": ["green"], "categories": ["vehicle", "rails", "big"] },
+    { "id": "plane", "label": "Aeroplane", "emoji": "✈️", "colours": ["white"], "categories": ["vehicle", "air", "flies", "big"] },
+    { "id": "helicopter", "label": "Helicopter", "emoji": "🚁", "colours": ["red"], "categories": ["vehicle", "air", "flies"] },
+    { "id": "rocket", "label": "Rocket", "emoji": "🚀", "colours": ["white", "red"], "categories": ["vehicle", "air", "flies", "space"] },
+    { "id": "boat", "label": "Sailing boat", "emoji": "⛵", "colours": ["white"], "categories": ["vehicle", "water", "floats", "no-engine"] },
+    { "id": "ship", "label": "Ship", "emoji": "🚢", "colours": ["white", "black"], "categories": ["vehicle", "water", "floats", "big"] },
+    { "id": "canoe", "label": "Canoe", "emoji": "🛶", "colours": ["brown"], "categories": ["vehicle", "water", "floats", "no-engine"] },
+    { "id": "tractor", "label": "Tractor", "emoji": "🚜", "colours": ["green"], "categories": ["vehicle", "farm", "wheels"] },
+    { "id": "scooter", "label": "Scooter", "emoji": "🛴", "colours": ["blue"], "categories": ["vehicle", "wheels", "no-engine", "ride", "toy"] }
+  ]
+}

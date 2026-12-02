@@ -1,0 +1,10 @@
+[
+  { "id": "doodle-ears", "prompt": "Turn this into an animal!", "icon": "🐾", "outline": "M30 58 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 M33 44 L36 26 L46 39 M54 39 L64 26 L67 44", "level": 1 },
+  { "id": "doodle-house", "prompt": "What could this be? A house? A rocket?", "icon": "🏠", "outline": "M30 50 L50 24 L70 50 Z M30 50 L30 82 L70 82 L70 50", "level": 1 },
+  { "id": "doodle-face", "prompt": "Turn this circle into a face!", "icon": "😀", "outline": "M20 50 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0", "level": 1 },
+  { "id": "doodle-wheels", "prompt": "Draw something with wheels!", "icon": "🚲", "outline": "M22 72 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M56 72 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0", "level": 1 },
+  { "id": "doodle-squiggle", "prompt": "Finish the squiggle! It can be anything.", "icon": "✏️", "outline": "M14 62 C 28 20, 44 92, 58 50 S 84 28, 88 56", "level": 2 },
+  { "id": "doodle-monster", "prompt": "Turn this into a funny monster!", "icon": "👾", "outline": "M22 38 L78 38 L78 64 L22 64 Z", "level": 2 },
+  { "id": "doodle-cloud", "prompt": "What's hiding in this cloud?", "icon": "☁️", "outline": "M28 62 C16 62 16 44 30 44 C31 28 52 28 55 40 C68 32 84 46 72 62 Z", "level": 2 },
+  { "id": "doodle-zigzag", "prompt": "Turn this into a dragon!", "icon": "🐉", "outline": "M12 70 L27 40 L42 70 L57 40 L72 70 L88 44", "level": 3 }
+]

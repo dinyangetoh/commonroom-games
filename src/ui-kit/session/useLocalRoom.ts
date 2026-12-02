@@ -25,7 +25,9 @@ export function useLocalRoom(setup: LocalSetup | null) {
       { difficulty: setup.difficulty, playlist: setup.playlist, scoring: setup.scoring },
       setup.players,
       {
-        onStateChange: setSnapshot,
+        // The one device sees everything its players may see
+        onStateChange: () => {},
+        onDeviceState: (_socketId, snap) => setSnapshot(snap),
         onGameEvents: (events) => feedback.onEvents(roomRef.current?.gameId ?? "", events),
         onReaction: () => {},
       }
@@ -35,7 +37,7 @@ export function useLocalRoom(setup: LocalSetup | null) {
       return;
     }
     roomRef.current = created.room;
-    setSnapshot(created.room.toSnapshot());
+    setSnapshot(created.room.toSnapshot(created.room.devices[0]?.id));
     return () => {
       created.room.clearTimers();
       roomRef.current = null;
