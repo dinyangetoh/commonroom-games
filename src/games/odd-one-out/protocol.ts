@@ -22,10 +22,12 @@ export interface OddRoundResult {
  */
 export interface OddOneOutView {
   phase: "question" | "reveal" | "finished";
+  /** One device with its own pictures per player: each go is revealed on its own */
+  perTurn: boolean;
   round: number;
   totalRounds: number;
   phaseEndsAt: number | null;
-  /** The full board, as the TV shows it */
+  /** The board as the TV shows it (per turn: the current player's pictures) */
   board: string[];
   /** This device's players' own choices (a Little player sees 3) */
   myChoices: Record<string, string[]>;
@@ -36,7 +38,11 @@ export interface OddOneOutView {
   turn: string | null;
   players: OddPlayerView[];
   reveal: {
-    oddId: string;
+    /** Whose go this reveal is for (null: everyone's) */
+    forPlayer: string | null;
+    /** False while the same pictures pass on to the next player ("retry") */
+    showAnswer: boolean;
+    oddId: string | null;
     reason: string;
     alternatives: Array<{ id: string; reason: string }>;
     allowed: string[];

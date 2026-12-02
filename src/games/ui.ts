@@ -21,6 +21,8 @@ export interface GameUi {
   Settings?: ComponentType<{
     config: unknown;
     onChange: (overrides: unknown, preset?: PresetChoice) => void;
+    /** One device passed round (some rules only matter there) */
+    local: boolean;
   }>;
   /** One banner line for big moments ("Checkmate!") */
   describeEvents(events: GameEventLike[]): string | null;

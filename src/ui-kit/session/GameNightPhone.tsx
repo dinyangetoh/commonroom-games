@@ -97,7 +97,7 @@ function HostSettings({ client }: { client: RoomClient }) {
       </button>
       {open && (
         <div className="mt-3">
-          <Settings config={snapshot.config} onChange={(overrides, preset) => controls.updateConfig(overrides, preset)} />
+          <Settings config={snapshot.config} local={client.local} onChange={(overrides, preset) => controls.updateConfig(overrides, preset)} />
         </div>
       )}
     </div>

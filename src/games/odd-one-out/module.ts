@@ -21,12 +21,7 @@ import {
   type RoundPlayer,
 } from "../shared/answer-round";
 import { Rng } from "../shared/random";
-import {
-  ageAdjust,
-  createOddOneOutConfig,
-  updateOddOneOutConfig,
-  type OddOneOutConfig,
-} from "./config";
+import { ageAdjust, createOddOneOutConfig, updateOddOneOutConfig, type OddOneOutConfig } from "./config";
 import type { OddOneOutAction, OddOneOutHostCommand, OddOneOutView, OddRoundResult } from "./protocol";
 
 interface Answer {
@@ -35,31 +30,43 @@ interface Answer {
   ms: number;
 }
 
-interface RoundRecord {
+/** One reveal: a whole round (shared pictures) or one player's go (per turn). */
+interface Record_ {
   setId: string;
+  playerIds: string[];
   answers: Record<string, Answer>;
   allowed: string[];
   results: Record<string, OddRoundResult>;
 }
 
+type Deal = OddOneOutConfig["deal"];
+type Player = RoundPlayer & { choices: number; extraSeconds: number };
+
 export interface OddOneOutState {
   config: OddOneOutConfig;
   local: boolean;
-  players: Array<RoundPlayer & { choices: number; extraSeconds: number }>;
-  setIds: string[];
+  /** The deal actually used: with a TV or phones everyone always shares the pictures */
+  deal: Deal;
+  players: Player[];
   round: number;
   phase: "question" | "reveal" | "finished";
-  /** When the current player (local) or everyone (online) could start answering */
+  /** When the current player (one device) or everyone could start answering */
   phaseStartedAt: number;
   phaseEndsAt: number;
+  /** Each player's set this round */
+  sets: Record<string, string>;
+  /** The shared board (TV order) */
   board: string[];
+  /** Each player's own pictures, in their own order */
   choices: Record<string, string[]>;
   answers: Record<string, Answer>;
-  /** Players whose time ran out this round (one device) */
   skipped: string[];
   turn: string | null;
   allowed: string[];
-  history: RoundRecord[];
+  reveal: { forPlayer: string | null; showAnswer: boolean } | null;
+  history: Record_[];
+  /** Sets not dealt yet this game, refilled when they run out */
+  pool: string[];
   rng: number;
 }
 
@@ -71,75 +78,135 @@ const HostSchema = z.discriminatedUnion("type", [
 
 const setById = new Map(ODD_SETS.map((s) => [s.id, s]));
 const getSet = (id: string): OddSet => setById.get(id)!;
+/** "Same until someone gets it" reveals a wrong answer only after a short pass-on moment */
+const PASS_ON_MS = 3000;
 
-/** Build this round's board and each player's own choices. */
-function dealRound(state: OddOneOutState, rng: Rng): Pick<OddOneOutState, "board" | "choices"> {
-  const set = getSet(state.setIds[state.round]);
-  const altIds = new Set(set.alternatives.map((a) => a.id));
-  const group = rng.shuffle(set.items.filter((id) => id !== set.oddId));
-  // Alternatives stay on the board so the family can argue for them
-  const ordered = [...group.filter((id) => altIds.has(id)), ...group.filter((id) => !altIds.has(id))];
-  const boardSize = Math.min(state.config.choices, set.items.length);
-  const board = rng.shuffle([set.oddId, ...ordered.slice(0, boardSize - 1)]);
+const perTurn = (s: OddOneOutState) => s.local && s.deal !== "same";
 
-  const choices: Record<string, string[]> = {};
-  for (const p of state.players) {
-    const n = Math.min(p.choices, board.length);
-    // Drop wrong pictures that aren't arguable alternatives first
-    const droppable = board.filter((id) => id !== set.oddId && !altIds.has(id));
-    const drop = new Set(droppable.slice(0, board.length - n));
-    let mine = board.filter((id) => !drop.has(id));
-    if (mine.length > n) mine = [set.oddId, ...mine.filter((id) => id !== set.oddId).slice(0, n - 1)];
-    choices[p.id] = board.filter((id) => mine.includes(id));
-  }
-  return { board, choices };
+function eligibleSets(config: OddOneOutConfig, players: Player[]): OddSet[] {
+  const youngest = Math.min(...players.map((p) => AGE_ORDER[p.ageGroup]));
+  return ODD_SETS.filter((s) => s.level <= config.level && AGE_ORDER[s.minAge] <= youngest);
 }
 
-function secondsFor(state: OddOneOutState, playerIds: readonly string[]): number {
-  const extra = Math.max(0, ...state.players.filter((p) => playerIds.includes(p.id)).map((p) => p.extraSeconds));
+/** Take the next set, refilling the pool (easiest first) when it runs out. */
+function drawSet(state: OddOneOutState, rng: Rng, avoid: readonly string[] = []): { setId: string; pool: string[] } {
+  let pool = state.pool;
+  if (pool.length === 0) {
+    pool = rng
+      .shuffle(eligibleSets(state.config, state.players))
+      .sort((a, b) => a.level - b.level)
+      .map((s) => s.id);
+  }
+  const pick = pool.find((id) => !avoid.includes(id)) ?? pool[0];
+  return { setId: pick, pool: pool.filter((id) => id !== pick) };
+}
+
+/** The board for a set: the odd one, arguable alternatives, then other group pictures. */
+function boardFor(setId: string, size: number, rng: Rng): string[] {
+  const set = getSet(setId);
+  const altIds = new Set(set.alternatives.map((a) => a.id));
+  const group = rng.shuffle(set.items.filter((id) => id !== set.oddId));
+  const ordered = [...group.filter((id) => altIds.has(id)), ...group.filter((id) => !altIds.has(id))];
+  return rng.shuffle([set.oddId, ...ordered.slice(0, Math.min(size, set.items.length) - 1)]);
+}
+
+/** A player's own pictures from a board: fewer for younger players, in their own order. */
+function choicesFor(setId: string, board: string[], player: Player, rng: Rng): string[] {
+  const set = getSet(setId);
+  const altIds = new Set(set.alternatives.map((a) => a.id));
+  const n = Math.min(player.choices, board.length);
+  const droppable = board.filter((id) => id !== set.oddId && !altIds.has(id));
+  const drop = new Set(droppable.slice(0, board.length - n));
+  let mine = board.filter((id) => !drop.has(id));
+  if (mine.length > n) mine = [set.oddId, ...mine.filter((id) => id !== set.oddId).slice(0, n - 1)];
+  return rng.shuffle(mine);
+}
+
+function secondsFor(state: OddOneOutState, ids: readonly string[]): number {
+  const extra = Math.max(0, ...state.players.filter((p) => ids.includes(p.id)).map((p) => p.extraSeconds));
   return state.config.roundSeconds + extra;
 }
 
-function startQuestion(state: OddOneOutState, now: number): OddOneOutState {
+/** Shared round: everyone gets the same set (each in their own order). */
+function startSharedRound(state: OddOneOutState, now: number): OddOneOutState {
   const rng = new Rng(state.rng);
-  const dealt = dealRound(state, rng);
-  const next: OddOneOutState = {
+  const { setId, pool } = drawSet(state, rng);
+  const board = boardFor(setId, state.config.choices, rng);
+  const choices = Object.fromEntries(state.players.map((p) => [p.id, choicesFor(setId, board, p, rng)]));
+  const sets = Object.fromEntries(state.players.map((p) => [p.id, setId]));
+  const base: OddOneOutState = {
     ...state,
-    ...dealt,
     phase: "question",
+    sets,
+    board,
+    choices,
+    pool,
     answers: {},
     skipped: [],
     allowed: [],
+    reveal: null,
     rng: rng.state,
     phaseStartedAt: now,
-    turn: null,
   };
   if (state.local) {
     const turn = nextAnswerer(state.players, () => false);
-    return { ...next, turn, phaseEndsAt: now + secondsFor(state, turn ? [turn] : []) * 1000 };
+    return { ...base, turn, phaseEndsAt: now + secondsFor(state, turn ? [turn] : []) * 1000 };
   }
-  return { ...next, phaseEndsAt: now + secondsFor(state, state.players.map((p) => p.id)) * 1000 };
+  return { ...base, turn: null, phaseEndsAt: now + secondsFor(state, state.players.map((p) => p.id)) * 1000 };
 }
 
-/** Scores this round: correct +10 and a speed bonus by order; allowed alternatives +10. */
-function scoreRound(state: OddOneOutState, answers: Record<string, Answer>, allowed: string[]): Record<string, OddRoundResult> {
-  const set = getSet(state.setIds[state.round]);
-  const correctOrder = Object.entries(answers)
+/** Per turn: this player's go, with their own set (or the one passed on to them). */
+function startTurn(state: OddOneOutState, playerId: string, now: number, passedSet: string | null): OddOneOutState {
+  const rng = new Rng(state.rng);
+  const player = state.players.find((p) => p.id === playerId)!;
+  let setId = passedSet;
+  let pool = state.pool;
+  if (!setId) {
+    const seen = state.history.filter((r) => r.playerIds.includes(playerId)).map((r) => r.setId);
+    ({ setId, pool } = drawSet(state, rng, seen));
+  }
+  const board = boardFor(setId, state.config.choices, rng);
+  return {
+    ...state,
+    phase: "question",
+    turn: playerId,
+    sets: { ...state.sets, [playerId]: setId },
+    board,
+    choices: { ...state.choices, [playerId]: choicesFor(setId, board, player, rng) },
+    pool,
+    allowed: [],
+    reveal: null,
+    rng: rng.state,
+    phaseStartedAt: now,
+    phaseEndsAt: now + secondsFor(state, [playerId]) * 1000,
+  };
+}
+
+function startRound(state: OddOneOutState, now: number): OddOneOutState {
+  if (!perTurn(state)) return startSharedRound(state, now);
+  const first = nextAnswerer(state.players, () => false);
+  return first ? startTurn({ ...state, answers: {}, skipped: [], sets: {}, choices: {} }, first, now, null) : { ...state, phase: "finished" };
+}
+
+/**
+ * Shared rounds score the speed bonus by order among correct answers. On one device each go is
+ * timed on its own clock, so the bonus comes from how quickly that player answered.
+ */
+function scoreRecord(record: Omit<Record_, "results">, byOrder: boolean): Record<string, OddRoundResult> {
+  const set = getSet(record.setId);
+  const correctOrder = Object.entries(record.answers)
     .filter(([, a]) => a.choiceId === set.oddId)
     .sort((a, b) => a[1].ms - b[1].ms)
     .map(([id]) => id);
   const results: Record<string, OddRoundResult> = {};
-  for (const p of state.players) {
-    const a = answers[p.id];
-    if (!a) {
-      results[p.id] = { choiceId: null, correct: false, allowed: false, points: 0 };
-    } else if (a.choiceId === set.oddId) {
-      results[p.id] = { choiceId: a.choiceId, correct: true, allowed: false, points: 10 + speedBonus(correctOrder.indexOf(p.id)) };
-    } else if (allowed.includes(a.choiceId)) {
-      results[p.id] = { choiceId: a.choiceId, correct: false, allowed: true, points: 10 };
-    } else {
-      results[p.id] = { choiceId: a.choiceId, correct: false, allowed: false, points: 0 };
-    }
+  for (const id of record.playerIds) {
+    const a = record.answers[id];
+    if (!a) results[id] = { choiceId: null, correct: false, allowed: false, points: 0 };
+    else if (a.choiceId === set.oddId) {
+      const bonus = byOrder ? speedBonus(correctOrder.indexOf(id)) : Math.max(1, 5 - Math.floor(a.ms / 3000));
+      results[id] = { choiceId: a.choiceId, correct: true, allowed: false, points: 10 + bonus };
+    } else if (record.allowed.includes(a.choiceId)) results[id] = { choiceId: a.choiceId, correct: false, allowed: true, points: 10 };
+    else results[id] = { choiceId: a.choiceId, correct: false, allowed: false, points: 0 };
   }
   return results;
 }
@@ -151,33 +218,67 @@ function withScores(state: OddOneOutState): OddOneOutState {
   return { ...state, players: state.players.map((p) => ({ ...p, score: totals[p.id] ?? 0 })) };
 }
 
-function toReveal(state: OddOneOutState, now: number): OddOneOutState {
-  const record: RoundRecord = {
-    setId: state.setIds[state.round],
-    answers: state.answers,
-    allowed: [],
-    results: scoreRound(state, state.answers, []),
-  };
+function revealShared(state: OddOneOutState, now: number): OddOneOutState {
+  const base = { setId: state.sets[state.players[0].id], playerIds: state.players.map((p) => p.id), answers: state.answers, allowed: [] };
   return withScores({
     ...state,
     phase: "reveal",
     turn: null,
+    reveal: { forPlayer: null, showAnswer: true },
     phaseStartedAt: now,
     phaseEndsAt: now + state.config.revealSeconds * 1000,
-    history: [...state.history, record],
+    history: [...state.history, { ...base, results: scoreRecord(base, true) }],
   });
 }
 
-function advanceFromReveal(state: OddOneOutState, now: number): OddOneOutState {
-  if (state.round + 1 >= state.setIds.length) return { ...state, phase: "finished", turn: null };
-  return startQuestion({ ...state, round: state.round + 1 }, now);
+/** One player's go is over (answered or out of time). */
+function revealTurn(state: OddOneOutState, playerId: string, now: number): OddOneOutState {
+  const answer = state.answers[playerId];
+  const base = {
+    setId: state.sets[playerId],
+    playerIds: [playerId],
+    answers: answer ? { [playerId]: answer } : {},
+    allowed: [],
+  };
+  const results = scoreRecord(base, false);
+  const correct = results[playerId].correct;
+  const someoneLeft = nextAnswerer(state.players, (id) => id === playerId || id in state.answers || state.skipped.includes(id)) !== null;
+  // "Same until someone gets it": a wrong answer passes the same pictures on, answer kept secret
+  const passOn = state.deal === "retry" && !correct && someoneLeft;
+  return withScores({
+    ...state,
+    phase: "reveal",
+    turn: playerId,
+    reveal: { forPlayer: playerId, showAnswer: !passOn },
+    phaseStartedAt: now,
+    phaseEndsAt: now + (passOn ? PASS_ON_MS : state.config.revealSeconds * 1000),
+    history: [...state.history, { ...base, results }],
+  });
 }
 
-/** One device: move to the next player, or reveal when everyone has had a go. */
-function afterLocalTurn(state: OddOneOutState, now: number): OddOneOutState {
+function nextRoundOrFinish(state: OddOneOutState, now: number): OddOneOutState {
+  if (state.round + 1 >= state.config.rounds) return { ...state, phase: "finished", turn: null, reveal: null };
+  return startRound({ ...state, round: state.round + 1 }, now);
+}
+
+function advanceFromReveal(state: OddOneOutState, now: number): OddOneOutState {
+  if (!perTurn(state) || !state.reveal?.forPlayer) return nextRoundOrFinish(state, now);
+  const last = state.reveal.forPlayer;
+  const next = nextAnswerer(state.players, (id) => id === last || id in state.answers || state.skipped.includes(id));
+  if (!next) return nextRoundOrFinish(state, now);
+  const passed = state.reveal.showAnswer ? null : state.sets[last];
+  return startTurn(state, next, now, passed);
+}
+
+/** One device, shared pictures: move to the next player, or reveal when everyone has had a go. */
+function afterLocalSharedTurn(state: OddOneOutState, now: number): OddOneOutState {
   const turn = nextAnswerer(state.players, (id) => id in state.answers || state.skipped.includes(id));
-  if (!turn) return toReveal(state, now);
+  if (!turn) return revealShared(state, now);
   return { ...state, turn, phaseStartedAt: now, phaseEndsAt: now + secondsFor(state, [turn]) * 1000 };
+}
+
+function currentRecord(state: OddOneOutState): Record_ | undefined {
+  return state.phase === "reveal" ? state.history[state.history.length - 1] : undefined;
 }
 
 export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutState, OddOneOutView> {
@@ -196,36 +297,29 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
   }
 
   create(config: OddOneOutConfig, ctx: GameContext & { seed: number }): OddOneOutState {
-    const rng = new Rng(ctx.seed);
-    const players = roundPlayersFrom(ctx.seats).map((p) => ({ ...p, ...ageAdjust(config, p.ageGroup) }));
-    const youngest = Math.min(...players.map((p) => AGE_ORDER[p.ageGroup]));
-    const pool = ODD_SETS.filter((s) => s.level <= config.level && AGE_ORDER[s.minAge] <= youngest);
-    // A fresh mix every game, played easiest first
-    const setIds = rng
-      .shuffle(pool)
-      .slice(0, config.rounds)
-      .sort((a, b) => a.level - b.level)
-      .map((s) => s.id);
-
+    const local = ctx.setupType === "local";
     const base: OddOneOutState = {
       config,
-      local: ctx.setupType === "local",
-      players,
-      setIds,
+      local,
+      deal: local ? config.deal : "same",
+      players: roundPlayersFrom(ctx.seats).map((p) => ({ ...p, ...ageAdjust(config, p.ageGroup) })),
       round: 0,
       phase: "question",
       phaseStartedAt: ctx.now,
       phaseEndsAt: ctx.now,
+      sets: {},
       board: [],
       choices: {},
       answers: {},
       skipped: [],
       turn: null,
       allowed: [],
+      reveal: null,
       history: [],
-      rng: rng.state,
+      pool: [],
+      rng: ctx.seed,
     };
-    return startQuestion(base, ctx.now);
+    return startRound(base, ctx.now);
   }
 
   onAction(state: OddOneOutState, actorId: string, raw: unknown, ctx: ActionContext): ModuleResult<OddOneOutState> {
@@ -239,10 +333,11 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
 
     const answers = { ...state.answers, [actorId]: { choiceId: parsed.data.choiceId, ms: Math.max(0, ctx.now - state.phaseStartedAt) } };
     const next = { ...state, answers };
-    if (state.local) return { ok: true, state: afterLocalTurn(next, ctx.now) };
+    if (perTurn(state)) return { ok: true, state: revealTurn(next, actorId, ctx.now) };
+    if (state.local) return { ok: true, state: afterLocalSharedTurn(next, ctx.now) };
     // Everyone has answered: reveal straight away (answers can change until then)
     const all = state.players.every((p) => p.id in answers);
-    return { ok: true, state: all ? toReveal(next, ctx.now) : next };
+    return { ok: true, state: all ? revealShared(next, ctx.now) : next };
   }
 
   onHost(state: OddOneOutState, raw: unknown, ctx: GameContext): ModuleResult<OddOneOutState> {
@@ -250,29 +345,30 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
     if (!parsed.success) return { ok: false, reason: "badCommand", message: "That command isn't understood." };
     const cmd = parsed.data;
     if (state.phase !== "reveal") return { ok: false, reason: "notNow", message: "You can do that after the reveal." };
-
     if (cmd.type === "next") return { ok: true, state: advanceFromReveal(state, ctx.now) };
 
-    const set = getSet(state.setIds[state.round]);
-    if (cmd.choiceId === set.oddId || !state.board.includes(cmd.choiceId)) {
+    const record = currentRecord(state)!;
+    const set = getSet(record.setId);
+    if (!state.reveal?.showAnswer) return { ok: false, reason: "notNow", message: "Wait until the answer is shown." };
+    if (cmd.choiceId === set.oddId || !set.items.includes(cmd.choiceId)) {
       return { ok: false, reason: "badChoice", message: "Pick one of the other pictures to allow." };
     }
-    const allowed = cmd.allowed
-      ? [...new Set([...state.allowed, cmd.choiceId])]
-      : state.allowed.filter((id) => id !== cmd.choiceId);
-    const last = state.history[state.history.length - 1];
-    const record = { ...last, allowed, results: scoreRound(state, last.answers, allowed) };
+    const allowed = cmd.allowed ? [...new Set([...record.allowed, cmd.choiceId])] : record.allowed.filter((id) => id !== cmd.choiceId);
+    const updated = { ...record, allowed, results: scoreRecord({ ...record, allowed }, !perTurn(state)) };
     // Give the room a moment to cheer before moving on
     const phaseEndsAt = Math.max(state.phaseEndsAt, ctx.now + 5000);
-    return { ok: true, state: withScores({ ...state, allowed, phaseEndsAt, history: [...state.history.slice(0, -1), record] }) };
+    return { ok: true, state: withScores({ ...state, allowed, phaseEndsAt, history: [...state.history.slice(0, -1), updated] }) };
   }
 
   onTimer(state: OddOneOutState, ctx: GameContext): ModuleResult<OddOneOutState> {
     if (state.phase === "question") {
-      if (state.local && state.turn) {
-        return { ok: true, state: afterLocalTurn({ ...state, skipped: [...state.skipped, state.turn] }, ctx.now) };
+      if (perTurn(state) && state.turn) {
+        return { ok: true, state: revealTurn({ ...state, skipped: [...state.skipped, state.turn] }, state.turn, ctx.now) };
       }
-      return { ok: true, state: toReveal(state, ctx.now) };
+      if (state.local && state.turn) {
+        return { ok: true, state: afterLocalSharedTurn({ ...state, skipped: [...state.skipped, state.turn] }, ctx.now) };
+      }
+      return { ok: true, state: revealShared(state, ctx.now) };
     }
     if (state.phase === "reveal") return { ok: true, state: advanceFromReveal(state, ctx.now) };
     return { ok: false, reason: "finished", message: "The game is over." };
@@ -283,30 +379,34 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
   }
 
   private view(state: OddOneOutState, ids: readonly string[]): OddOneOutView {
-    const set = getSet(state.setIds[Math.min(state.round, state.setIds.length - 1)]);
-    const showAnswer = state.phase !== "question";
-    const last = state.history[state.history.length - 1];
+    const record = currentRecord(state);
+    const set = record ? getSet(record.setId) : null;
+    const show = Boolean(state.reveal?.showAnswer);
     return {
       phase: state.phase,
-      round: state.round + 1,
-      totalRounds: state.setIds.length,
+      perTurn: perTurn(state),
+      round: Math.min(state.round + 1, state.config.rounds),
+      totalRounds: state.config.rounds,
       phaseEndsAt: state.phase === "finished" ? null : state.phaseEndsAt,
       board: state.board,
       myChoices: Object.fromEntries(ids.filter((id) => state.choices[id]).map((id) => [id, state.choices[id]])),
-      myAnswers: Object.fromEntries(
-        ids.filter((id) => state.answers[id]).map((id) => [id, state.answers[id].choiceId])
-      ),
-      answeredIds: Object.keys(state.answers),
+      myAnswers: Object.fromEntries(ids.filter((id) => state.answers[id]).map((id) => [id, state.answers[id].choiceId])),
+      answeredIds: [...Object.keys(state.answers), ...state.skipped],
       turn: state.turn,
       players: state.players.map(({ id, name, avatar, ageGroup, score }) => ({ id, name, avatar, ageGroup, score })),
       reveal:
-        showAnswer && last
+        record && set && state.reveal
           ? {
-              oddId: set.oddId,
-              reason: set.reason,
-              alternatives: set.alternatives,
-              allowed: last.allowed,
-              results: last.results,
+              forPlayer: state.reveal.forPlayer,
+              showAnswer: show,
+              oddId: show ? set.oddId : null,
+              reason: show ? set.reason : "",
+              alternatives: show ? set.alternatives : [],
+              allowed: record.allowed,
+              results: show
+                ? record.results
+                : // Keep the answer secret: only say whether it was right
+                  Object.fromEntries(Object.entries(record.results).map(([id, r]) => [id, { ...r, choiceId: null }])),
             }
           : null,
     };
@@ -329,12 +429,13 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
   }
 
   awards(state: OddOneOutState): Award[] {
-    const stats = new Map(state.players.map((p) => [p.id, { correct: 0, allowed: 0, fastest: Infinity, answered: 0 }]));
+    const stats = new Map(state.players.map((p) => [p.id, { correct: 0, allowed: 0, fastest: Infinity, answered: 0, goes: 0 }]));
     for (const r of state.history) {
       for (const [id, res] of Object.entries(r.results)) {
         const s = stats.get(id);
         if (!s) continue;
-        if (res.choiceId) s.answered += 1;
+        s.goes += 1;
+        if (res.choiceId || r.answers[id]) s.answered += 1;
         if (res.correct) {
           s.correct += 1;
           s.fastest = Math.min(s.fastest, r.answers[id]?.ms ?? Infinity);
@@ -349,7 +450,8 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
     const special: Award[] = [];
     const eye = best((id) => stats.get(id)!.correct);
     if (eye) {
-      special.push(award(byId.get(eye)!, "sharpest-eye", "Sharpest Eye", "Most odd ones spotted", `${stats.get(eye)!.correct} of ${state.history.length} right`));
+      const s = stats.get(eye)!;
+      special.push(award(byId.get(eye)!, "sharpest-eye", "Sharpest Eye", "Most odd ones spotted", `${s.correct} of ${s.goes} right`));
     }
     const fast = best((id) => (Number.isFinite(stats.get(id)!.fastest) ? 1 / (1 + stats.get(id)!.fastest) : 0));
     if (fast && fast !== eye) {
@@ -359,13 +461,14 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
     if (arguer) {
       special.push(award(byId.get(arguer)!, "best-argument", "Best Argument", "Talked the host into allowing an answer", `${stats.get(arguer)!.allowed} allowed`));
     }
-    return withEveryoneAwarded(special, state.players, (id) => stats.get(id)!.answered === state.history.length);
+    return withEveryoneAwarded(special, state.players, (id) => stats.get(id)!.answered === stats.get(id)!.goes);
   }
 
   renamePlayer(state: OddOneOutState, playerId: string, name: string): OddOneOutState {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, name } : p)) };
   }
 
+  /** One device: whoever's go it is (including their own reveal, so there's no handoff mid-turn). */
   playerOnTurn(state: OddOneOutState): string | null {
     return state.local ? state.turn : null;
   }

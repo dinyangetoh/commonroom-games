@@ -32,7 +32,11 @@ function config(overrides: Record<string, unknown>) {
 }
 
 const state = (room: Room) => room.gameState as OddOneOutState;
-const oddOf = (room: Room) => ODD_SETS.find((s) => s.id === state(room).setIds[state(room).round])!.oddId;
+const setOf = (room: Room, playerId?: string) => {
+  const s = state(room);
+  return ODD_SETS.find((x) => x.id === s.sets[playerId ?? s.turn ?? s.players[0].id])!;
+};
+const oddOf = (room: Room, playerId?: string) => setOf(room, playerId).oddId;
 const deviceView = (room: Room, deviceSocket: string) =>
   room.toSnapshot(room.deviceBySocket(deviceSocket)!.id).game as OddOneOutView;
 
@@ -51,11 +55,14 @@ describe("Odd One Out", () => {
     const { room, ids } = family();
     const s = state(room);
     expect(s.board).toHaveLength(4);
+    // With a TV everyone shares the pictures, each in their own order
+    expect(new Set(Object.values(s.sets)).size).toBe(1);
+    expect([...s.choices[ids.tobi]].sort()).toEqual([...s.board].sort());
     expect(s.choices[ids.ada]).toHaveLength(3);
     expect(s.choices[ids.tobi]).toHaveLength(4);
     for (const list of Object.values(s.choices)) expect(list).toContain(oddOf(room));
 
-    const set = ODD_SETS.find((x) => x.id === s.setIds[0])!;
+    const set = setOf(room);
     const views = [room.toSnapshot().game, deviceView(room, "a"), deviceView(room, "g")];
     for (const v of views) {
       const json = JSON.stringify(v);
@@ -121,21 +128,23 @@ describe("Odd One Out", () => {
     expect(s.phaseEndsAt - Date.now()).toBe((20 + 10) * 1000);
   });
 
-  it("runs as quick turns with a handoff on one device", () => {
+  function localRoom(deal: "each" | "same" | "retry", names: Array<[string, "adult" | "little" | "junior"]>) {
     const created = createLocalRoom(
       registry,
-      { difficulty: "easy", playlist: ["odd-one-out"], configs: { "odd-one-out": { rounds: 3 } } },
-      [
-        { name: "Mum", ageGroup: "adult" },
-        { name: "Ada", ageGroup: "little" },
-      ],
+      { difficulty: "easy", playlist: ["odd-one-out"], configs: { "odd-one-out": { rounds: 3, deal } } },
+      names.map(([name, ageGroup]) => ({ name, ageGroup })),
       noop
     );
     if (!created.ok) throw new Error(created.error);
     const room = created.room;
-    const [mum, ada] = room.players;
     room.startGame(LOCAL_DEVICE);
     room.skipIntro(LOCAL_DEVICE);
+    return { room, players: room.players };
+  }
+
+  it("shared pictures on one device: quick turns with a handoff, then one reveal", () => {
+    const { room, players } = localRoom("same", [["Mum", "adult"], ["Ada", "little"]]);
+    const [mum, ada] = players;
     expect(room.handoffTo).toBe(mum.id);
     room.ready(LOCAL_DEVICE);
 
@@ -152,6 +161,55 @@ describe("Odd One Out", () => {
     room.playerAction(LOCAL_DEVICE, { type: "answer", choiceId: odd });
     expect(state(room).phase).toBe("reveal");
     expect(state(room).history[0].results[ada.id].points).toBe(10 + 5);
+    room.clearTimers();
+  });
+
+  it("different pictures for everyone on one device, each go revealed right away", () => {
+    const { room, players } = localRoom("each", [["Mum", "adult"], ["Tobi", "junior"], ["Ada", "little"]]);
+    const [mum, tobi, ada] = players;
+    const seen: string[] = [];
+    for (const p of [mum, tobi, ada]) {
+      expect(room.handoffTo).toBe(p.id);
+      room.ready(LOCAL_DEVICE);
+      seen.push(state(room).sets[p.id]);
+      room.playerAction(LOCAL_DEVICE, { type: "answer", choiceId: oddOf(room, p.id) });
+      // Their own reveal, on their own go: no handoff in the middle of it
+      expect(state(room).phase).toBe("reveal");
+      expect(room.handoffTo).toBeNull();
+      const v = room.toSnapshot(room.devices[0].id).game as OddOneOutView;
+      expect(v.reveal).toMatchObject({ forPlayer: p.id, showAnswer: true, oddId: oddOf(room, p.id) });
+      expect(Object.keys(v.reveal!.results)).toEqual([p.id]);
+      room.hostCommand(LOCAL_DEVICE, { type: "next" });
+    }
+    expect(new Set(seen).size).toBe(3);
+    expect(state(room).round).toBe(1);
+    room.clearTimers();
+  });
+
+  it("same until someone gets it: a wrong answer passes the pictures on without giving it away", () => {
+    const { room, players } = localRoom("retry", [["Mum", "adult"], ["Tobi", "junior"], ["Gran", "adult"]]);
+    const [mum, tobi, gran] = players;
+    room.ready(LOCAL_DEVICE);
+    const first = state(room).sets[mum.id];
+    const wrong = state(room).choices[mum.id].find((id) => id !== oddOf(room, mum.id))!;
+    room.playerAction(LOCAL_DEVICE, { type: "answer", choiceId: wrong });
+    let v = room.toSnapshot(room.devices[0].id).game as OddOneOutView;
+    expect(v.reveal).toMatchObject({ showAnswer: false, oddId: null, reason: "" });
+    expect(JSON.stringify(v.reveal)).not.toContain(oddOf(room, mum.id));
+    vi.advanceTimersByTime(3100);
+
+    // Tobi gets the same pictures, in his own order
+    expect(room.handoffTo).toBe(tobi.id);
+    room.ready(LOCAL_DEVICE);
+    expect(state(room).sets[tobi.id]).toBe(first);
+    room.playerAction(LOCAL_DEVICE, { type: "answer", choiceId: oddOf(room, tobi.id) });
+    v = room.toSnapshot(room.devices[0].id).game as OddOneOutView;
+    expect(v.reveal).toMatchObject({ forPlayer: tobi.id, showAnswer: true });
+    room.hostCommand(LOCAL_DEVICE, { type: "next" });
+
+    // Tobi got it, so Gran starts fresh
+    room.ready(LOCAL_DEVICE);
+    expect(state(room).sets[gran.id]).not.toBe(first);
     room.clearTimers();
   });
 });

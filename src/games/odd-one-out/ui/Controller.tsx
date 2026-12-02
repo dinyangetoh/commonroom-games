@@ -68,7 +68,34 @@ export function OddOneOutController({ client }: { client: RoomClient }) {
   }
 
   if (game.phase === "reveal" && game.reveal) {
-    const { oddId, reason, results, allowed, alternatives } = game.reveal;
+    const { oddId, reason, results, allowed, alternatives, forPlayer, showAnswer } = game.reveal;
+    const everyone = local ? snapshot.players.filter((p) => p.role === "player") : playing;
+    const shownPlayers = forPlayer ? everyone.filter((p) => p.id === forPlayer) : everyone;
+    // One device, per turn: who has the next go this round
+    const nextUp = game.perTurn ? everyone.find((p) => !game.answeredIds.includes(p.id)) : undefined;
+    const nextLabel = nextUp ? `Pass to ${nextUp.name}` : game.round >= game.totalRounds ? "Finish" : "Next round";
+    const goer = snapshot.players.find((p) => p.id === forPlayer);
+
+    if (!showAnswer || !oddId) {
+      return (
+        <section className="mx-auto flex max-w-2xl flex-col gap-4">
+          <GameHeader game={entry} subtitle={subtitle} endsAt={game.phaseEndsAt} totalSeconds={3} />
+          <div className="sb-card flex flex-col items-center gap-3 p-6 text-center">
+            {goer && <Avatar avatar={goer.avatar} colorKey={goer.id} size={72} />}
+            <p className="font-display text-3xl font-extrabold">Not quite{goer ? `, ${goer.name}` : ""}!</p>
+            {nextUp && (
+              <p className="text-lg">
+                Pass it to <strong>{nextUp.name}</strong> for a try: the same pictures, mixed up.
+              </p>
+            )}
+          </div>
+          <button type="button" onClick={() => controls.host({ type: "next" })} className="sb-button min-h-[60px] bg-inverse text-xl text-on-inverse">
+            {nextLabel}
+          </button>
+        </section>
+      );
+    }
+
     return (
       <section className="mx-auto flex max-w-2xl flex-col gap-4">
         <GameHeader game={entry} subtitle={`${subtitle} · the answer`} endsAt={game.phaseEndsAt} totalSeconds={snapshot.config.revealSeconds} />
@@ -82,7 +109,7 @@ export function OddOneOutController({ client }: { client: RoomClient }) {
         </div>
 
         <div className="flex flex-wrap justify-center gap-2">
-          {(local ? snapshot.players.filter((p) => p.role === "player") : playing).map((p) => {
+          {shownPlayers.map((p) => {
             const r = results[p.id];
             return (
               <span key={p.id} className="inline-flex items-center gap-2 rounded-full border-2 border-line bg-card py-1 pl-1 pr-3 font-bold">
@@ -132,7 +159,7 @@ export function OddOneOutController({ client }: { client: RoomClient }) {
               );
             })}
             <button type="button" onClick={() => controls.host({ type: "next" })} className="sb-button min-h-[60px] bg-inverse text-xl text-on-inverse">
-              {game.round >= game.totalRounds ? "Finish" : "Next round"}
+              {nextLabel}
             </button>
           </div>
         )}

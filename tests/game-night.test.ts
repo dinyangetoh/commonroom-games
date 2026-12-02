@@ -26,8 +26,10 @@ function playToEnd(room: Room, people: Record<string, string>) {
       case "odd-one-out": {
         const s = room.gameState as OddOneOutState;
         if (s.phase === "question") {
-          const odd = ODD_SETS.find((x) => x.id === s.setIds[s.round])!.oddId;
-          for (const p of playing()) room.playerAction(socketOf(p.id), { type: "answer", choiceId: odd }, p.id);
+          for (const p of playing()) {
+            const odd = ODD_SETS.find((x) => x.id === s.sets[p.id])!.oddId;
+            room.playerAction(socketOf(p.id), { type: "answer", choiceId: odd }, p.id);
+          }
         } else room.hostCommand(people.dad, { type: "next" });
         break;
       }
