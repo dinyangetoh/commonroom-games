@@ -369,19 +369,18 @@ describe("One-device room", () => {
     expect(room.devices).toHaveLength(1);
 
     start(room, LOCAL_DEVICE);
-    expect(room.handoffTo).toBe(mum.id);
-    expect(room.playerAction(LOCAL_DEVICE, { type: "submit", word: "GOLD" })).toMatchObject({ reason: "handoff" });
+    // Mum started the game, so she's holding the device: no "Pass to Mum"
+    expect(room.handoffTo).toBeNull();
+    expect(room.playerAction(LOCAL_DEVICE, { type: "submit", word: "GOLD" }).ok).toBe(true);
 
-    // The device sits on the table for a minute: the turn clock doesn't run
+    // Now the device goes to Ada, and her move waits until she taps I'm ready
+    expect(room.handoffTo).toBe(ada.id);
+    expect(room.playerAction(LOCAL_DEVICE, { type: "submit", word: "GOAD" })).toMatchObject({ reason: "handoff" });
+    // The device sits on the table for a while: no timeout while waiting for Ada
     vi.advanceTimersByTime(60_000);
+    expect(view(room).turnIndex).toBe(1);
     expect(room.ready(LOCAL_DEVICE)).toEqual({ ok: true });
     expect(view(room).turnEndsAt! - Date.now()).toBe(30_000);
-
-    expect(room.playerAction(LOCAL_DEVICE, { type: "submit", word: "GOLD" }).ok).toBe(true);
-    expect(room.handoffTo).toBe(ada.id);
-    vi.advanceTimersByTime(45_000);
-    expect(view(room).turnIndex).toBe(1); // no timeout while waiting for Ada
-    room.ready(LOCAL_DEVICE);
     expect(room.playerAction(LOCAL_DEVICE, { type: "submit", word: "GOAD" }).ok).toBe(true);
     expect(view(room).ladder.at(-1)?.playerId).toBe(ada.id);
     room.clearTimers();

@@ -107,8 +107,7 @@ describe("Color & Shape Hunt", () => {
     const [mum, tobi] = lr.players;
     lr.startGame(LOCAL_DEVICE);
     lr.skipIntro(LOCAL_DEVICE);
-    expect(lr.handoffTo).toBe(mum.id);
-    lr.ready(LOCAL_DEVICE);
+    expect(lr.handoffTo).toBeNull(); // Mum started it, so she's holding the device
     const g = st(lr).grids[mum.id];
     lr.playerAction(LOCAL_DEVICE, { type: "tap", index: g.tiles.findIndex((t) => matches(t, g.rule)) });
     // Mum's time runs out: the device goes to Tobi, with Mum's result to show

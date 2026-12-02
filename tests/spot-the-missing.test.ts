@@ -127,9 +127,10 @@ describe("Spot the Missing Piece", () => {
   it("a scene of their own for everyone on one device, each go revealed right away", () => {
     const { room, players } = localRoom("each", ["Mum", "Tobi", "Gran"]);
     const scenes: string[] = [];
-    for (const p of players) {
-      expect(room.handoffTo).toBe(p.id); // the device is passed before they look
-      room.ready(LOCAL_DEVICE);
+    for (const [i, p] of players.entries()) {
+      // The device is passed before each look (the first player is already holding it)
+      expect(room.handoffTo).toBe(i === 0 ? null : p.id);
+      if (i > 0) room.ready(LOCAL_DEVICE);
       expect(state(room).phase).toBe("look");
       scenes.push(state(room).scene.slots.map((sl) => sl.itemId).join(","));
       vi.advanceTimersByTime(8100);

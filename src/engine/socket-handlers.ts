@@ -89,11 +89,11 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         ack?.({ ok: false, error: "Invalid room settings." });
         return;
       }
-      const { playlist, hostName, avatar, ageGroup, difficulty, setupType, scoring, configs } = parsed.data;
+      const { playlist, hostName, avatar, ageGroup, difficulty, setupType, scoring, configs, sessionId, clientId } = parsed.data;
 
       let roomCodeRef = "";
       const created = manager.createRoom(
-        { playlist, difficulty, setupType, scoring, configs },
+        { playlist, difficulty, setupType, scoring, configs, sessionId, clientId },
         {
           // The TV gets the public view; each phone gets only what its players may see
           onStateChange: (snapshot) => {
@@ -127,6 +127,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       data.roomCode = room.code;
       data.isTv = false;
       socket.join(room.code);
+      room.announce();
 
       console.log(`[room:${room.code}] created by ${joined.player.name} (${joined.player.id})`);
       ack?.({

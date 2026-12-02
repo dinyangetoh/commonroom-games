@@ -16,6 +16,7 @@ import type {
   PresetChoice,
   Preset,
   RoomPhase,
+  RoomCheckpoint,
   RoomPlayer,
   RoomSnapshot,
   ScoringStyle,
@@ -32,6 +33,8 @@ export interface RoomCallbacks {
   onDeviceState?: (socketId: string, snapshot: RoomSnapshot) => void;
   onGameEvents: (events: GameEventLike[]) => void;
   onReaction: (payload: { playerId: string; playerName: string; emoji: string; at: number }) => void;
+  /** Game-night checkpoints for analytics */
+  onCheckpoint?: (checkpoint: RoomCheckpoint) => void;
 }
 
 export interface RoomOptions {
@@ -43,6 +46,10 @@ export interface RoomOptions {
   scoring?: ScoringStyle;
   /** Already-validated configs, by game id. Games without one use their preset. */
   configs?: Record<string, unknown>;
+  /** Analytics: the night's id (from the setup screen, so setup and play link up) */
+  sessionId?: string;
+  /** Analytics: anonymous random id of the host's device */
+  clientId?: string;
 }
 
 export interface NewPlayer {
@@ -106,6 +113,13 @@ export class Room {
   interludeUntil: number | null = null;
   private interludeTimer: Timer | null = null;
   private lastTurnSeen: string | null = null;
+  /** Analytics */
+  sessionId: string;
+  private readonly clientId?: string;
+  private announced = false;
+  private sessionStartedAt = Date.now();
+  private gameStartedAt = 0;
+  private lastProgressDone = -1;
 
   constructor(code: string, games: GameRegistry, options: RoomOptions, callbacks: RoomCallbacks) {
     const first = options.playlist[0];
@@ -130,6 +144,64 @@ export class Room {
     };
     this.createdAt = Date.now();
     this.lastActivityAt = this.createdAt;
+    this.sessionId = options.sessionId ?? `s_${randomHex(8)}`;
+    this.clientId = options.clientId;
+  }
+
+  // ---------- Checkpoints (analytics) ----------
+
+  private checkpoint(kind: RoomCheckpoint["kind"], data: RoomCheckpoint["data"] = {}, gameId?: string) {
+    this.callbacks.onCheckpoint?.({
+      kind,
+      sessionId: this.sessionId,
+      setup: this.setupType,
+      roomCode: this.setupType === "local" ? undefined : this.code,
+      clientId: this.clientId,
+      gameId,
+      data,
+    });
+  }
+
+  /** The night is open (call once the host, or everyone on one device, is in). */
+  announce() {
+    if (this.announced) return;
+    this.announced = true;
+    this.sessionStartedAt = Date.now();
+    this.checkpoint("session_created", {
+      players: this.players.length,
+      ages: this.players.map((p) => p.ageGroup),
+      playlist: this.session.playlist,
+      difficulty: this.session.difficulty,
+      scoring: this.session.scoring,
+    });
+  }
+
+  private progressNow(): { done: number; total: number } {
+    return (this.gameState !== null && this.module.progress?.(this.gameState)) || { done: 0, total: 0 };
+  }
+
+  private gameNumber() {
+    return this.session.games.length + 1;
+  }
+
+  /** A game stopped before its end (host stopped it, the night ended, or the room closed). */
+  private recordAbandon(by: string) {
+    if (this.phase !== "PLAYING" && this.phase !== "GAME_INTRO") return;
+    const { done, total } = this.progressNow();
+    this.checkpoint("game_abandoned", { by, done, total, gameNumber: this.gameNumber(), durationMs: Date.now() - this.gameStartedAt }, this.gameId);
+  }
+
+  /** The night stopped without being ended (room expired, page closed, server restarting). */
+  drop(reason: string) {
+    if (!this.announced || this.phase === "SESSION_END") return;
+    this.recordAbandon(reason);
+    this.checkpoint("session_dropped", {
+      reason,
+      lastPhase: this.phase,
+      gamesPlayed: this.session.games.length,
+      durationMs: Date.now() - this.sessionStartedAt,
+    });
+    this.announced = false;
   }
 
   touch() {
@@ -205,6 +277,7 @@ export class Room {
     const player = this.newPlayer(device.id, nameCheck.name, params);
     this.devices.push(device);
     this.players.push(player);
+    if (this.announced) this.checkpoint("player_joined", { ageGroup: player.ageGroup, phase: this.phase, sameScreen: false });
     this.broadcast();
     return { ok: true, player, device, reconnected: false };
   }
@@ -227,6 +300,7 @@ export class Room {
     if (!nameCheck.ok) return { ok: false, error: nameCheck.error };
     const player = this.newPlayer(device.id, nameCheck.name, params);
     this.players.push(player);
+    if (this.announced) this.checkpoint("player_joined", { ageGroup: player.ageGroup, phase: this.phase, sameScreen: true });
     this.broadcast();
     return { ok: true, player };
   }
@@ -430,6 +504,18 @@ export class Room {
     this.handoffTo = null;
     this.stoppedAt = null;
     this.phase = "GAME_INTRO";
+    this.gameStartedAt = Date.now();
+    this.lastProgressDone = -1;
+    this.checkpoint(
+      "game_started",
+      {
+        gameNumber: this.gameNumber(),
+        players: this.players.filter((p) => p.role === "player").length,
+        helpers: this.players.filter((p) => p.role === "helper").length,
+        ages: this.players.filter((p) => p.role === "player").map((p) => p.ageGroup),
+      },
+      id
+    );
     this.introEndsAt = Date.now() + INTRO_MS;
     this.introTimer = setTimeout(() => this.beginPlay(), INTRO_MS);
     this.broadcast();
@@ -440,6 +526,7 @@ export class Room {
     const denied = this.requireHost(socketId, "skip the intro");
     if (denied) return denied;
     if (this.phase !== "GAME_INTRO") return { ok: false, error: "There's no intro showing." };
+    this.checkpoint("intro_skipped", {}, this.gameId);
     this.beginPlay();
     return { ok: true };
   }
@@ -456,6 +543,10 @@ export class Room {
       seed: randomInt(1, 1_000_000_000),
     });
     this.phase = "PLAYING";
+    // One device: whoever started the game is holding it, so the first player needs no "Pass to…"
+    if (this.setupType === "local" && this.module.playerOnTurn) {
+      this.lastPlayerOnTurn = this.module.playerOnTurn(this.gameState);
+    }
     this.afterChange();
   }
 
@@ -477,6 +568,7 @@ export class Room {
     const denied = this.requireHost(socketId, "stop the game");
     if (denied) return denied;
     if (this.phase !== "GAME_INTRO" && this.phase !== "PLAYING") return { ok: false, error: "No game is running." };
+    this.recordAbandon("host");
     this.clearTimers();
     this.resetGameClock();
     this.gameState = null;
@@ -489,6 +581,9 @@ export class Room {
     const denied = this.requireHost(socketId, "end the game night");
     if (denied) return denied;
     if (this.phase === "SESSION_END") return { ok: true };
+    this.recordAbandon("night_ended");
+    this.checkpoint("session_ended", { gamesPlayed: this.session.games.length, durationMs: Date.now() - this.sessionStartedAt });
+    this.announced = false;
     this.clearTimers();
     this.resetGameClock();
     this.gameState = null;
@@ -506,6 +601,8 @@ export class Room {
     this.awards = [];
     this.selectGame(this.session.playlist[0]);
     this.phase = "LOBBY";
+    this.sessionId = `s_${randomHex(8)}`;
+    this.announce();
     this.broadcast();
     return { ok: true };
   }
@@ -659,6 +756,7 @@ export class Room {
     if (this.module.isFinished(this.gameState)) {
       this.finishGame();
     } else {
+      this.checkProgress();
       this.checkHandoff();
       this.checkInterlude();
       this.scheduleNextDeadline();
@@ -702,7 +800,21 @@ export class Room {
     }, INTERLUDE_MS);
   }
 
+  /** A round (or a word, in WordShift) completed since the last checkpoint. */
+  private checkProgress() {
+    const { done, total } = this.progressNow();
+    if (done <= this.lastProgressDone) return;
+    if (this.lastProgressDone >= 0) this.checkpoint("round_reached", { done, total }, this.gameId);
+    this.lastProgressDone = done;
+  }
+
   private finishGame() {
+    const { total } = this.progressNow();
+    this.checkpoint(
+      "game_finished",
+      { gameNumber: this.gameNumber(), durationMs: Date.now() - this.gameStartedAt, total },
+      this.gameId
+    );
     this.clearTimers();
     this.resetGameClock();
     this.phase = "GAME_OVER";

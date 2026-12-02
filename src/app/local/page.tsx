@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ScreenShell } from "@/ui-kit/ScreenShell";
 import { AddPlayerSheet } from "@/ui-kit/session/AddPlayerSheet";
@@ -14,6 +14,15 @@ export default function LocalGameNightPage() {
   useEffect(() => setSetup(loadLocalSetup()), []);
   const { client, createError, loading, addPlayer } = useLocalRoom(setup ?? null);
   const [adding, setAdding] = useState(false);
+  // The night was set up on the previous screen: go straight into the first game
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!client || autoStarted.current) return;
+    if (client.snapshot.phase === "LOBBY" && client.snapshot.session.games.length === 0) {
+      autoStarted.current = true;
+      client.controls.start();
+    }
+  }, [client]);
 
   if (setup === null || createError) {
     return (

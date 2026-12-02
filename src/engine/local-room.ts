@@ -24,5 +24,6 @@ export function createLocalRoom(
     const res = room.joinPlayer({ socketId: LOCAL_DEVICE, ...player });
     if (!res.ok) return { ok: false, error: res.error };
   }
+  room.announce();
   return { ok: true, room };
 }

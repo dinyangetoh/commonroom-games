@@ -145,8 +145,7 @@ describe("Odd One Out", () => {
   it("shared pictures on one device: quick turns with a handoff, then one reveal", () => {
     const { room, players } = localRoom("same", [["Mum", "adult"], ["Ada", "little"]]);
     const [mum, ada] = players;
-    expect(room.handoffTo).toBe(mum.id);
-    room.ready(LOCAL_DEVICE);
+    expect(room.handoffTo).toBeNull(); // Mum started it, so she's holding the device
 
     const odd = oddOf(room);
     vi.advanceTimersByTime(3000); // Mum takes 3 s; speed is timed from each player's own turn
@@ -169,8 +168,8 @@ describe("Odd One Out", () => {
     const [mum, tobi, ada] = players;
     const seen: string[] = [];
     for (const p of [mum, tobi, ada]) {
-      expect(room.handoffTo).toBe(p.id);
-      room.ready(LOCAL_DEVICE);
+      expect(room.handoffTo).toBe(p === mum ? null : p.id);
+      if (p !== mum) room.ready(LOCAL_DEVICE);
       seen.push(state(room).sets[p.id]);
       room.playerAction(LOCAL_DEVICE, { type: "answer", choiceId: oddOf(room, p.id) });
       // Their own reveal, on their own go: no handoff in the middle of it

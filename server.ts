@@ -6,6 +6,7 @@ import { RoomManager } from "./src/engine/room-manager";
 import { attachSocketHandlers } from "./src/engine/socket-handlers";
 import { gameRegistry } from "./src/games/registry.server";
 import { SUITE_NAME } from "./src/lib/brand";
+import { checkpointToEvent, createTracker, handleAnalyticsRoute } from "./src/analytics/server";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOSTNAME || "0.0.0.0";
@@ -19,9 +20,13 @@ async function bootstrap() {
 
   await app.prepare();
 
-  const roomManager = new RoomManager(gameRegistry);
+  const tracker = await createTracker();
+  const roomManager = new RoomManager(gameRegistry, checkpointToEvent(tracker));
 
-  const httpServer = http.createServer((req, res) => {
+  const httpServer = http.createServer(async (req, res) => {
+    if (req.url?.startsWith("/api/events") || req.url?.startsWith("/api/admin/")) {
+      if (await handleAnalyticsRoute(req, res, tracker)) return;
+    }
     if (req.url === "/api/health") {
       const stats = roomManager.getStats();
       res.writeHead(200, { "Content-Type": "application/json" });
@@ -52,8 +57,9 @@ async function bootstrap() {
     console.log(`> ${SUITE_NAME} ready on http://localhost:${port} (${dev ? "dev" : "prod"})`);
   });
 
-  const shutdown = () => {
+  const shutdown = async () => {
     roomManager.dispose();
+    await tracker.close().catch(() => {});
     io.close();
     httpServer.close(() => process.exit(0));
   };
@@ -63,6 +69,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error("Failed to start WordShift server:", err);
+  console.error(`Failed to start the ${SUITE_NAME} server:`, err);
   process.exit(1);
 });

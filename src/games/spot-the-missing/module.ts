@@ -424,6 +424,10 @@ export class SpotTheMissingModule implements GameModule<SpotConfig, SpotState, S
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, name } : p)) };
   }
 
+  progress(state: SpotState) {
+    return { done: state.phase === "finished" ? state.config.rounds : state.round, total: state.config.rounds };
+  }
+
   /** One device: whoever's go it is (per turn this includes their look and their reveal). */
   playerOnTurn(state: SpotState): string | null {
     return state.local ? state.turn : null;

@@ -9,7 +9,11 @@ export class RoomManager {
   private rooms = new Map<string, Room>();
   private cleanupInterval: NodeJS.Timeout | null = null;
 
-  constructor(private readonly games: GameRegistry) {
+  constructor(
+    private readonly games: GameRegistry,
+    /** Every room's checkpoints go here (analytics) */
+    private readonly onCheckpoint?: RoomCallbacks["onCheckpoint"]
+  ) {
     this.cleanupInterval = setInterval(() => {
       this.cleanup();
     }, 30_000);
@@ -26,6 +30,8 @@ export class RoomManager {
       scoring?: ScoringStyle;
       /** Untrusted per-game overrides from the host, by game id */
       configs?: Record<string, unknown>;
+      sessionId?: string;
+      clientId?: string;
     },
     callbacks: RoomCallbacks
   ): { ok: true; room: Room } | { ok: false; error: string } {
@@ -42,8 +48,10 @@ export class RoomManager {
         playlist: params.playlist,
         scoring: params.scoring,
         configs: configs.configs,
+        sessionId: params.sessionId,
+        clientId: params.clientId,
       },
-      callbacks
+      { ...callbacks, onCheckpoint: callbacks.onCheckpoint ?? this.onCheckpoint }
     );
     this.rooms.set(code, room);
     return { ok: true, room };
@@ -78,6 +86,7 @@ export class RoomManager {
     for (const [code, room] of this.rooms.entries()) {
       room.pruneExpiredSeats(now);
       if (now - room.lastActivityAt > ROOM_EXPIRE_MS) {
+        room.drop("room_expired");
         room.clearTimers();
         this.rooms.delete(code);
       }
@@ -90,6 +99,7 @@ export class RoomManager {
       this.cleanupInterval = null;
     }
     for (const room of this.rooms.values()) {
+      room.drop("server_restart");
       room.clearTimers();
     }
     this.rooms.clear();

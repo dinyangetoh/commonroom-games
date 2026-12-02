@@ -178,7 +178,13 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
-        <PlaylistEditor playlist={snapshot.session.playlist} fromIndex={snapshot.session.nextIndex} onChange={controls.setPlaylist} />
+        {next && <GameCard game={next} note={`${snapshot.session.playlist.length} ${snapshot.session.playlist.length === 1 ? "game" : "games"} tonight`} />}
+        <details className="sb-card p-3">
+          <summary className="min-h-11 cursor-pointer content-center font-display text-lg font-bold">Change tonight&apos;s games</summary>
+          <div className="mt-3">
+            <PlaylistEditor playlist={snapshot.session.playlist} fromIndex={snapshot.session.nextIndex} onChange={controls.setPlaylist} />
+          </div>
+        </details>
         <WhoAnswers client={client} />
         <HostSettings client={client} />
         <button type="button" onClick={() => controls.start()} className="sb-button min-h-[66px] w-full bg-a-ws text-[23px] text-on-accent">
@@ -226,6 +232,7 @@ function Intro({ client }: { client: RoomClient }) {
       onSkip={isHost ? controls.skipIntro : undefined}
       speak={local && youngest}
       gameNumber={`Game ${snapshot.session.games.length + 1}`}
+      firstPlayer={local && snapshot.players.length > 1 ? snapshot.players.find((p) => p.role === "player")?.name : undefined}
     />
   );
 }

@@ -299,6 +299,11 @@ export class FinishTheDoodleModule implements GameModule<DoodleConfig, DoodleSta
     });
   }
 
+  /** Draw → gallery → awards → done */
+  progress(state: DoodleState) {
+    return { done: ["draw", "gallery", "awards", "finished"].indexOf(state.phase), total: 3 };
+  }
+
   renamePlayer(state: DoodleState, playerId: string, name: string): DoodleState {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, name } : p)) };
   }

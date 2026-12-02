@@ -5,6 +5,7 @@ import { createLocalRoom, LOCAL_DEVICE } from "@/engine/local-room";
 import type { Room } from "@/engine/room";
 import type { HostResult, RoomSnapshot } from "@/engine/types";
 import { localGameRegistry, prepareLocalGame } from "@/games/registry.local";
+import { flushCheckpoints, trackCheckpoint } from "@/lib/analytics-client";
 import type { PlayerDraft } from "../PlayerForm";
 import type { LocalSetup } from "./local-setup";
 import type { RoomClient, RoomControls } from "./room-client";
@@ -22,7 +23,13 @@ export function useLocalRoom(setup: LocalSetup | null) {
     if (!setup) return;
     const created = createLocalRoom(
       localGameRegistry,
-      { difficulty: setup.difficulty, playlist: setup.playlist, scoring: setup.scoring },
+      {
+        difficulty: setup.difficulty,
+        playlist: setup.playlist,
+        scoring: setup.scoring,
+        sessionId: setup.sessionId,
+        clientId: setup.clientId,
+      },
       setup.players,
       {
         // The one device sees everything its players may see
@@ -30,6 +37,7 @@ export function useLocalRoom(setup: LocalSetup | null) {
         onDeviceState: (_socketId, snap) => setSnapshot(snap),
         onGameEvents: (events) => feedback.onEvents(roomRef.current?.gameId ?? "", events),
         onReaction: () => {},
+        onCheckpoint: trackCheckpoint,
       }
     );
     if (!created.ok) {
@@ -38,7 +46,16 @@ export function useLocalRoom(setup: LocalSetup | null) {
     }
     roomRef.current = created.room;
     setSnapshot(created.room.toSnapshot(created.room.devices[0]?.id));
+    // Closing the tab mid-night: record where the family stopped
+    const onPageHide = () => {
+      created.room.drop("page_closed");
+      flushCheckpoints(true);
+    };
+    window.addEventListener("pagehide", onPageHide);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      created.room.drop("left_page");
+      flushCheckpoints();
       created.room.clearTimers();
       roomRef.current = null;
     };

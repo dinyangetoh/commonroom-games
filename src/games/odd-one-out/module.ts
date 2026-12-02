@@ -468,6 +468,10 @@ export class OddOneOutModule implements GameModule<OddOneOutConfig, OddOneOutSta
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, name } : p)) };
   }
 
+  progress(state: OddOneOutState) {
+    return { done: state.phase === "finished" ? state.config.rounds : state.round, total: state.config.rounds };
+  }
+
   /** One device: whoever's go it is (including their own reveal, so there's no handoff mid-turn). */
   playerOnTurn(state: OddOneOutState): string | null {
     return state.local ? state.turn : null;

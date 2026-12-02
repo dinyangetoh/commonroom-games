@@ -6,6 +6,9 @@ export interface LocalSetup {
   playlist: string[];
   difficulty: Preset;
   scoring: ScoringStyle;
+  /** Analytics: the night's id from the setup screen, and this device's anonymous id */
+  sessionId?: string;
+  clientId?: string;
 }
 
 const KEY = "crg_local_setup_v1";

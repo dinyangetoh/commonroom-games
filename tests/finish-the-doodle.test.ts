@@ -86,8 +86,7 @@ describe("Finish the Doodle", () => {
     const [mum, ada] = r.players;
     r.startGame(LOCAL_DEVICE);
     r.skipIntro(LOCAL_DEVICE);
-    expect(r.handoffTo).toBe(mum.id);
-    r.ready(LOCAL_DEVICE);
+    expect(r.handoffTo).toBeNull(); // Mum started it, so she's holding the device
     r.playerAction(LOCAL_DEVICE, { type: "submit", strokes: squiggle });
     expect(r.handoffTo).toBe(ada.id);
     r.ready(LOCAL_DEVICE);

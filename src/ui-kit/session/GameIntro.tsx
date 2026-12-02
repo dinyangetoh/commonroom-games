@@ -14,6 +14,7 @@ export function GameIntro({
   speak,
   variant = "phone",
   gameNumber,
+  firstPlayer,
 }: {
   game: GameCatalogEntry;
   endsAt: number | null;
@@ -22,6 +23,8 @@ export function GameIntro({
   speak?: boolean;
   variant?: "phone" | "tv";
   gameNumber?: string;
+  /** One device: who has the device first */
+  firstPlayer?: string;
 }) {
   const left = useCountdown(endsAt);
   const tv = variant === "tv";
@@ -69,7 +72,7 @@ export function GameIntro({
       </ol>
 
       <p className={`font-display font-bold ${tv ? "text-4xl" : "text-xl md:text-3xl"}`}>
-        Starting in <span className="text-a-ws">{left}</span>
+        {firstPlayer ? `${firstPlayer} goes first · ` : ""}Starting in <span className="text-a-ws">{left}</span>
       </p>
 
       {onSkip && (

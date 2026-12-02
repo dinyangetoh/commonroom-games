@@ -379,6 +379,10 @@ export class ColorHuntModule implements GameModule<HuntConfig, HuntState, HuntVi
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, name } : p)) };
   }
 
+  progress(state: HuntState) {
+    return { done: state.phase === "finished" ? state.config.rounds : state.round, total: state.config.rounds };
+  }
+
   lastTurn(state: HuntState): TurnSummary | null {
     return state.local ? state.lastTurn : null;
   }

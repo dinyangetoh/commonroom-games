@@ -157,6 +157,8 @@ export interface GameModule<TConfig = unknown, TState = unknown, TView = unknown
   placements(state: TState): Placement[];
   awards(state: TState): Award[];
 
+  /** How far the game has got, for checkpoints ("round 3 of 8"). `total` 0 when open-ended. */
+  progress?(state: TState): { done: number; total: number } | null;
   /** How the last go went, shown before the next turn (handoff screen, turn card). */
   lastTurn?(state: TState): TurnSummary | null;
   /** In turn-based games, the player whose turn it is (drives shared phones and handoffs). */
@@ -237,6 +239,29 @@ export interface RoomSnapshot<TConfig = unknown, TView = unknown> {
   awards: Award[];
   session: SessionSnapshot;
   serverNow: number;
+}
+
+/**
+ * A game-night checkpoint for analytics (no names: counts, game ids and age groups only).
+ * The server turns these into stored events; one-device play sends them from the browser.
+ */
+export interface RoomCheckpoint {
+  kind:
+    | "session_created"
+    | "player_joined"
+    | "game_started"
+    | "intro_skipped"
+    | "round_reached"
+    | "game_finished"
+    | "game_abandoned"
+    | "session_ended"
+    | "session_dropped";
+  sessionId: string;
+  setup: SetupType;
+  roomCode?: string;
+  clientId?: string;
+  gameId?: string;
+  data: Record<string, string | number | boolean | string[]>;
 }
 
 export type ActionResult = { ok: true } | { ok: false; reason: string; message: string };

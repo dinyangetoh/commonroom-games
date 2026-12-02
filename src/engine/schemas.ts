@@ -19,6 +19,9 @@ export const RoomCreateSchema = z.object({
   scoring: z.enum(["solo", "coop"]).default("solo"),
   /** Game-specific overrides by game id; validated by each game module */
   configs: z.record(GameIdSchema, z.unknown()).optional(),
+  /** Analytics: the night's id from the setup screen, and the host device's anonymous id */
+  sessionId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
+  clientId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
 });
 
 export const RoomJoinSchema = z.object({

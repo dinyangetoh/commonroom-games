@@ -344,6 +344,15 @@ export class WordShiftModule implements GameModule<GameConfig, WordShiftRoomStat
     );
   }
 
+  /** Rounds or words towards the game's end (open-ended modes report rounds with no total). */
+  progress(state: WordShiftRoomState) {
+    const { config, round, ladder } = state.core;
+    const words = ladder.filter((s) => s.playerId !== null).length;
+    if (config.end.kind === "words") return { done: words, total: config.end.value ?? 0 };
+    if (config.end.kind === "rounds") return { done: Math.max(0, round - 1), total: config.end.value ?? 0 };
+    return { done: Math.max(0, round - 1), total: 0 };
+  }
+
   lastTurn(state: WordShiftRoomState): TurnSummary | null {
     return state.lastTurn;
   }
