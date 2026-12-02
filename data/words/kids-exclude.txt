@@ -1,0 +1,23 @@
+# Words removed from the Kids dictionary (still allowed in Everyday/Full unless blocklisted).
+# Hand-reviewed from SCOWL levels <=20. Reasons: crude or adult themes, insults,
+# archaic or formal words a 6-9 year old won't know, and contraction artifacts
+# (HES = he's, CANT = can't, WONT = won't).
+
+# Adult, crude or mean
+sex sexy sexes sexist sexual lust lover lovers naked virgin condom
+gin lager liquor whisky drunk heroin coke smoker
+jerk idiot idiots moron morons stupid bigot dumb
+damned damns bloody hell scum smut
+killer murder corpse kidnap slave slaves racism racist racial sinful
+
+# Archaic, formal or technical
+thy thee thou unto ergo onus opus lest lain baud wive rend rends deem deems duly
+saki sine dons mans duff dole tome rout routs sic
+libel inane banal terse crass sigma unset datum axiom circa dogma ditto glean leach
+hereby whence wholly sundry tripos extant albeit physic pseudo ashcan opuses analog
+append caveat causal denote negate kernel bitmap parity syntax dialog debugs
+
+# Contraction or inflection artifacts
+hes cant wont payed thous inter hided flied mucks punts putts pends vends
+parses parsed ported vended pended putted kidded teared leaved livest thieve
+shined ringed winded willed keying costed founds grands gleans

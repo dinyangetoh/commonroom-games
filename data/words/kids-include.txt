@@ -1,0 +1,29 @@
+# Extra child-friendly words added to the Kids dictionary on top of SCOWL levels <=20.
+# Animals, food, toys and everyday objects a 6-9 year old knows. Words that are not
+# in the Full dictionary are ignored by the build (it prints them as a warning).
+# Also includes words the Journey levels need (CAT > COT > COG > DOG, COLD > CORD > CARD > WARD > WARM).
+
+# 3 letters
+ant bee bib bun cab cob cod cog cot cub dad den dew elf emu fig fin fox gem hen hop hug
+jar jaw jog jug mat mop nap nod owl pal paw pea peg pod pup rib rug sip ski sob sub tan
+tot tub tug wag wax web wig yak yam yum zap zip zoo bat bug cap dug fun hat hum jet kit
+lid mug nut pan pet pig pin pot ram rat red sun tap top toy van wet yes
+
+# 4 letters
+cord lamb kite swan hive mitt crib doll fawn foal hoop jeep kiwi lime moth mule newt pear
+plum pony puck raft robe seal silk slug snug sofa soup tent tuba twig vase vest wand wasp
+whip wick yarn yoga beak bead bunk cape claw clay colt comb crab cubs deer dove flea fern
+fizz gull harp herb hike hood hoof hose kelp knot lace leek lily loaf mane mare mash moat
+nest oats ogre owls palm pond puff rake reef ribs ruby sail scab sled snap stew tart tusk
+vane wink yolk zips cogs cots pups hens dens foxes bees ants buns tubs pals paws
+peas pegs pods rugs mops naps wigs yaks zoos dads
+
+# 5 letters
+bunny puppy kitty zebra tiger mango melon lemon candy pasta quilt chick crumb daisy
+dough fairy fudge hippo koala llama otter panda petal pizza robin sheep shell snail
+spoon storm straw teddy tulip tummy wagon whale yummy shore beach cubby
+
+# 6 letters
+kitten rabbit turtle parrot puppet pencil crayon dragon cookie carrot spider wizard
+tomato muffin pillow pirate rocket garden mitten jungle orange purple yellow castle
+cheese button monkey bucket basket candle
