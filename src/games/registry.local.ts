@@ -3,6 +3,7 @@
 import type { AnyGameModule, GameRegistry } from "@/engine/types";
 import type { GameConfig } from "./wordshift/core";
 import { oddOneOutModule } from "./odd-one-out/module";
+import { colorHuntModule } from "./color-hunt/module";
 import { spotTheMissingModule } from "./spot-the-missing/module";
 import { localWordShiftModule, prepareLocalWordShift } from "./wordshift/module.local";
 
@@ -11,6 +12,7 @@ const modules: Record<string, AnyGameModule> = {
   [localWordShiftModule.id]: localWordShiftModule,
   [oddOneOutModule.id]: oddOneOutModule,
   [spotTheMissingModule.id]: spotTheMissingModule,
+  [colorHuntModule.id]: colorHuntModule,
 };
 
 export const localGameRegistry: GameRegistry = {

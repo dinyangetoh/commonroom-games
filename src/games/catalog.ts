@@ -92,6 +92,49 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       spoken: "Spot the Missing Piece! Look closely. Something will disappear. Tap what was missing.",
     },
   },
+  {
+    id: "color-hunt",
+    title: "Color & Shape Hunt",
+    shortTitle: "Shape Hunt",
+    tagline: "Tap every tile that matches the rule. Fast fingers!",
+    accent: "color-hunt",
+    icon: "🔷",
+    minAge: "little",
+    ageLabel: "4+",
+    pattern: "simultaneous",
+    href: "/host?game=color-hunt",
+    status: "ready",
+    minutes: 5,
+    howToPlay: {
+      steps: [
+        { icon: "👂", text: "Hear your rule" },
+        { icon: "👆", text: "Tap every tile that matches" },
+        { icon: "⚡", text: "Find them all first for a bonus" },
+      ],
+      spoken: "Color and Shape Hunt! Listen to your rule, then tap every tile that matches. Find them all first for a bonus!",
+    },
+  },
+  {
+    id: "finish-the-doodle",
+    title: "Finish the Doodle",
+    shortTitle: "Doodle",
+    tagline: "Turn a squiggle into something wonderful. Every drawing wins!",
+    accent: "finish-the-doodle",
+    icon: "🖍️",
+    minAge: "little",
+    ageLabel: "4+",
+    pattern: "createRevealAward",
+    status: "coming-soon",
+    minutes: 6,
+    howToPlay: {
+      steps: [
+        { icon: "✏️", text: "Finish the drawing" },
+        { icon: "📺", text: "See everyone's on the TV" },
+        { icon: "🏅", text: "Give out awards" },
+      ],
+      spoken: "Finish the Doodle! Turn the starter shape into something wonderful. Then we'll look at everyone's drawings and give out awards.",
+    },
+  },
 ];
 
 export function getCatalogEntry(id: string): GameCatalogEntry | undefined {
