@@ -38,10 +38,11 @@ const tvChannel = (code: string) => `${code}:tv`;
  */
 export function attachSocketHandlers(io: Server, manager: RoomManager) {
   // Rate limits from the architecture spec:
-  // game actions per socket, 10 joins/min per IP
+  // game actions per socket; joins per IP. A whole family on one home Wi-Fi shares an IP,
+  // so the join limit is generous and reconnects from phones already in the room don't count.
   // (10/sec so a fast pair of hands in Color & Shape Hunt isn't throttled)
   const actionLimiter = new RateLimiter(10, 1000);
-  const joinLimiter = new RateLimiter(10, 60_000);
+  const joinLimiter = new RateLimiter(40, 60_000);
 
   io.on("connection", (socket: Socket) => {
     const data = socket.data as SocketData;
@@ -139,10 +140,6 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
     });
 
     socket.on("room:join", (raw, ack?: Ack) => {
-      if (!joinLimiter.allow(ip)) {
-        ack?.({ ok: false, error: "Too many join attempts. Please slow down." });
-        return;
-      }
       const parsed = RoomJoinSchema.safeParse(raw);
       if (!parsed.success) {
         ack?.({ ok: false, error: "Invalid join details." });
@@ -150,6 +147,11 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       }
       const { code, name, avatar, ageGroup, deviceToken, asTv } = parsed.data;
       const room = manager.getRoom(code);
+      const reconnecting = Boolean(deviceToken && room?.devices.some((d) => d.token === deviceToken));
+      if (!reconnecting && !joinLimiter.allow(ip)) {
+        ack?.({ ok: false, error: "Too many join attempts. Please slow down." });
+        return;
+      }
       if (!room) {
         ack?.({ ok: false, error: `Room "${code.toUpperCase()}" not found.` });
         return;
