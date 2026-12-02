@@ -5,10 +5,11 @@ import { randomUUID } from "node:crypto";
 import { newDb } from "pg-mem";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyticsEvent } from "@/analytics/events";
-import { buildReport } from "@/analytics/report";
+import { AnalyticsEventSchema } from "@/analytics/events";
+import { buildReport, buildTimeline } from "@/analytics/report";
 import { FileSink, PostgresSink, type PgPoolLike } from "@/analytics/sinks";
 import { Tracker } from "@/analytics/tracker";
-import { RoomManager } from "@/engine/room-manager";
+import { ROOM_EMPTY_MS, ROOM_IDLE_MS, RoomManager } from "@/engine/room-manager";
 import type { GameModule, GameRegistry, RoomCheckpoint } from "@/engine/types";
 
 /** A three-round toy game that reports its progress. */
@@ -96,6 +97,49 @@ describe("Game-night checkpoints", () => {
   });
 });
 
+describe("Rooms expire", () => {
+  beforeEach(() => vi.useFakeTimers({ now: Date.parse("2026-12-02T18:00:00Z") }));
+  afterEach(() => vi.useRealTimers());
+
+  it("closes a room a few minutes after everyone left, and records it", () => {
+    const { manager, room, checkpoints } = nightWithCheckpoints();
+    room.handleDisconnect("dad");
+    room.handleDisconnect("ada");
+    manager.cleanup(Date.now() + ROOM_EMPTY_MS - 1000);
+    expect(manager.getRoom(room.code)).toBeDefined();
+    manager.cleanup(Date.now() + ROOM_EMPTY_MS + 1000);
+    expect(manager.getRoom(room.code)).toBeUndefined();
+    expect(checkpoints.at(-1)).toMatchObject({ kind: "session_dropped", data: { reason: "everyone_left" } });
+    manager.dispose();
+  });
+
+  it("keeps a room while someone is connected, until it has been idle too long", () => {
+    const { manager, room, checkpoints } = nightWithCheckpoints();
+    room.handleDisconnect("ada");
+    manager.cleanup(Date.now() + ROOM_EMPTY_MS + 1000);
+    expect(manager.getRoom(room.code)).toBeDefined();
+    manager.cleanup(Date.now() + ROOM_IDLE_MS + 1000);
+    expect(manager.getRoom(room.code)).toBeUndefined();
+    expect(checkpoints.at(-1)).toMatchObject({ kind: "session_dropped", data: { reason: "idle" } });
+    manager.dispose();
+  });
+
+  it("gives every night a unique UUID", () => {
+    const manager = new RoomManager(registry);
+    const ids = Array.from({ length: 3 }, () => {
+      const r = manager.createRoom(
+        { playlist: ["tap"], difficulty: "easy", setupType: "tv" },
+        { onStateChange: () => {}, onGameEvents: () => {}, onReaction: () => {} }
+      );
+      if (!r.ok) throw new Error(r.error);
+      return r.room.sessionId;
+    });
+    expect(new Set(ids).size).toBe(3);
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    manager.dispose();
+  });
+});
+
 function event(kind: AnalyticsEvent["kind"], sessionId: string, at: string, extra: Partial<AnalyticsEvent> = {}): AnalyticsEvent {
   return { id: randomUUID(), at, kind, sessionId, source: "server", data: {}, ...extra };
 }
@@ -143,6 +187,75 @@ describe("Analytics report", () => {
   });
 });
 
+describe("Visits and timelines", () => {
+  const t = (m: number) => new Date(Date.parse("2026-12-02T18:00:00Z") + m * 60_000).toISOString();
+  const visit = (kind: AnalyticsEvent["kind"], visitId: string, at: string, extra: Partial<AnalyticsEvent> = {}): AnalyticsEvent => ({
+    id: randomUUID(),
+    at,
+    kind,
+    visitId,
+    clientId: "dev-phone-1",
+    source: "client",
+    data: {},
+    ...extra,
+  });
+  const phone = { deviceType: "phone", os: "Android", browser: "Chrome", standalone: true };
+  const events: AnalyticsEvent[] = [
+    visit("visit_started", "v1", t(0), { data: phone }),
+    visit("page_view", "v1", t(0), { data: { path: "/" } }),
+    visit("page_view", "v1", t(1), { data: { path: "/host" } }),
+    visit("setup_started", "v1", t(1), { sessionId: "night-1" }),
+    visit("session_created", "v1", t(2), { sessionId: "night-1", setup: "local", data: { players: 3, playlist: ["odd-one-out"] } }),
+    visit("game_started", "v1", t(2), { sessionId: "night-1", gameId: "odd-one-out", data: { gameNumber: 1, players: 3 } }),
+    visit("visit_ping", "v1", t(3), { sessionId: "night-1" }),
+    visit("visit_ping", "v1", t(4), { sessionId: "night-1" }),
+    visit("visit_ping", "v1", t(5), { sessionId: "night-1" }),
+    visit("game_finished", "v1", t(9), { sessionId: "night-1", gameId: "odd-one-out", data: { durationMs: 420_000 } }),
+    visit("session_ended", "v1", t(10), { sessionId: "night-1", data: { gamesPlayed: 1 } }),
+    // The same phone next day, briefly, in a browser tab
+    visit("visit_started", "v2", "2026-12-03T09:00:00.000Z", { data: { ...phone, standalone: false } }),
+    visit("app_installed", "v2", "2026-12-03T09:01:00.000Z"),
+    // A tablet
+    visit("visit_started", "v3", t(30), { clientId: "dev-tab-1", data: { deviceType: "tablet", os: "iOS", browser: "Safari" } }),
+  ];
+
+  it("counts visits, time in the app, devices and installs", () => {
+    const report = buildReport(events, new Date(t(-60)), Date.parse("2026-12-03T10:00:00Z"));
+    expect(report.totals).toMatchObject({
+      visits: 3,
+      devices: 2,
+      returningDevices: 1,
+      totalHours: 0.2,
+      installs: 1,
+      openedFromHomeScreen: 1,
+      sessions: 1,
+      avgPlayersPerNight: 3,
+    });
+    expect(report.devices.type).toEqual({ phone: 2, tablet: 1 });
+    expect(report.recentVisits.find((v) => v.visitId === "v1")).toMatchObject({ durationMin: 10, pages: 2, nights: 1, installed: true });
+    expect(report.recent[0]).toMatchObject({ players: 3, devices: 1, games: ["odd-one-out"], status: "ended" });
+  });
+
+  it("tells a night's story in order, in plain words", () => {
+    const timeline = buildTimeline(events.filter((e) => e.sessionId === "night-1"));
+    expect(timeline.map((e) => `+${e.t}s ${e.text}`)).toEqual([
+      "+0s Opened Start a game night",
+      "+60s Opened a one-device game night with 3 players: odd-one-out",
+      "+60s Started odd-one-out (game 1, 3 playing)",
+      "+120s Still playing (3 min)",
+      "+480s Finished odd-one-out in 7 min",
+      "+540s Ended the night after 1 game",
+    ]);
+  });
+
+  it("accepts client ids as UUIDs and rejects events that belong to nothing", () => {
+    const ok = AnalyticsEventSchema.safeParse({ id: randomUUID(), at: t(0), kind: "page_view", visitId: randomUUID(), clientId: randomUUID(), data: { path: "/" } });
+    expect(ok.success).toBe(true);
+    const orphan = AnalyticsEventSchema.safeParse({ id: randomUUID(), at: t(0), kind: "page_view", data: {} });
+    expect(orphan.success).toBe(false);
+  });
+});
+
 describe("Analytics storage", () => {
   const sample = (n: number) =>
     Array.from({ length: n }, (_, i) =>
@@ -178,5 +291,12 @@ describe("Analytics storage", () => {
     const back = await sink.read(new Date("2026-12-01T00:00:00Z"));
     expect(back).toHaveLength(2);
     expect(back[1]).toMatchObject({ kind: "game_finished", sessionId: "s1", gameId: "tap", setup: "tv", data: { durationMs: 1000 } });
+
+    // Visit events have no night
+    const ping: AnalyticsEvent = { id: randomUUID(), at: "2026-12-02T19:00:00.000Z", kind: "visit_ping", visitId: "visit-1", clientId: "device-1", source: "client", data: { path: "/" } };
+    await sink.write([ping]);
+    const again = await sink.read(new Date("2026-12-01T00:00:00Z"));
+    expect(again.at(-1)).toMatchObject({ kind: "visit_ping", visitId: "visit-1", clientId: "device-1" });
+    expect(again.at(-1)?.sessionId).toBeUndefined();
   });
 });

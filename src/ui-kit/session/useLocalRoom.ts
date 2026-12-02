@@ -9,6 +9,7 @@ import { flushCheckpoints, trackCheckpoint } from "@/lib/analytics-client";
 import type { PlayerDraft } from "../PlayerForm";
 import type { LocalSetup } from "./local-setup";
 import type { RoomClient, RoomControls } from "./room-client";
+import { useGameNightPresence } from "./useGameNightPresence";
 import { useRoomFeedback } from "./useRoomFeedback";
 
 /** A game night on this one device: the same Room the server runs, living in the browser. */
@@ -18,6 +19,7 @@ export function useLocalRoom(setup: LocalSetup | null) {
   const [createError, setCreateError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const feedback = useRoomFeedback();
+  useGameNightPresence(snapshot?.sessionId ?? null);
 
   useEffect(() => {
     if (!setup) return;

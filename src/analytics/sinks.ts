@@ -74,7 +74,8 @@ CREATE TABLE IF NOT EXISTS analytics_events (
   at timestamptz NOT NULL,
   received_at timestamptz NOT NULL DEFAULT now(),
   kind text NOT NULL,
-  session_id text NOT NULL,
+  session_id text,
+  visit_id text,
   setup text,
   room_code text,
   client_id text,
@@ -84,6 +85,8 @@ CREATE TABLE IF NOT EXISTS analytics_events (
 );
 CREATE INDEX IF NOT EXISTS analytics_events_at ON analytics_events (at);
 CREATE INDEX IF NOT EXISTS analytics_events_session ON analytics_events (session_id);
+CREATE INDEX IF NOT EXISTS analytics_events_visit ON analytics_events (visit_id);
+CREATE INDEX IF NOT EXISTS analytics_events_client ON analytics_events (client_id);
 `;
 
 /** Postgres (DigitalOcean Managed PostgreSQL, Neon, Supabase…). Creates its table on start. */
@@ -100,16 +103,28 @@ export class PostgresSink implements AnalyticsSink {
   async write(events: AnalyticsEvent[]) {
     for (const e of events) {
       await this.pool.query(
-        `INSERT INTO analytics_events (id, at, kind, session_id, setup, room_code, client_id, game_id, source, data)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO NOTHING`,
-        [e.id, e.at, e.kind, e.sessionId, e.setup ?? null, e.roomCode ?? null, e.clientId ?? null, e.gameId ?? null, e.source, JSON.stringify(e.data)]
+        `INSERT INTO analytics_events (id, at, kind, session_id, visit_id, setup, room_code, client_id, game_id, source, data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO NOTHING`,
+        [
+          e.id,
+          e.at,
+          e.kind,
+          e.sessionId ?? null,
+          e.visitId ?? null,
+          e.setup ?? null,
+          e.roomCode ?? null,
+          e.clientId ?? null,
+          e.gameId ?? null,
+          e.source,
+          JSON.stringify(e.data),
+        ]
       );
     }
   }
 
   async read(since: Date) {
     const { rows } = await this.pool.query(
-      `SELECT id, at, kind, session_id, setup, room_code, client_id, game_id, source, data
+      `SELECT id, at, kind, session_id, visit_id, setup, room_code, client_id, game_id, source, data
        FROM analytics_events WHERE at >= $1 ORDER BY at ASC`,
       [since.toISOString()]
     );
@@ -117,7 +132,8 @@ export class PostgresSink implements AnalyticsSink {
       id: String(r.id),
       at: new Date(r.at as string).toISOString(),
       kind: r.kind as AnalyticsEvent["kind"],
-      sessionId: String(r.session_id),
+      sessionId: (r.session_id ?? undefined) as string | undefined,
+      visitId: (r.visit_id ?? undefined) as string | undefined,
       setup: (r.setup ?? undefined) as AnalyticsEvent["setup"],
       roomCode: (r.room_code ?? undefined) as string | undefined,
       clientId: (r.client_id ?? undefined) as string | undefined,

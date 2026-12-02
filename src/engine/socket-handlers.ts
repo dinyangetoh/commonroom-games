@@ -146,7 +146,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         ack?.({ ok: false, error: "Invalid join details." });
         return;
       }
-      const { code, name, avatar, ageGroup, deviceToken, asTv } = parsed.data;
+      const { code, name, avatar, ageGroup, deviceToken, asTv, clientId } = parsed.data;
       const room = manager.getRoom(code);
       const reconnecting = Boolean(deviceToken && room?.devices.some((d) => d.token === deviceToken));
       if (!reconnecting && !joinLimiter.allow(ip)) {
@@ -177,7 +177,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         }
       }
 
-      const joined = room.joinPlayer({ socketId: socket.id, name, avatar, ageGroup, deviceToken });
+      const joined = room.joinPlayer({ socketId: socket.id, name, avatar, ageGroup, deviceToken, clientId });
       if (!joined.ok) {
         ack?.({ ok: false, error: joined.error });
         return;

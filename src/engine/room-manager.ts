@@ -3,7 +3,10 @@ import { validateConfigs } from "./configs";
 import { Room, type RoomCallbacks } from "./room";
 import type { GameRegistry, Preset, ScoringStyle, SetupType } from "./types";
 
-const ROOM_EXPIRE_MS = 2 * 60 * 60 * 1000; // 2 hours of inactivity
+/** A room nobody has done anything in for this long is closed */
+export const ROOM_IDLE_MS = 30 * 60 * 1000;
+/** A room everyone has left (phones closed or gone) is closed after this long */
+export const ROOM_EMPTY_MS = 3 * 60 * 1000;
 
 export class RoomManager {
   private rooms = new Map<string, Room>();
@@ -85,8 +88,11 @@ export class RoomManager {
   cleanup(now = Date.now()) {
     for (const [code, room] of this.rooms.entries()) {
       room.pruneExpiredSeats(now);
-      if (now - room.lastActivityAt > ROOM_EXPIRE_MS) {
-        room.drop("room_expired");
+      const leftAt = room.everyoneLeftSince();
+      const empty = leftAt !== null && now - leftAt > ROOM_EMPTY_MS;
+      const idle = now - room.lastActivityAt > ROOM_IDLE_MS;
+      if (empty || idle) {
+        room.drop(empty ? "everyone_left" : "idle");
         room.clearTimers();
         this.rooms.delete(code);
       }

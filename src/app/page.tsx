@@ -7,6 +7,7 @@ import { ArrowRight, Flame, Monitor, Smartphone } from "lucide-react";
 import { GAME_CATALOG, type GameCatalogEntry } from "@/games/catalog";
 import { SUITE_NAME } from "@/lib/brand";
 import { ButtonLink } from "@/ui-kit/Button";
+import { InstallApp } from "@/ui-kit/InstallApp";
 import { ThemeToggle } from "@/ui-kit/ThemeToggle";
 import { accentFill } from "@/ui-kit/tokens";
 import { Wordmark } from "@/ui-kit/Wordmark";
@@ -172,6 +173,8 @@ export default function HomePage() {
               About WordShift <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+
+          <InstallApp />
         </section>
       </main>
     </div>

@@ -6,7 +6,7 @@ import type { RoomCheckpoint } from "@/engine/types";
 import { GAME_CATALOG } from "@/games/catalog";
 import { RateLimiter } from "@/lib/safety";
 import { ClientBatchSchema } from "./events";
-import { buildReport } from "./report";
+import { buildReport, buildTimeline } from "./report";
 import { FileSink, PostgresSink, type AnalyticsSink } from "./sinks";
 import { Tracker } from "./tracker";
 
@@ -70,7 +70,8 @@ function sameKey(a: string, b: string) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-const eventLimiter = new RateLimiter(60, 60_000);
+// Per IP: a household (several phones and a TV on one Wi-Fi) sends a few batches a minute each
+const eventLimiter = new RateLimiter(180, 60_000);
 
 /** Handles the analytics routes; returns false for any other request. */
 export async function handleAnalyticsRoute(req: IncomingMessage, res: ServerResponse, tracker: Tracker, env = process.env): Promise<boolean> {
@@ -95,12 +96,28 @@ export async function handleAnalyticsRoute(req: IncomingMessage, res: ServerResp
     return true;
   }
 
-  // The admin report: needs ADMIN_KEY (in development it's open if no key is set)
-  if (url.pathname === "/api/admin/stats" && req.method === "GET") {
+  // The admin report and timelines: need ADMIN_KEY (in development they're open if no key is set)
+  const isAdmin = () => {
     const key = env.ADMIN_KEY;
     const given = (req.headers["x-admin-key"] as string | undefined) ?? "";
-    const allowed = key ? sameKey(given, key) : env.NODE_ENV !== "production";
-    if (!allowed) return send(401, { ok: false, error: "Admin key needed." }), true;
+    return key ? sameKey(given, key) : env.NODE_ENV !== "production";
+  };
+
+  // One night's, visit's or device's events in order
+  if (url.pathname === "/api/admin/timeline" && req.method === "GET") {
+    if (!isAdmin()) return send(401, { ok: false, error: "Admin key needed." }), true;
+    await tracker.flush();
+    const by = (["sessionId", "visitId", "clientId"] as const).find((k) => url.searchParams.get(k));
+    const value = by ? url.searchParams.get(by)! : "";
+    if (!by || !/^[A-Za-z0-9_-]{6,64}$/.test(value)) return send(400, { ok: false, error: "Pass sessionId, visitId or clientId." }), true;
+    const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+    const events = (await tracker.sink.read(since)).filter((e) => e[by] === value || (by === "clientId" && e.data.deviceId === value));
+    send(200, { ok: true, by, id: value, timeline: buildTimeline(events, titleOf) });
+    return true;
+  }
+
+  if (url.pathname === "/api/admin/stats" && req.method === "GET") {
+    if (!isAdmin()) return send(401, { ok: false, error: "Admin key needed." }), true;
     await tracker.flush();
     const days = Math.min(365, Math.max(1, Number(url.searchParams.get("days")) || 30));
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);

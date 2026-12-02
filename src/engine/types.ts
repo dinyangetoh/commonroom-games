@@ -223,6 +223,8 @@ export interface RoomSnapshot<TConfig = unknown, TView = unknown> {
   paused: boolean;
   /** One device: the player the device must be passed to before the clock restarts */
   handoffTo: string | null;
+  /** This game night's unique id (analytics links a device's visit to the nights it joined) */
+  sessionId: string;
   /** How the last go went (shown before the next turn) */
   lastTurn: TurnSummary | null;
   /** Phones and TV: the short pause after a go, before the next player's clock starts */

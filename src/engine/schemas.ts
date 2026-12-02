@@ -31,6 +31,8 @@ export const RoomJoinSchema = z.object({
   ageGroup: AgeGroupSchema.optional(),
   deviceToken: z.string().max(128).optional(),
   asTv: z.boolean().optional(),
+  /** Analytics: this device's anonymous id */
+  clientId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
 });
 
 export const AddPlayerSchema = z.object({

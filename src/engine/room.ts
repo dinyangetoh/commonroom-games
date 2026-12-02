@@ -1,5 +1,5 @@
 import { sanitizeNickname } from "@/lib/safety";
-import { randomHex, randomInt } from "./random";
+import { randomHex, randomInt, uuid } from "./random";
 import { assignRoles, sessionPointsFor } from "./session";
 import type {
   ActionResult,
@@ -144,7 +144,7 @@ export class Room {
     };
     this.createdAt = Date.now();
     this.lastActivityAt = this.createdAt;
-    this.sessionId = options.sessionId ?? `s_${randomHex(8)}`;
+    this.sessionId = options.sessionId ?? uuid();
     this.clientId = options.clientId;
   }
 
@@ -239,7 +239,7 @@ export class Room {
    * If the socket already has a device, the player is added to it.
    */
   joinPlayer(
-    params: NewPlayer & { socketId: string; deviceToken?: string }
+    params: NewPlayer & { socketId: string; deviceToken?: string; clientId?: string }
   ): { ok: true; player: RoomPlayer; device: Device; reconnected: boolean } | { ok: false; error: string } {
     this.touch();
 
@@ -277,7 +277,9 @@ export class Room {
     const player = this.newPlayer(device.id, nameCheck.name, params);
     this.devices.push(device);
     this.players.push(player);
-    if (this.announced) this.checkpoint("player_joined", { ageGroup: player.ageGroup, phase: this.phase, sameScreen: false });
+    if (this.announced) {
+      this.checkpoint("player_joined", { ageGroup: player.ageGroup, phase: this.phase, sameScreen: false, deviceId: params.clientId ?? "" });
+    }
     this.broadcast();
     return { ok: true, player, device, reconnected: false };
   }
@@ -344,6 +346,13 @@ export class Room {
       }
     }
     this.broadcast();
+  }
+
+  /** When the last connected device left (null while anyone is connected). */
+  everyoneLeftSince(): number | null {
+    if (this.devices.length === 0) return this.createdAt;
+    if (this.devices.some((d) => d.connected)) return null;
+    return Math.max(...this.devices.map((d) => d.disconnectedAt ?? this.createdAt));
   }
 
   pruneExpiredSeats(now = Date.now()) {
@@ -601,7 +610,7 @@ export class Room {
     this.awards = [];
     this.selectGame(this.session.playlist[0]);
     this.phase = "LOBBY";
-    this.sessionId = `s_${randomHex(8)}`;
+    this.sessionId = uuid();
     this.announce();
     this.broadcast();
     return { ok: true };
@@ -868,6 +877,7 @@ export class Room {
       locked: this.locked,
       paused: this.paused,
       handoffTo: this.handoffTo,
+      sessionId: this.sessionId,
       lastTurn: this.gameState !== null && this.module.lastTurn ? this.module.lastTurn(this.gameState) : null,
       interludeUntil: this.interludeUntil,
       setupType: this.setupType,

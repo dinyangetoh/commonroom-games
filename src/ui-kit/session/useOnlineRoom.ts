@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameEventLike, PresetChoice, RoomSnapshot } from "@/engine/types";
+import { getClientId } from "@/lib/analytics-client";
 import { getSocket } from "@/lib/socket-client";
+import { useGameNightPresence } from "./useGameNightPresence";
 import { getDeviceToken, setDeviceToken } from "@/lib/storage";
 import type { PlayerDraft } from "../PlayerForm";
 import type { RoomClient, RoomControls } from "./room-client";
@@ -53,7 +55,7 @@ export function useOnlineRoom(code: string) {
         setStatus((s) => (s === "connecting" ? "needsJoin" : s));
         return;
       }
-      socket.emit("room:join", { code, deviceToken: token }, (res: JoinAck) => {
+      socket.emit("room:join", { code, deviceToken: token, clientId: getClientId() }, (res: JoinAck) => {
         if (!applyJoin(res)) setStatus(res.error?.includes("not found") ? "notFound" : "needsJoin");
       });
     };
@@ -86,7 +88,7 @@ export function useOnlineRoom(code: string) {
   const join = useCallback(
     (draft: PlayerDraft) => {
       setJoinError(null);
-      getSocket().emit("room:join", { code, ...draft }, (res: JoinAck) => {
+      getSocket().emit("room:join", { code, ...draft, clientId: getClientId() }, (res: JoinAck) => {
         if (!applyJoin(res)) setJoinError(res.error ?? "Couldn't join that room.");
       });
     },
@@ -130,6 +132,8 @@ export function useOnlineRoom(code: string) {
     };
   }, [feedback.setError]);
 
+  useGameNightPresence(status === "joined" ? snapshot?.sessionId ?? null : null);
+
   const client: RoomClient | null = useMemo(() => {
     if (!snapshot || status !== "joined") return null;
     const myPlayerIds = snapshot.players.filter((p) => p.deviceId === myDeviceId).map((p) => p.id);
@@ -161,7 +165,7 @@ export function useTvRoom(code: string) {
   useEffect(() => {
     const socket = getSocket();
     const join = () =>
-      socket.emit("room:join", { code, asTv: true }, (res: JoinAck) => {
+      socket.emit("room:join", { code, asTv: true, clientId: getClientId() }, (res: JoinAck) => {
         if (res.ok && res.snapshot) {
           setSnapshot(res.snapshot);
           setError(null);
@@ -185,6 +189,8 @@ export function useTvRoom(code: string) {
       socket.off("room:reaction", feedback.onReaction);
     };
   }, [code, feedback.onEvents, feedback.onReaction]);
+
+  useGameNightPresence(snapshot?.sessionId ?? null);
 
   return { snapshot, error, banner: feedback.banner, reactions: feedback.reactions };
 }

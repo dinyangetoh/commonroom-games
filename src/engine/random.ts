@@ -7,6 +7,11 @@ export function randomHex(byteCount: number): string {
   return Array.from(bytes(byteCount), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** A unique id (UUID v4). */
+export function uuid(): string {
+  return globalThis.crypto.randomUUID();
+}
+
 /** Uniform integer in [min, max). */
 export function randomInt(min: number, max: number): number {
   const span = max - min;
