@@ -9,8 +9,7 @@ import { SUITE_NAME } from "@/lib/brand";
 import { ButtonLink } from "@/ui-kit/Button";
 import { ThemeToggle } from "@/ui-kit/ThemeToggle";
 import { accentFill } from "@/ui-kit/tokens";
-import { Logo } from "@/ui-kit/Logo";
-import { AppIcon } from "@/ui-kit/Wordmark";
+import { Wordmark } from "@/ui-kit/Wordmark";
 
 /** Uneven "cut-paper" corners so the shelf doesn't look stamped out */
 const SHELF_RADII = ["18px 22px 18px 20px", "22px 18px 20px 18px", "18px 20px 22px 18px"];
@@ -66,8 +65,8 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5">
-        <h1 className="flex items-center gap-2">
-          <AppIcon size={48} />
+        <h1>
+          <Wordmark />
           <span className="sr-only">{SUITE_NAME}</span>
         </h1>
         <ThemeToggle />
@@ -76,7 +75,21 @@ export default function HomePage() {
       <main className="mx-auto grid max-w-5xl grid-cols-1 gap-x-10 gap-y-6 px-5 pb-12 pt-5 lg:grid-cols-2 lg:pt-10">
         {/* Left: welcome and the two main actions */}
         <section className="flex flex-col gap-4">
-          <Logo className="mb-2" />
+          {/* Picture art stays on paper in both modes */}
+          <div
+            className="sb-card mb-2 overflow-hidden"
+            style={{ background: "#FDF9F2", borderRadius: "24px 30px 22px 28px", transform: "rotate(-1.2deg)" }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/home-hero.webp"
+              alt="A family laughing together on the sofa, pointing at a picture game on the TV"
+              width={1400}
+              height={850}
+              className="h-auto w-full"
+              fetchPriority="high"
+            />
+          </div>
 
           <h2 className="font-display text-[30px] font-extrabold leading-[1.05] text-balance sm:text-[34px]">
             Party games for the whole family, age 4 and up
