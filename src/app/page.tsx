@@ -76,7 +76,7 @@ export default function HomePage() {
       <main className="mx-auto grid max-w-5xl grid-cols-1 gap-x-10 gap-y-6 px-5 pb-12 pt-5 lg:grid-cols-2 lg:pt-10">
         {/* Left: welcome and the two main actions */}
         <section className="flex flex-col gap-4">
-          <Logo />
+          <Logo className="mb-2" />
 
           <h2 className="font-display text-[30px] font-extrabold leading-[1.05] text-balance sm:text-[34px]">
             Party games for the whole family, age 4 and up
