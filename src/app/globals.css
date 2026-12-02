@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #faf7f0;
+  --bg-card: #ffffff;
+  --ink: #1c1936;
+  --ink-muted: #5c5876;
+  --coral: #ee5a3b;
+  --amber: #f5a623;
+  --teal: #0f766e;
+  --border-warm: #e8e0d2;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Quicksand", system-ui, sans-serif;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.86); opacity: 0; }
+  70% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.9); opacity: 1; }
+  100% { transform: translateY(-90px) scale(1.3); opacity: 0; }
+}
+
+.animate-shake {
+  animation: shake 0.36s ease-in-out;
+}
+
+.animate-pop {
+  animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-up {
+  animation: floatUp 1.8s ease-out forwards;
+}
+
+/* Tactile 3D letter tile feel */
+.tile-bevel {
+  box-shadow: 0 4px 0 0 rgba(28, 25, 54, 0.16);
+}
+.tile-bevel-active {
+  box-shadow: 0 4px 0 0 rgba(238, 90, 59, 0.45);
+}
+.tile-bevel-dark {
+  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.42);
+}
