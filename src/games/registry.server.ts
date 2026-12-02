@@ -1,6 +1,7 @@
 import type { AnyGameModule, GameRegistry } from "@/engine/types";
 import { oddOneOutModule } from "./odd-one-out/module";
 import { colorHuntModule } from "./color-hunt/module";
+import { finishTheDoodleModule } from "./finish-the-doodle/module";
 import { spotTheMissingModule } from "./spot-the-missing/module";
 import { wordShiftModule } from "./wordshift/module.server";
 
@@ -10,6 +11,7 @@ const modules: Record<string, AnyGameModule> = {
   [oddOneOutModule.id]: oddOneOutModule,
   [spotTheMissingModule.id]: spotTheMissingModule,
   [colorHuntModule.id]: colorHuntModule,
+  [finishTheDoodleModule.id]: finishTheDoodleModule,
 };
 
 export const gameRegistry: GameRegistry = {

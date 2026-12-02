@@ -135,7 +135,7 @@ export interface GameModule<TConfig = unknown, TState = unknown, TView = unknown
    * What one device may see: its own players' choices, grids or drawings, never anyone's
    * answer before the reveal. Defaults to `publicView`.
    */
-  playerView?(state: TState, playerIds: readonly string[]): TView;
+  playerView?(state: TState, playerIds: readonly string[], device: { isHost: boolean }): TView;
   isFinished(state: TState): boolean;
   /** Final placements of everyone with role "player"; the engine turns these into session points. */
   placements(state: TState): Placement[];

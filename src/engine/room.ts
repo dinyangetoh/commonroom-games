@@ -743,7 +743,8 @@ export class Room {
   private gameView(deviceId: string | null): unknown {
     if (this.gameState === null) return null;
     if (deviceId && this.module.playerView) {
-      return this.module.playerView(this.gameState, this.playersOn(deviceId).map((p) => p.id));
+      const players = this.playersOn(deviceId);
+      return this.module.playerView(this.gameState, players.map((p) => p.id), { isHost: players.some((p) => p.isHost) });
     }
     return this.module.publicView(this.gameState);
   }
