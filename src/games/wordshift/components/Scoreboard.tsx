@@ -1,6 +1,6 @@
 "use client";
 
-import { sortPlayersByRank, type Player, type PlayerAward } from "@/game-core";
+import { sortPlayersByRank, type Player, type PlayerAward } from "@/games/wordshift/core";
 import { Award, Crown, Flame, Heart, Trophy } from "lucide-react";
 
 interface ScoreboardProps {

@@ -1,4 +1,4 @@
-import { getResultHeadline, type Player } from "@/game-core";
+import { getResultHeadline, type Player } from "@/games/wordshift/core";
 
 interface ResultHeadlineProps {
   players: readonly Player[];

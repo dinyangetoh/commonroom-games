@@ -11,7 +11,7 @@ import {
   effectiveRules,
   getRankings,
   type WordPack,
-} from "@/game-core";
+} from "@/games/wordshift/core";
 
 function loadRealDictionary(level: "kids" | "everyday" | "full", length: 3 | 4 | 5 | 6) {
   const packPath = path.join(process.cwd(), "public", "word-data", `${level}-${length}.json`);

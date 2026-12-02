@@ -13,12 +13,12 @@ import {
   type AgeGroup,
   type GameConfig,
   type GameState,
-} from "@/game-core";
+} from "@/games/wordshift/core";
 import {
   loadClientDictionary,
   loadClientMeanings,
   loadClientTargets,
-} from "@/lib/dictionary-client";
+} from "@/games/wordshift/dictionary-client";
 import {
   loadSavedLocalPlayers,
   loadSoloProgress,
@@ -27,13 +27,13 @@ import {
   type SavedLocalPlayer,
 } from "@/lib/storage";
 import { speakText } from "@/lib/speech";
-import { Navbar } from "@/components/ui/Navbar";
-import { ConfigPanel } from "@/components/board/ConfigPanel";
-import { WordLadder } from "@/components/board/WordLadder";
-import { TurnTimer } from "@/components/board/TurnTimer";
-import { AwardsShowcase, Scoreboard } from "@/components/board/Scoreboard";
-import { WordInput } from "@/components/input/WordInput";
-import { ResultHeadline } from "@/components/board/ResultHeadline";
+import { Navbar } from "@/ui-kit/Navbar";
+import { ConfigPanel } from "@/games/wordshift/components/ConfigPanel";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { TurnTimer } from "@/games/wordshift/components/TurnTimer";
+import { AwardsShowcase, Scoreboard } from "@/games/wordshift/components/Scoreboard";
+import { WordInput } from "@/games/wordshift/components/WordInput";
+import { ResultHeadline } from "@/games/wordshift/components/ResultHeadline";
 import {
   CheckCircle2,
   Play,

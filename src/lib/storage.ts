@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-core";
+import type { AgeGroup } from "@/games/wordshift/core";
 
 export interface SavedLocalPlayer {
   id: string;

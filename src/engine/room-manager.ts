@@ -1,6 +1,6 @@
-import { createConfigFromPreset, type GameConfig } from "@/game-core";
 import { generateRoomCode } from "@/lib/safety";
 import { Room, type RoomCallbacks } from "./room";
+import type { GameRegistry, Preset, SetupType } from "./types";
 
 const ROOM_EXPIRE_MS = 2 * 60 * 60 * 1000; // 2 hours of inactivity
 
@@ -8,7 +8,7 @@ export class RoomManager {
   private rooms = new Map<string, Room>();
   private cleanupInterval: NodeJS.Timeout | null = null;
 
-  constructor() {
+  constructor(private readonly games: GameRegistry) {
     this.cleanupInterval = setInterval(() => {
       this.cleanup();
     }, 30_000);
@@ -18,17 +18,18 @@ export class RoomManager {
   }
 
   createRoom(
-    preset: "easy" | "normal" | "hard",
-    setupType: "phones" | "tv" | "remote",
-    partialConfig: Partial<GameConfig> | undefined,
+    params: { gameId: string; preset: Preset; setupType: SetupType; config?: unknown },
     callbacks: RoomCallbacks
-  ): Room {
-    const existingCodes = new Set(this.rooms.keys());
-    const code = generateRoomCode(existingCodes);
-    const config = createConfigFromPreset(preset, partialConfig);
-    const room = new Room(code, config, setupType, callbacks);
+  ): { ok: true; room: Room } | { ok: false; error: string } {
+    const module = this.games.get(params.gameId);
+    if (!module) return { ok: false, error: "That game isn't available." };
+    const config = module.createConfig(params.preset, params.config ?? {});
+    if (!config.ok) return { ok: false, error: config.error };
+
+    const code = generateRoomCode(new Set(this.rooms.keys()));
+    const room = new Room(code, module, config.config, params.setupType, callbacks);
     this.rooms.set(code, room);
-    return room;
+    return { ok: true, room };
   }
 
   getRoom(code: string): Room | undefined {

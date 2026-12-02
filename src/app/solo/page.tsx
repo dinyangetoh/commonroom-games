@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { JOURNEY_WORLD_1 } from "@/game-core";
-import { getTodayKey } from "@/lib/dictionary-client";
+import { JOURNEY_WORLD_1 } from "@/games/wordshift/core";
+import { getTodayKey } from "@/games/wordshift/dictionary-client";
 import { loadSoloProgress, type SoloProgressData } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
+import { Navbar } from "@/ui-kit/Navbar";
 import {
   BookOpen,
   Calendar,

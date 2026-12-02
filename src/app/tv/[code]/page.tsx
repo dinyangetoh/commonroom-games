@@ -1,17 +1,18 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import { effectiveRules, type GameEvent } from "@/game-core";
-import { ResultHeadline } from "@/components/board/ResultHeadline";
+import { effectiveRules, type GameEvent } from "@/games/wordshift/core";
+import { ResultHeadline } from "@/games/wordshift/components/ResultHeadline";
 import { getSocket } from "@/lib/socket-client";
 import { speakText } from "@/lib/speech";
-import type { RoomSnapshot } from "@/rooms/room";
+import type { RoomSnapshot } from "@/engine/types";
+import { describeWordShiftEvents, type WordShiftSnapshot } from "@/games/wordshift/protocol";
 import { useOnlineRoomStore } from "@/stores/online-room";
-import { QrCodeCard } from "@/components/lobby/QrCodeCard";
-import { WordTiles } from "@/components/board/WordTiles";
-import { WordLadder } from "@/components/board/WordLadder";
-import { TurnTimer } from "@/components/board/TurnTimer";
-import { AwardsShowcase, Scoreboard } from "@/components/board/Scoreboard";
+import { QrCodeCard } from "@/ui-kit/QrCodeCard";
+import { WordTiles } from "@/games/wordshift/components/WordTiles";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { TurnTimer } from "@/games/wordshift/components/TurnTimer";
+import { AwardsShowcase, Scoreboard } from "@/games/wordshift/components/Scoreboard";
 import { Sparkles, Target, Volume2, VolumeX } from "lucide-react";
 
 export default function TvBigScreenPage({
@@ -23,15 +24,16 @@ export default function TvBigScreenPage({
   const code = rawCode.toUpperCase();
 
   const {
-    snapshot,
+    snapshot: rawSnapshot,
     eventBanner,
     reactions,
     setSnapshot,
-    pushEvents,
+    setBanner,
     pushReaction,
     clearBanner,
     reset,
   } = useOnlineRoomStore();
+  const snapshot = rawSnapshot as WordShiftSnapshot | null;
 
   const [readAloud, setReadAloud] = useState(false);
   const [countdownNum, setCountdownNum] = useState(3);
@@ -59,7 +61,8 @@ export default function TvBigScreenPage({
       if (next.code === code) setSnapshot(next);
     };
     const onGameEvent = (events: GameEvent[]) => {
-      pushEvents(events);
+      const banner = describeWordShiftEvents(events);
+      if (banner) setBanner(banner);
       setTimeout(() => clearBanner(), 4500);
     };
     const onReaction = (payload: { playerName: string; emoji: string; at: number }) => {
@@ -80,7 +83,7 @@ export default function TvBigScreenPage({
       socket.off("room:reaction", onReaction);
       reset();
     };
-  }, [code, setSnapshot, pushEvents, pushReaction, clearBanner, reset]);
+  }, [code, setSnapshot, setBanner, pushReaction, clearBanner, reset]);
 
   // Read aloud on word/turn changes when enabled
   const currentWord = snapshot?.game?.ladder[snapshot.game.ladder.length - 1]?.word;

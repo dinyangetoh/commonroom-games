@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { JOURNEY_WORLD_1 } from "@/game-core";
+import { JOURNEY_WORLD_1 } from "@/games/wordshift/core";
 import { loadSoloProgress } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
+import { Navbar } from "@/ui-kit/Navbar";
 import { ArrowLeft, Crown, Lock, Play, Star } from "lucide-react";
 
 export default function SoloJourneyMapPage() {

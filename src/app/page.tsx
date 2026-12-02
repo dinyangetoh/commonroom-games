@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/ui/Navbar";
-import { WordTiles } from "@/components/board/WordTiles";
+import { Navbar } from "@/ui-kit/Navbar";
+import { WordTiles } from "@/games/wordshift/components/WordTiles";
 import {
   ArrowRight,
   Flame,

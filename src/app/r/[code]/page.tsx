@@ -4,24 +4,26 @@ import { use, useEffect, useMemo, useState } from "react";
 import {
   AVATARS,
   effectiveRules,
-  REACTION_EMOJIS,
   type AgeGroup,
   type GameConfig,
   type GameEvent,
-} from "@/game-core";
-import { ResultHeadline } from "@/components/board/ResultHeadline";
+} from "@/games/wordshift/core";
+import { ResultHeadline } from "@/games/wordshift/components/ResultHeadline";
 import { getSocket } from "@/lib/socket-client";
 import { getRoomPlayerToken, setRoomPlayerToken } from "@/lib/storage";
-import type { RoomSnapshot } from "@/rooms/room";
+import type { RoomSnapshot } from "@/engine/types";
+import { describeWordShiftEvents, type WordShiftSnapshot } from "@/games/wordshift/protocol";
+import { REACTION_EMOJIS } from "@/engine/schemas";
+import { sendWordShiftAction, sendWordShiftHostCommand } from "@/games/wordshift/online";
 import { useOnlineRoomStore } from "@/stores/online-room";
-import { Navbar } from "@/components/ui/Navbar";
-import { QrCodeCard } from "@/components/lobby/QrCodeCard";
-import { ConfigPanel } from "@/components/board/ConfigPanel";
-import { WordTiles } from "@/components/board/WordTiles";
-import { WordLadder } from "@/components/board/WordLadder";
-import { TurnTimer } from "@/components/board/TurnTimer";
-import { AwardsShowcase, Scoreboard } from "@/components/board/Scoreboard";
-import { WordInput } from "@/components/input/WordInput";
+import { Navbar } from "@/ui-kit/Navbar";
+import { QrCodeCard } from "@/ui-kit/QrCodeCard";
+import { ConfigPanel } from "@/games/wordshift/components/ConfigPanel";
+import { WordTiles } from "@/games/wordshift/components/WordTiles";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { TurnTimer } from "@/games/wordshift/components/TurnTimer";
+import { AwardsShowcase, Scoreboard } from "@/games/wordshift/components/Scoreboard";
+import { WordInput } from "@/games/wordshift/components/WordInput";
 import {
   Bell,
   Check,
@@ -48,7 +50,7 @@ export default function PhoneRoomPage({
   const code = rawCode.toUpperCase();
 
   const {
-    snapshot,
+    snapshot: rawSnapshot,
     myPlayerId,
     lastError,
     shakeKey,
@@ -58,11 +60,12 @@ export default function PhoneRoomPage({
     setSnapshot,
     setMyPlayerId,
     setError,
-    pushEvents,
+    setBanner,
     pushReaction,
     clearBanner,
     reset,
   } = useOnlineRoomStore();
+  const snapshot = rawSnapshot as WordShiftSnapshot | null;
 
   // Join form state
   const [name, setName] = useState("");
@@ -114,7 +117,8 @@ export default function PhoneRoomPage({
       }
     };
     const onGameEvent = (events: GameEvent[]) => {
-      pushEvents(events);
+      const banner = describeWordShiftEvents(events);
+      if (banner) setBanner(banner);
       setTimeout(() => clearBanner(), 4500);
     };
     const onRejected = (payload: { reason: string; message: string }) => {
@@ -150,7 +154,7 @@ export default function PhoneRoomPage({
     setSnapshot,
     setMyPlayerId,
     setError,
-    pushEvents,
+    setBanner,
     pushReaction,
     clearBanner,
     reset,
@@ -705,14 +709,14 @@ export default function PhoneRoomPage({
             )}
 
             {/* Pending Challenge Banner (Host Approve / Reject) */}
-            {snapshot.pendingChallenge && (
+            {snapshot.game?.pendingChallenge && (
               <div className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-amber-950">
                   <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0" />
                   <span>
-                    {snapshot.pendingChallenge.playerName} challenges{" "}
+                    {snapshot.game.pendingChallenge.playerName} challenges{" "}
                     <strong className="font-display text-base">
-                      {snapshot.pendingChallenge.word}
+                      {snapshot.game.pendingChallenge.word}
                     </strong>{" "}
                     as a real word!
                   </span>
@@ -722,7 +726,7 @@ export default function PhoneRoomPage({
                     <button
                       type="button"
                       onClick={() =>
-                        getSocket().emit("game:challenge-resolve", { approve: true })
+                        sendWordShiftHostCommand({ type: "resolveChallenge", approve: true })
                       }
                       className="inline-flex items-center gap-1 rounded-xl bg-[#0F766E] px-3.5 py-1.5 text-xs font-bold text-white"
                     >
@@ -731,7 +735,7 @@ export default function PhoneRoomPage({
                     <button
                       type="button"
                       onClick={() =>
-                        getSocket().emit("game:challenge-resolve", { approve: false })
+                        sendWordShiftHostCommand({ type: "resolveChallenge", approve: false })
                       }
                       className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white"
                     >
@@ -784,35 +788,30 @@ export default function PhoneRoomPage({
                       showPass={!isArena}
                       onSubmit={(word, meta) => {
                         setError(null);
-                        getSocket().emit("game:submit", {
-                          word,
-                          playerId: myActiveSeat?.id ?? myPlayerId ?? undefined,
-                          lucky: meta?.lucky,
-                        });
+                        sendWordShiftAction(
+                          { type: "submit", word, lucky: meta?.lucky },
+                          myActiveSeat?.id ?? myPlayerId ?? undefined
+                        );
                       }}
                       onHint={() =>
-                        getSocket().emit("game:hint", {
-                          playerId: myActiveSeat?.id ?? myPlayerId ?? undefined,
-                        })
+                        sendWordShiftAction({ type: "hint" }, myActiveSeat?.id ?? myPlayerId ?? undefined)
                       }
                       onPass={
                         game.config.mode === "bomb"
                           ? undefined
                           : () =>
-                              getSocket().emit("game:pass", {
-                                playerId: myActiveSeat?.id ?? myPlayerId ?? undefined,
-                              })
+                              sendWordShiftAction({ type: "pass" }, myActiveSeat?.id ?? myPlayerId ?? undefined)
                       }
                     />
 
                     {/* Challenge button when player's word was rejected as notAWord */}
                     {game.lastRejected?.reason === "notAWord" &&
                       mySeats.some((s) => s.id === game.lastRejected?.playerId) &&
-                      !snapshot.pendingChallenge && (
+                      !snapshot.game?.pendingChallenge && (
                         <div className="text-center">
                           <button
                             type="button"
-                            onClick={() => getSocket().emit("game:challenge")}
+                            onClick={() => sendWordShiftAction({ type: "challenge" })}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
                           >
                             <ShieldAlert className="h-3.5 w-3.5" />

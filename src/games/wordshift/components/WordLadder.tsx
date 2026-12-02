@@ -1,6 +1,6 @@
 "use client";
 
-import type { Step } from "@/game-core";
+import type { Step } from "@/games/wordshift/core";
 import { Sparkles } from "lucide-react";
 
 interface WordLadderProps {

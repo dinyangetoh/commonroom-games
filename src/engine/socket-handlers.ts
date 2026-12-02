@@ -3,9 +3,8 @@ import { RateLimiter } from "@/lib/safety";
 import { RoomManager } from "./room-manager";
 import {
   AddSharedPlayerSchema,
-  ChallengeResolveSchema,
-  GamePlayerActionSchema,
-  GameSubmitSchema,
+  GameActionSchema,
+  GameHostSchema,
   PlayerKickSchema,
   PlayerRenameSchema,
   ReactionSchema,
@@ -21,9 +20,9 @@ interface SocketData {
 }
 
 export function attachSocketHandlers(io: Server, manager: RoomManager) {
-  // Rate limits from Architecture Design Spec:
-  // at most 5 submits/sec per socket, 10 joins/min per IP
-  const submitLimiter = new RateLimiter(5, 1000);
+  // Rate limits from the architecture spec:
+  // at most 5 game actions/sec per socket, 10 joins/min per IP
+  const actionLimiter = new RateLimiter(5, 1000);
   const joinLimiter = new RateLimiter(10, 60_000);
 
   io.on("connection", (socket: Socket) => {
@@ -48,10 +47,10 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         ack?.({ ok: false, error: "Invalid room settings." });
         return;
       }
-      const { hostName, avatar, ageGroup, preset, setupType, config } = parsed.data;
+      const { gameId, hostName, avatar, ageGroup, preset, setupType, config } = parsed.data;
 
       let roomCodeRef = "";
-      const room = manager.createRoom(preset, setupType, config, {
+      const created = manager.createRoom({ gameId, preset, setupType, config }, {
         onStateChange: (snapshot) => {
           io.to(snapshot.code).emit("room:state", snapshot);
         },
@@ -64,6 +63,11 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
           io.to(roomCodeRef).emit("room:reaction", payload);
         },
       });
+      if (!created.ok) {
+        ack?.({ ok: false, error: created.error });
+        return;
+      }
+      const room = created.room;
       roomCodeRef = room.code;
 
       const joined = room.joinPlayer({
@@ -217,63 +221,28 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       if (typeof ack === "function") ack(res);
     });
 
-    socket.on("game:submit", (raw, ack?: (res: unknown) => void) => {
-      if (!submitLimiter.allow(socket.id)) {
+    socket.on("game:action", (raw, ack?: (res: unknown) => void) => {
+      if (!actionLimiter.allow(socket.id)) {
         socket.emit("game:rejected", { reason: "rateLimit", message: "Slow down a touch!" });
         return;
       }
       const room = getCurrentRoom();
       if (!room) return;
-      const parsed = GameSubmitSchema.safeParse(raw);
+      const parsed = GameActionSchema.safeParse(raw);
       if (!parsed.success) return;
-
-      const res = room.submitWord(
-        socket.id,
-        parsed.data.word,
-        parsed.data.playerId,
-        parsed.data.lucky
-      );
+      const res = room.playerAction(socket.id, parsed.data.action, parsed.data.playerId);
       if (!res.ok) {
         socket.emit("game:rejected", { reason: res.reason, message: res.message });
       }
       if (typeof ack === "function") ack(res);
     });
 
-    socket.on("game:hint", (raw, ack?: (res: unknown) => void) => {
+    socket.on("game:host", (raw, ack?: (res: unknown) => void) => {
       const room = getCurrentRoom();
       if (!room) return;
-      const parsed = GamePlayerActionSchema.safeParse(raw ?? {});
-      const res = room.requestHint(socket.id, parsed.success ? parsed.data.playerId : undefined);
-      if (!res.ok) {
-        socket.emit("game:rejected", { reason: res.reason, message: res.message });
-      }
-      if (typeof ack === "function") ack(res);
-    });
-
-    socket.on("game:pass", (raw, ack?: (res: unknown) => void) => {
-      const room = getCurrentRoom();
-      if (!room) return;
-      const parsed = GamePlayerActionSchema.safeParse(raw ?? {});
-      const res = room.passTurn(socket.id, parsed.success ? parsed.data.playerId : undefined);
-      if (!res.ok) {
-        socket.emit("game:rejected", { reason: res.reason, message: res.message });
-      }
-      if (typeof ack === "function") ack(res);
-    });
-
-    socket.on("game:challenge", (ack?: (res: unknown) => void) => {
-      const room = getCurrentRoom();
-      if (!room) return;
-      const res = room.requestChallenge(socket.id);
-      if (typeof ack === "function") ack(res);
-    });
-
-    socket.on("game:challenge-resolve", (raw, ack?: (res: unknown) => void) => {
-      const room = getCurrentRoom();
-      if (!room) return;
-      const parsed = ChallengeResolveSchema.safeParse(raw);
+      const parsed = GameHostSchema.safeParse(raw);
       if (!parsed.success) return;
-      const res = room.resolveChallenge(socket.id, parsed.data.approve);
+      const res = room.hostCommand(socket.id, parsed.data.command);
       if (typeof ack === "function") ack(res);
     });
 

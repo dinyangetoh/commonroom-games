@@ -1,8 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { GameEvent } from "@/game-core";
-import type { RoomSnapshot } from "@/rooms/room";
+import type { RoomSnapshot } from "@/engine/types";
 
 export interface FloatingReaction {
   id: string;
@@ -23,7 +22,8 @@ interface OnlineRoomStore {
   setSnapshot: (snapshot: RoomSnapshot | null) => void;
   setMyPlayerId: (id: string | null) => void;
   setError: (msg: string | null, shake?: boolean) => void;
-  pushEvents: (events: GameEvent[]) => void;
+  /** A one-line banner for a big game moment (each game formats its own events) */
+  setBanner: (text: string | null) => void;
   pushReaction: (r: { playerName: string; emoji: string; at: number }) => void;
   clearBanner: () => void;
   reset: () => void;
@@ -45,27 +45,7 @@ export const useOnlineRoomStore = create<OnlineRoomStore>((set) => ({
       lastError,
       shakeKey: shake ? s.shakeKey + 1 : s.shakeKey,
     })),
-  pushEvents: (events) => {
-    let banner: string | null = null;
-    for (const ev of events) {
-      if (ev.type === "checkmate") {
-        banner = `Checkmate! +${ev.bonus} bonus! New word: ${ev.newWord}`;
-      } else if (ev.type === "modifierDrawn") {
-        banner = `Modifier Card: ${ev.card.name} — ${ev.card.description}`;
-      } else if (ev.type === "bombExploded") {
-        banner = `BOOM! The fuse ran out! (${ev.livesLeft} lives left)`;
-      } else if (ev.type === "targetReached") {
-        banner = `Target reached in ${ev.steps} steps! ${"⭐".repeat(ev.stars ?? 3)}`;
-      } else if (ev.type === "arenaWinner") {
-        banner = `First answer: ${ev.word} (+${ev.points} pts)! 2s grace window open!`;
-      } else if (ev.type === "scored" && ev.lucky) {
-        banner = `Lucky! "${ev.word}" counted for +${ev.points} pts!`;
-      }
-    }
-    if (banner) {
-      set({ eventBanner: banner });
-    }
-  },
+  setBanner: (eventBanner) => set({ eventBanner }),
   pushReaction: (r) =>
     set((s) => ({
       reactions: [

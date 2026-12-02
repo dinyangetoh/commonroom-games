@@ -7,11 +7,11 @@ import {
   createConfigFromPreset,
   type AgeGroup,
   type GameConfig,
-} from "@/game-core";
+} from "@/games/wordshift/core";
 import { getSocket } from "@/lib/socket-client";
 import { setRoomPlayerToken } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
-import { ConfigPanel } from "@/components/board/ConfigPanel";
+import { Navbar } from "@/ui-kit/Navbar";
+import { ConfigPanel } from "@/games/wordshift/components/ConfigPanel";
 import { Globe, Monitor, Play, Users } from "lucide-react";
 
 function CreateOnlineRoomForm() {

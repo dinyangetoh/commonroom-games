@@ -9,7 +9,7 @@ import {
   type GameMode,
   type PositionRule,
   type WordLength,
-} from "@/game-core";
+} from "@/games/wordshift/core";
 import { ChevronDown, ChevronUp, Sliders } from "lucide-react";
 
 interface ConfigPanelProps {

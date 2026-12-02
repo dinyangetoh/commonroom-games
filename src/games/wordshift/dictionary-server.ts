@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Dictionary, type DictLevel, type TargetPair, type WordLength, type WordPack } from "@/game-core";
-import { getBlocklist, setBlocklistWords } from "./safety";
+import { Dictionary, type DictLevel, type TargetPair, type WordLength, type WordPack } from "@/games/wordshift/core";
+import { getBlocklist, setBlocklistWords } from "@/lib/safety";
 
 const packCache = new Map<string, WordPack>();
 let targetsCache: TargetPair[] | null = null;

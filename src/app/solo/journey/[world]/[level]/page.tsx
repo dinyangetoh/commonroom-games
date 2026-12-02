@@ -11,21 +11,21 @@ import {
   effectiveRules,
   JOURNEY_WORLD_1,
   type GameState,
-} from "@/game-core";
+} from "@/games/wordshift/core";
 import {
   getTodayKey,
   loadClientDictionary,
   loadClientMeanings,
-} from "@/lib/dictionary-client";
+} from "@/games/wordshift/dictionary-client";
 import {
   recordDailyActivity,
   recordFoundWords,
   saveSoloProgress,
 } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
-import { WordLadder } from "@/components/board/WordLadder";
-import { TurnTimer } from "@/components/board/TurnTimer";
-import { WordInput } from "@/components/input/WordInput";
+import { Navbar } from "@/ui-kit/Navbar";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { TurnTimer } from "@/games/wordshift/components/TurnTimer";
+import { WordInput } from "@/games/wordshift/components/WordInput";
 import { ArrowLeft, ArrowRight, RefreshCw, Sparkles, Star, Target } from "lucide-react";
 
 export default function JourneyLevelPage({

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { InputMethod, PositionRule } from "@/game-core";
-import { WordTiles } from "@/components/board/WordTiles";
+import type { InputMethod, PositionRule } from "@/games/wordshift/core";
+import { WordTiles } from "@/games/wordshift/components/WordTiles";
 import { DrawPad } from "./DrawPad";
 import { Grid3X3, Keyboard, Lightbulb, PenTool, Send, SkipForward, RotateCcw } from "lucide-react";
 

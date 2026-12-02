@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createConfigFromPreset } from "@/game-core";
+import { createConfigFromPreset } from "@/games/wordshift/core";
 import { generateRoomCode, isBlockedText, RateLimiter, sanitizeNickname } from "@/lib/safety";
-import { Room } from "@/rooms/room";
-import { initServerDictionaries } from "@/lib/dictionary-server";
+import { Room } from "@/engine/room";
+import { wordShiftModule } from "@/games/wordshift/module";
+import { initServerDictionaries } from "@/games/wordshift/dictionary-server";
 
 initServerDictionaries();
 
@@ -40,6 +41,7 @@ describe("Room engine", () => {
     const snapshots: number[] = [];
     const room = new Room(
       "KMBT",
+      wordShiftModule,
       createConfigFromPreset("normal", { startWord: "COLD" }),
       "phones",
       {

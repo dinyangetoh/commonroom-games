@@ -12,12 +12,12 @@ import {
   type GameState,
   type PositionRule,
   type WordLength,
-} from "@/game-core";
-import { loadClientDictionary, loadClientMeanings } from "@/lib/dictionary-client";
+} from "@/games/wordshift/core";
+import { loadClientDictionary, loadClientMeanings } from "@/games/wordshift/dictionary-client";
 import { recordFoundWords } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
-import { WordLadder } from "@/components/board/WordLadder";
-import { WordInput } from "@/components/input/WordInput";
+import { Navbar } from "@/ui-kit/Navbar";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { WordInput } from "@/games/wordshift/components/WordInput";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 
 export default function PracticeSoloPage() {

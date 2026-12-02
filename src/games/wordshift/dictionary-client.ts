@@ -1,4 +1,4 @@
-import { Dictionary, type DictLevel, type TargetPair, type WordLength, type WordPack } from "@/game-core";
+import { Dictionary, type DictLevel, type TargetPair, type WordLength, type WordPack } from "@/games/wordshift/core";
 
 const clientPackCache = new Map<string, WordPack>();
 let clientTargetsCache: TargetPair[] | null = null;

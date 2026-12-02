@@ -19,8 +19,6 @@ export const AVATARS = [
   "🌻",
 ] as const;
 
-export const REACTION_EMOJIS = ["👏", "🔥", "😂", "🤯", "🎉", "💡"] as const;
-
 export const MODIFIER_CARDS: ModifierCard[] = [
   {
     id: "doublePoints",

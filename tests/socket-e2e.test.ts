@@ -2,10 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import http from "node:http";
 import { Server as SocketIOServer } from "socket.io";
 import { io as createClient, type Socket as ClientSocket } from "socket.io-client";
-import { initServerDictionaries } from "@/lib/dictionary-server";
-import { RoomManager } from "@/rooms/room-manager";
-import { attachSocketHandlers } from "@/rooms/socket-handlers";
-import type { RoomSnapshot } from "@/rooms/room";
+import { initServerDictionaries } from "@/games/wordshift/dictionary-server";
+import { RoomManager } from "@/engine/room-manager";
+import { gameRegistry } from "@/games/registry.server";
+import { attachSocketHandlers } from "@/engine/socket-handlers";
+import type { RoomSnapshot } from "@/engine/room";
 
 describe("Socket.IO multiplayer room integration", () => {
   let httpServer: http.Server;
@@ -17,7 +18,7 @@ describe("Socket.IO multiplayer room integration", () => {
     initServerDictionaries();
     httpServer = http.createServer();
     io = new SocketIOServer(httpServer, { path: "/socket.io" });
-    manager = new RoomManager();
+    manager = new RoomManager(gameRegistry);
     attachSocketHandlers(io, manager);
 
     await new Promise<void>((resolve) => {

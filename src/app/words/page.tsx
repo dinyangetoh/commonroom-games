@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { loadClientMeanings } from "@/lib/dictionary-client";
+import { loadClientMeanings } from "@/games/wordshift/dictionary-client";
 import { loadSoloProgress } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
+import { Navbar } from "@/ui-kit/Navbar";
 import { BookOpen, Flame, Search } from "lucide-react";
 
 export default function WordCollectionPage() {

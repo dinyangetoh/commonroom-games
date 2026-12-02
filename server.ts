@@ -1,9 +1,11 @@
 import http from "node:http";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
-import { initServerDictionaries } from "./src/lib/dictionary-server";
-import { RoomManager } from "./src/rooms/room-manager";
-import { attachSocketHandlers } from "./src/rooms/socket-handlers";
+import { initServerDictionaries } from "./src/games/wordshift/dictionary-server";
+import { RoomManager } from "./src/engine/room-manager";
+import { attachSocketHandlers } from "./src/engine/socket-handlers";
+import { gameRegistry } from "./src/games/registry.server";
+import { SUITE_NAME } from "./src/lib/brand";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOSTNAME || "0.0.0.0";
@@ -17,7 +19,7 @@ async function bootstrap() {
 
   await app.prepare();
 
-  const roomManager = new RoomManager();
+  const roomManager = new RoomManager(gameRegistry);
 
   const httpServer = http.createServer((req, res) => {
     if (req.url === "/api/health") {
@@ -26,7 +28,7 @@ async function bootstrap() {
       res.end(
         JSON.stringify({
           ok: true,
-          service: "wordshift",
+          service: "common-room-games",
           uptimeSec: Math.round(process.uptime()),
           ...stats,
         })
@@ -47,7 +49,7 @@ async function bootstrap() {
   attachSocketHandlers(io, roomManager);
 
   httpServer.listen(port, hostname, () => {
-    console.log(`> WordShift ready on http://localhost:${port} (${dev ? "dev" : "prod"})`);
+    console.log(`> ${SUITE_NAME} ready on http://localhost:${port} (${dev ? "dev" : "prod"})`);
   });
 
   const shutdown = () => {
