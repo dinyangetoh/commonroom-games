@@ -10,6 +10,7 @@ import {
   PlayerRenameSchema,
   ReactionSchema,
   RoomCreateSchema,
+  ScreenRoomSchema,
   RoomJoinSchema,
   RoomLockSchema,
   RoomUpdateConfigSchema,
@@ -36,6 +37,24 @@ const tvChannel = (code: string) => `${code}:tv`;
  * game:abandon, game:pause, game:resume, game:ready, session:champions, session:end,
  * session:new. Play: game:action (player) and game:host (host command).
  */
+/** How a room talks to its screens: the TV gets the public view, each phone only what its players may see */
+function callbacksFor(io: Server, code: () => string) {
+  return {
+    onStateChange: (snapshot: { code: string }) => {
+      io.to(tvChannel(snapshot.code)).emit("room:state", snapshot);
+    },
+    onDeviceState: (socketId: string, snapshot: unknown) => {
+      io.to(socketId).emit("room:state", snapshot);
+    },
+    onGameEvents: (events: unknown[]) => {
+      if (events.length > 0) io.to(code()).emit("game:event", events);
+    },
+    onReaction: (payload: unknown) => {
+      io.to(code()).emit("room:reaction", payload);
+    },
+  };
+}
+
 export function attachSocketHandlers(io: Server, manager: RoomManager) {
   // Rate limits from the architecture spec:
   // game actions per socket; joins per IP. A whole family on one home Wi-Fi shares an IP,
@@ -94,21 +113,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       let roomCodeRef = "";
       const created = manager.createRoom(
         { playlist, difficulty, setupType, scoring, configs, sessionId, clientId },
-        {
-          // The TV gets the public view; each phone gets only what its players may see
-          onStateChange: (snapshot) => {
-            io.to(tvChannel(snapshot.code)).emit("room:state", snapshot);
-          },
-          onDeviceState: (socketId, snapshot) => {
-            io.to(socketId).emit("room:state", snapshot);
-          },
-          onGameEvents: (events) => {
-            if (events.length > 0) io.to(roomCodeRef).emit("game:event", events);
-          },
-          onReaction: (payload) => {
-            io.to(roomCodeRef).emit("room:reaction", payload);
-          },
-        }
+        callbacksFor(io, () => roomCodeRef)
       );
       if (!created.ok) {
         ack?.({ ok: false, error: created.error });
@@ -129,7 +134,8 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       socket.join(room.code);
       room.announce();
 
-      console.log(`[room:${room.code}] created by ${joined.player.name} (${joined.player.id})`);
+      // Ids only: names never go into server logs
+      console.log(`[room:${room.code}] created by ${joined.player.id}`);
       ack?.({
         ok: true,
         code: room.code,
@@ -138,6 +144,37 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         deviceToken: joined.device.token,
         snapshot: room.toSnapshot(joined.device.id),
       });
+    });
+
+    // A night started on the TV (or a laptop): no players yet; the first phone to join hosts
+    socket.on("room:create-screen", (raw, ack?: Ack) => {
+      if (!joinLimiter.allow(ip)) {
+        ack?.({ ok: false, error: "Too many rooms created recently. Please wait a moment." });
+        return;
+      }
+      const parsed = ScreenRoomSchema.safeParse(raw ?? {});
+      if (!parsed.success) {
+        ack?.({ ok: false, error: "Invalid room settings." });
+        return;
+      }
+      let roomCodeRef = "";
+      const created = manager.createRoom(
+        {
+          playlist: parsed.data.playlist,
+          difficulty: "easy",
+          setupType: "tv",
+          sessionId: parsed.data.sessionId,
+          clientId: parsed.data.clientId,
+        },
+        callbacksFor(io, () => roomCodeRef)
+      );
+      if (!created.ok) {
+        ack?.({ ok: false, error: created.error });
+        return;
+      }
+      roomCodeRef = created.room.code;
+      console.log(`[room:${created.room.code}] created on a screen`);
+      ack?.({ ok: true, code: created.room.code });
     });
 
     socket.on("room:join", (raw, ack?: Ack) => {
@@ -164,6 +201,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         data.isTv = true;
         socket.join(room.code);
         socket.join(tvChannel(room.code));
+        room.attachScreen(socket.id);
         ack?.({ ok: true, code: room.code, asTv: true, snapshot: room.toSnapshot() });
         return;
       }
@@ -186,9 +224,11 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
       data.roomCode = room.code;
       data.isTv = false;
       socket.join(room.code);
+      // A night started on a screen is "opened" when its first player arrives
+      room.announce();
 
       console.log(
-        `[room:${room.code}] ${joined.reconnected ? "reconnected" : "joined"} ${joined.player.name} (${joined.player.id})`
+        `[room:${room.code}] ${joined.reconnected ? "reconnected" : "joined"} ${joined.player.id}`
       );
       ack?.({
         ok: true,
@@ -266,7 +306,8 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
 
     socket.on("disconnect", () => {
       const room = getCurrentRoom();
-      if (room && !data.isTv) room.handleDisconnect(socket.id);
+      if (room && data.isTv) room.detachScreen(socket.id);
+      else if (room) room.handleDisconnect(socket.id);
     });
   });
 }

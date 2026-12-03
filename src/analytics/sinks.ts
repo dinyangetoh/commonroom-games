@@ -9,6 +9,8 @@ export interface AnalyticsSink {
   write(events: AnalyticsEvent[]): Promise<void>;
   /** Events since the given time, oldest first */
   read(since: Date): Promise<AnalyticsEvent[]>;
+  /** Deletes events older than `before` (retention) */
+  prune(before: Date): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -33,6 +35,17 @@ export class FileSink implements AnalyticsSink {
     for (const [day, lines] of byDay) {
       await fs.promises.appendFile(path.join(this.dir, `${day}.jsonl`), lines.join("\n") + "\n");
     }
+  }
+
+  async prune(before: Date) {
+    const day = before.toISOString().slice(0, 10);
+    let files: string[] = [];
+    try {
+      files = await fs.promises.readdir(this.dir);
+    } catch {
+      return;
+    }
+    for (const f of files) if (f.endsWith(".jsonl") && f.slice(0, 10) < day) await fs.promises.rm(path.join(this.dir, f), { force: true });
   }
 
   async read(since: Date) {
@@ -120,6 +133,10 @@ export class PostgresSink implements AnalyticsSink {
         ]
       );
     }
+  }
+
+  async prune(before: Date) {
+    await this.pool.query(`DELETE FROM analytics_events WHERE at < $1`, [before.toISOString()]);
   }
 
   async read(since: Date) {

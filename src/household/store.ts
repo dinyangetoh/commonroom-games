@@ -28,10 +28,14 @@ export interface HouseholdStore {
   findByDevice(deviceTokenHash: string): Promise<HouseholdInfo | null>;
   findByRecovery(recoveryHash: string): Promise<string | null>;
   setRecovery(householdId: string, recoveryHash: string): Promise<void>;
+  /** Signs out every device of the household except this one */
+  removeOtherDevices(householdId: string, keepTokenHash: string): Promise<void>;
   getDocs(householdId: string): Promise<Record<string, StoredDoc>>;
   /** Read-modify-write one document; `update` gets the stored value (or null) */
   putDoc(householdId: string, key: string, update: (current: unknown | null) => unknown): Promise<StoredDoc>;
   delete(householdId: string): Promise<void>;
+  /** Deletes households no device has opened since `before` (retention); returns how many */
+  pruneInactive(before: Date): Promise<number>;
 }
 
 export const HOUSEHOLD_TABLES_SQL = `
@@ -101,6 +105,10 @@ export class PostgresHouseholdStore implements HouseholdStore {
     await this.pool.query(`UPDATE households SET recovery_hash = $2, updated_at = now() WHERE id = $1`, [householdId, recoveryHash]);
   }
 
+  async removeOtherDevices(householdId: string, keepTokenHash: string) {
+    await this.pool.query(`DELETE FROM household_devices WHERE household_id = $1 AND token_hash <> $2`, [householdId, keepTokenHash]);
+  }
+
   async getDocs(householdId: string) {
     const { rows } = await this.pool.query(`SELECT key, value, version, updated_at FROM household_docs WHERE household_id = $1`, [householdId]);
     return Object.fromEntries(
@@ -132,6 +140,17 @@ export class PostgresHouseholdStore implements HouseholdStore {
       }
     }
     throw new Error("Too many changes at once; try again.");
+  }
+
+  async pruneInactive(before: Date) {
+    const { rows } = await this.pool.query(
+      `SELECT h.id FROM households h LEFT JOIN household_devices d ON d.household_id = h.id
+       WHERE h.updated_at < $1 GROUP BY h.id
+       HAVING max(d.last_seen_at) IS NULL OR max(d.last_seen_at) < $1`,
+      [before.toISOString()]
+    );
+    for (const r of rows) await this.delete(String(r.id));
+    return rows.length;
   }
 
   async delete(householdId: string) {
@@ -202,6 +221,11 @@ export class FileHouseholdStore implements HouseholdStore {
     await this.save();
   }
 
+  async removeOtherDevices(householdId: string, keepTokenHash: string) {
+    for (const [token, d] of Object.entries(this.data.devices)) if (d.householdId === householdId && token !== keepTokenHash) delete this.data.devices[token];
+    await this.save();
+  }
+
   async getDocs(householdId: string) {
     return structuredClone(this.data.households[householdId]?.docs ?? {});
   }
@@ -214,6 +238,19 @@ export class FileHouseholdStore implements HouseholdStore {
     h.docs[key] = next;
     await this.save();
     return structuredClone(next);
+  }
+
+  async pruneInactive(before: Date) {
+    const cutoff = before.toISOString();
+    const lastSeen = new Map<string, string>();
+    for (const d of Object.values(this.data.devices)) {
+      if ((lastSeen.get(d.householdId) ?? "") < d.lastSeenAt) lastSeen.set(d.householdId, d.lastSeenAt);
+    }
+    const stale = Object.entries(this.data.households)
+      .filter(([id, h]) => (lastSeen.get(id) ?? h.createdAt) < cutoff)
+      .map(([id]) => id);
+    for (const id of stale) await this.delete(id);
+    return stale.length;
   }
 
   async delete(householdId: string) {

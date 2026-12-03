@@ -8,28 +8,37 @@ One Node.js process (`server.ts`): Next.js pages **and** a Socket.IO server for 
 
 | Data | Where | Survives a deploy? |
 | --- | --- | --- |
-| **The family** (first names, picture, age group) | **Postgres** (`household_docs`), with an offline copy on each device | Yes |
+| **The family** (picture and age group per person, by random id) | **Postgres** (`household_docs`), with an offline copy on each device | Yes |
+| **Names** | **Only on the family's devices.** Postgres holds them encrypted with the family code, which the server never sees | Yes (encrypted) |
 | **Solo progress** (Journey stars, Daily Ladder streak and results, best scores, words found, family words) | **Postgres**, with an offline copy | Yes |
 | **Last night's choices** (setup, who played, games) | **Postgres**, with an offline copy | Yes |
 | **Analytics** (visits, devices, game-night checkpoints) | **Postgres** (`analytics_events`) | Yes |
 | Live rooms (who's in, scores, the game in progress) | Server memory | **No.** A restart ends live game nights (recorded as "server_restart") |
-| "Rejoin this room" tokens, theme, install-card dismissed | Browser `localStorage` | Per device, by design (short-lived or a device preference) |
+| Family code, family words, "rejoin this room" tokens, theme, install-card dismissed | Browser `localStorage` | Per device, by design |
 | One-device game night in progress | Browser memory | No (by design) |
 | Offline copy of pages, app files and word lists | The service worker's cache | Refreshed on each deploy |
 
 Without `DATABASE_URL` (development), households go to `data/households.json` (`HOUSEHOLD_FILE`) and analytics to `data/analytics/`. The server warns at start if that happens in production.
 
-### Households: saving without accounts
+### Households: saving without accounts, names kept off the server
 
 There's no sign-up. The first time a device has something worth saving, the server creates a **household** and signs that browser in with a random token in an **httpOnly cookie** (`crg_hh`, 400 days, renewed on every visit; page scripts can't read it, and Safari doesn't wipe it after 7 days the way it wipes `localStorage`). Only a SHA-256 hash of the token is stored.
 
-- **Family code:** on `/family` a parent can get a 12-character code (`XXXX-XXXX-XXXX`, about 59 bits). Entering it on another phone, tablet or a cleared browser joins that device to the household. Making a new code replaces the old one. Only its hash is stored. Tries are limited to 10 per 10 minutes per IP.
-- **Two devices at once:** the server merges every save (people by newest change, removals remembered; best stars and scores kept; words found combined), so nothing is lost.
+- **What the server holds per person:** a random id, the picture (an emoji) and the age group. **Never the name**: the server drops any `name` field a device sends, and family words are dropped from solo progress.
+- **Family code:** every household gets one automatically: 16 characters (`XXXX-XXXX-XXXX-XXXX`, about 79 bits), **made on the device**. From it the device derives:
+  - a lookup hash, sent to the server to find the household (the server stores a hash of that);
+  - an AES-GCM key (PBKDF2, 150,000 rounds) that encrypts each name, bound to its person's id.
+  The server and anyone who copies the database see only ciphertext. The code is shown on `/family` on every device that has it.
+- **A new device:** enter the code on `/family`. The family, progress and (decrypted on the device) names come over. Without the code, a device that still has the cookie sees the people as pictures and asks "Who's this?".
+- **A new code** (if the old one got out): names are re-encrypted with it, the old code stops working, and every other device is signed out until the new code is entered there. Signed-out devices don't start a second household.
+- **Two devices at once:** the server merges every save (people by newest change, removals remembered; best stars and scores kept; words found combined; encrypted names per person).
 - **Offline:** changes are kept on the device and sent when it reconnects.
-- **Existing players:** anything saved only in a browser before this change is uploaded automatically on their next visit.
-- **Delete:** `/family` → *Delete our saved data* removes the household, its devices and documents from the database (and the copy on that device).
+- **Existing players:** families saved only in a browser are uploaded on the next visit, with their names moved to the device-only list and the encrypted backup.
+- **Delete:** `/family` → *Delete our saved data* removes the household, its devices and documents, and gives the device a new analytics id.
+- **Retention:** a daily job deletes households no device has opened for 18 months (`HOUSEHOLD_RETENTION_DAYS`) and analytics events older than 13 months (`ANALYTICS_RETENTION_DAYS`).
 - **Tables:** `households`, `household_devices`, `household_docs`; created on start, like the analytics table.
-- **Not linked to analytics:** analytics device ids and household ids are separate, so the numbers stay anonymous.
+- **Not linked to analytics:** analytics device ids and household ids are never joined. Keep it that way.
+- **Needs HTTPS:** the family code uses the browser's WebCrypto, which only works on HTTPS (or localhost). On a plain-HTTP address (e.g. a laptop on the home Wi-Fi in development) names simply stay on each device.
 
 ## Do we need a database?
 
@@ -64,7 +73,7 @@ There's no sign-up. The first time a device has something worth saving, the serv
 7. **HTTPS is required for "Add to home screen"** and the offline copy (service worker). App Platform gives you HTTPS automatically.
 8. **Check after deploying:** open the site on two phones, start a TV night, play a round, then open `/admin` with the key and confirm the night appears.
 9. **Before going public:**
-   - **A privacy notice.** The database now holds children's **first names**, picture choice and age group, plus their game progress, tied to a household (no emails or accounts). Say what is kept, why, for how long, and how to delete it (`/family`). Mind COPPA (US), UK GDPR / the Children's Code, and NDPR (Nigeria). Consider deleting households not seen for 18 months (`household_devices.last_seen_at`).
+   - **The privacy page** (`/privacy`) says what is kept, why, for how long and how to delete it. Have a lawyer check it, and the choice of counting visits by default with an off switch (Global Privacy Control is respected), against COPPA (US), UK GDPR / the Children's Code, the EU's ePrivacy rules if you serve the EU, and NDPR (Nigeria).
    - Back up the database (DigitalOcean Managed PostgreSQL does daily backups).
    - A trademark check on "Common Room Games" (an unrelated "Common Room" company exists).
    - Fill in the AI-art tool and terms in `public/content/LICENSES.md`.

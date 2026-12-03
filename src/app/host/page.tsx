@@ -11,6 +11,7 @@ import { getSocket } from "@/lib/socket-client";
 import { setDeviceToken } from "@/lib/storage";
 import { readLocal, writeLocal } from "@/household/client";
 import type { LastNightDoc } from "@/household/docs";
+import { NameThem } from "@/household/NameThem";
 import { SaveStatus } from "@/household/SaveStatus";
 import { useFamily } from "@/profiles/useFamily";
 import type { Member } from "@/profiles/types";
@@ -93,7 +94,7 @@ function StartGameNight() {
   const router = useRouter();
   const params = useSearchParams();
   const presetGame = getCatalogEntry(params.get("game") ?? "")?.id;
-  const { members, loaded, save, remove } = useFamily();
+  const { members, unnamed, loaded, save, name, remove } = useFamily();
 
   const [setup, setSetup] = useState<SetupType>("local");
   const [picked, setPicked] = useState<string[]>([]);
@@ -105,7 +106,7 @@ function StartGameNight() {
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ids] = useState(() => ({ sessionId: newSessionId(), clientId: "" }));
+  const [ids] = useState(() => ({ sessionId: newSessionId(), clientId: undefined as string | undefined }));
 
   // Remember last night's choices; a game picked on Home goes first
   useEffect(() => {
@@ -249,6 +250,7 @@ function StartGameNight() {
                 ? "Tap to add or take out."
                 : `Pick yourself and anyone sharing your phone. Others join from their own phones once ${ROOM_NAME} is open.`}
           </p>
+          {!editing && <NameThem people={unnamed} onName={name} />}
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
             {members.map((m) => {
               const on = picked.includes(m.id);
@@ -315,7 +317,7 @@ function StartGameNight() {
               />
             </div>
           )}
-          {members.length > 0 && <SaveStatus className="self-start" />}
+          {(members.length > 0 || unnamed.length > 0) && <SaveStatus className="self-start" />}
         </Section>
 
         <Section n={3} title="What shall we play?">

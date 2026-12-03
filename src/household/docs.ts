@@ -10,10 +10,9 @@ const AgeGroup = z.enum(["little", "junior", "teen", "adult", "pro"]);
 const Short = (max: number) => z.string().min(1).max(max);
 const Word = z.string().max(24);
 
-// ---- The family
+// ---- The family (no names: those stay on the device, and in the encrypted "names" backup)
 export const FamilyMemberSchema = z.object({
   id: Short(40),
-  name: Short(24),
   avatar: Short(8),
   ageGroup: AgeGroup,
   /** ms since 1970: the newest change to a person wins */
@@ -67,6 +66,7 @@ export const SoloDocSchema = z.object({
   dailyStreak: z.number().int().nonnegative().default(0),
   lastPlayedDate: z.string().max(10).nullable().default(null),
   wordsFound: z.array(Word).max(20000).default([]),
+  /** A family's own words can include names, so the server never keeps them (see stripPrivate) */
   customFamilyWords: z.array(Word).max(500).default([]),
 });
 export type SoloDoc = z.infer<typeof SoloDocSchema>;
@@ -111,11 +111,48 @@ export const EMPTY_LAST_NIGHT: LastNightDoc = LastNightDocSchema.parse({});
 
 export const mergeLastNight = (a: LastNightDoc, b: LastNightDoc): LastNightDoc => (b.updatedAt > a.updatedAt ? b : a);
 
+// ---- Names, encrypted on the device with a key from the family code (the server can't read them)
+const B64 = (max: number) => z.string().regex(/^[A-Za-z0-9_-]+$/).max(max);
+export const NamesEntrySchema = z.object({ iv: B64(24), ct: B64(160), updatedAt: z.number().int().nonnegative() });
+export const NamesDocSchema = z.object({
+  /** Which family code encrypted these (a hash of it; changes when a new code is made) */
+  keyId: B64(24).nullable().default(null),
+  keySetAt: z.number().int().nonnegative().default(0),
+  entries: z.record(NamesEntrySchema).default({}),
+  removed: z.record(z.number().int().nonnegative()).default({}),
+});
+export type NamesEntry = z.infer<typeof NamesEntrySchema>;
+export type NamesDoc = z.infer<typeof NamesDocSchema>;
+export const EMPTY_NAMES: NamesDoc = NamesDocSchema.parse({});
+
+export function mergeNames(a: NamesDoc, b: NamesDoc): NamesDoc {
+  const removed: Record<string, number> = { ...a.removed };
+  for (const [id, at] of Object.entries(b.removed)) removed[id] = Math.max(removed[id] ?? 0, at);
+  // Encrypted with different codes: the newer code wins, the old code's entries can't be read any more
+  const newer = b.keySetAt > a.keySetAt ? b : a;
+  const sources = a.keyId === b.keyId ? [a, b] : [newer];
+  const entries: Record<string, NamesEntry> = {};
+  for (const doc of sources) {
+    for (const [id, e] of Object.entries(doc.entries)) {
+      if (!entries[id] || e.updatedAt > entries[id].updatedAt) entries[id] = e;
+    }
+  }
+  for (const [id, e] of Object.entries(entries)) if (removed[id] !== undefined && removed[id] >= e.updatedAt) delete entries[id];
+  const kept = Object.entries(removed)
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, MAX_TOMBSTONES);
+  const limited = Object.entries(entries)
+    .sort((x, y) => y[1].updatedAt - x[1].updatedAt)
+    .slice(0, 40);
+  return { keyId: newer.keyId, keySetAt: newer.keySetAt, entries: Object.fromEntries(limited), removed: Object.fromEntries(kept) };
+}
+
 // ---- The registry
 export const HOUSEHOLD_DOCS = {
   family: { schema: FamilyDocSchema, merge: mergeFamily, empty: EMPTY_FAMILY },
   solo: { schema: SoloDocSchema, merge: mergeSolo, empty: EMPTY_SOLO },
   last_night: { schema: LastNightDocSchema, merge: mergeLastNight, empty: EMPTY_LAST_NIGHT },
+  names: { schema: NamesDocSchema, merge: mergeNames, empty: EMPTY_NAMES },
 } as const;
 export type DocKey = keyof typeof HOUSEHOLD_DOCS;
 export const DOC_KEYS = Object.keys(HOUSEHOLD_DOCS) as DocKey[];
@@ -129,6 +166,7 @@ export function isDocKey(key: string): key is DocKey {
 export function isEmptyDoc(key: DocKey, value: unknown): boolean {
   if (key === "family") return (value as FamilyDoc).members.length === 0 && Object.keys((value as FamilyDoc).removed).length === 0;
   if (key === "solo") return JSON.stringify(value) === JSON.stringify(EMPTY_SOLO);
+  if (key === "names") return Object.keys((value as NamesDoc).entries).length === 0 && Object.keys((value as NamesDoc).removed).length === 0;
   return (value as LastNightDoc).playlist.length === 0;
 }
 
@@ -139,11 +177,25 @@ export function mergeDoc<K extends DocKey>(key: K, a: DocValue<K>, b: DocValue<K
 /** Largest JSON a document may be */
 export const MAX_DOC_BYTES = 512 * 1024;
 
-// ---- Recovery codes: 12 characters, no look-alikes (0/O, 1/I/L), shown as XXXX-XXXX-XXXX
-export const RECOVERY_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-export function normalizeRecoveryCode(input: string): string {
+// ---- Family codes: 16 characters, no look-alikes (0/O, 1/I/L), shown as XXXX-XXXX-XXXX-XXXX (~79 bits).
+// Made on the device. The server only ever sees a hash derived from it (to find the household);
+// the key that encrypts names is derived from it too and never leaves the device.
+export const FAMILY_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+export const FAMILY_CODE_LENGTH = 16;
+export function normalizeFamilyCode(input: string): string {
   return input.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
-export function formatRecoveryCode(raw: string): string {
+export function formatFamilyCode(raw: string): string {
   return raw.match(/.{1,4}/g)?.join("-") ?? raw;
+}
+export function isFamilyCode(raw: string): boolean {
+  return raw.length === FAMILY_CODE_LENGTH && [...raw].every((c) => FAMILY_CODE_ALPHABET.includes(c));
+}
+/** What the device sends to find its household: base64url of a SHA-256 */
+export const LOOKUP_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+/** Removes anything the server must not keep, whatever a device sends. */
+export function stripPrivate<K extends DocKey>(key: K, value: DocValue<K>): DocValue<K> {
+  if (key === "solo") return { ...(value as SoloDoc), customFamilyWords: [] } as DocValue<K>;
+  return value;
 }

@@ -8,12 +8,17 @@ export interface Member {
   ageGroup: AgeGroup;
 }
 
+/** Someone in the family this device doesn't have a name for yet (e.g. a new phone) */
+export type UnnamedMember = Omit<Member, "name">;
+
 /**
- * Where the family lives. Screens only use this interface: the household in the database,
- * with an offline copy on the device.
+ * Where the family lives. Screens only use this interface. The household in the database holds
+ * ids, pictures and age groups; names stay on the device, with an encrypted backup.
  */
 export interface ProfileStore {
   listMembers(): Member[];
+  listUnnamed(): UnnamedMember[];
   saveMember(member: Omit<Member, "id"> & { id?: string }): Member;
+  nameMember(id: string, name: string): void;
   removeMember(id: string): void;
 }

@@ -6,28 +6,17 @@ import Link from "next/link";
 import { Check, Copy, Monitor, Share2 } from "lucide-react";
 import { ROOM_NAME } from "@/lib/brand";
 
-interface QrCodeCardProps {
-  code: string;
-  dark?: boolean;
-  showTvButton?: boolean;
-}
-
-export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCardProps) {
-  const [qrDataUrl, setQrDataUrl] = useState<string>("");
-  const [joinUrl, setJoinUrl] = useState<string>("");
+/**
+ * Three ways in: the room code, an invite link (copy or share), and a QR code to scan.
+ * Used in the host's lobby; the TV shows the same three, bigger.
+ */
+export function InvitePanel({ code, showTvLink = true }: { code: string; showTvLink?: boolean }) {
+  const [joinUrl, setJoinUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(true);
 
   useEffect(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/j/${code}`;
-    setJoinUrl(url);
-    QRCode.toDataURL(url, {
-      width: 220,
-      margin: 2,
-      color: { dark: "#2E2420", light: "#FFFCF5" },
-    })
-      .then(setQrDataUrl)
-      .catch(() => {});
+    setJoinUrl(`${window.location.origin}/j/${code}`);
   }, [code]);
 
   const copyLink = async () => {
@@ -36,99 +25,65 @@ export function QrCodeCard({ code, dark = false, showTvButton = true }: QrCodeCa
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback ignored
+      // Clipboard blocked: the link is on screen to copy by hand
     }
   };
 
   const shareLink = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: `Join ${ROOM_NAME} (${code})`,
-          text: `Come and play! Room code: ${code}`,
-          url: joinUrl,
-        });
+        await navigator.share({ title: `Join ${ROOM_NAME}`, text: `Come and play! Room code ${code}`, url: joinUrl });
         return;
       } catch {
-        // user cancelled
+        // cancelled
       }
     }
-    copyLink();
+    void copyLink();
   };
 
   return (
-    <div
-      className={`rounded-3xl border p-5 flex flex-col items-center text-center gap-3 ${
-        dark
-          ? "border-slate-700 bg-slate-900/90 text-white"
-          : "border-track bg-card text-ink"
-      }`}
-    >
-      <div className="text-xs font-extrabold uppercase tracking-widest opacity-70">
-        Room Code
+    <section className="sb-card flex flex-col gap-3 p-4" aria-label="Invite people" data-testid="invite-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-display text-lg font-bold">Invite people</p>
+        <button type="button" className="min-h-11 text-sm font-bold text-muted underline" onClick={() => setShowQr((v) => !v)}>
+          {showQr ? "Hide QR" : "Show QR"}
+        </button>
       </div>
-
-      <div className="flex items-center gap-2">
-        {code.split("").map((ch, idx) => (
-          <span
-            key={idx}
-            className="font-display inline-flex h-13 w-12 items-center justify-center rounded-2xl bg-inverse text-2xl font-bold text-on-inverse tile-bevel"
-          >
-            {ch}
-          </span>
-        ))}
-      </div>
-
-      {qrDataUrl && (
-        <div className="rounded-2xl bg-card p-2.5 shadow-sm border border-track">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={qrDataUrl}
-            alt={`QR code to join room ${code}`}
-            className="h-36 w-36"
-          />
+      <div className="flex flex-wrap items-center gap-4">
+        {showQr && <JoinQr code={code} size={132} />}
+        <div className="flex min-w-[180px] flex-1 flex-col gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">Room code</p>
+            <p className="font-display text-[34px] font-extrabold leading-none tracking-[0.15em]" data-testid="room-code">
+              {code}
+            </p>
+          </div>
+          <p className="break-all font-mono text-xs text-muted" data-testid="invite-link">
+            {joinUrl.replace(/^https?:\/\//, "")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void copyLink()} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-line bg-inverse px-4 text-sm font-bold text-on-inverse">
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : "Copy link"}
+            </button>
+            <button type="button" onClick={() => void shareLink()} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-line bg-card px-4 text-sm font-bold">
+              <Share2 className="h-4 w-4" /> Share
+            </button>
+          </div>
         </div>
-      )}
-
-      <p className={`text-xs ${dark ? "text-slate-300" : "text-muted"}`}>
-        Scan QR or share <span className="font-mono font-bold">/j/{code}</span>
-      </p>
-
-      <div className="flex flex-wrap items-center justify-center gap-2 w-full">
-        <button
-          type="button"
-          onClick={copyLink}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-a-ws px-3.5 py-2 text-xs font-bold text-on-accent hover:bg-a-ws transition"
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Link copied!" : "Copy invite link"}
-        </button>
-
-        <button
-          type="button"
-          onClick={shareLink}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-            dark
-              ? "border-slate-600 bg-slate-800 text-white hover:bg-slate-700"
-              : "border-track bg-page text-ink hover:bg-chip"
-          }`}
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          Share
-        </button>
-
-        {showTvButton && (
-          <Link
-            href={`/tv/${code}`}
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-a-ooo/40 bg-a-ooo/10 px-3.5 py-2 text-xs font-bold text-a-ooo hover:bg-a-ooo/20 transition"
-          >
-            <Monitor className="h-3.5 w-3.5" />
-            Open TV Screen
-          </Link>
-        )}
       </div>
-    </div>
+      <p className="text-sm text-muted">
+        Scan the QR code, open the link, or type the code on the home page.
+        {showTvLink && (
+          <>
+            {" "}
+            <Link href={`/tv/${code}`} target="_blank" className="inline-flex items-center gap-1 font-bold text-ink underline">
+              <Monitor className="h-3.5 w-3.5" /> Open the TV screen
+            </Link>
+          </>
+        )}
+      </p>
+    </section>
   );
 }
 

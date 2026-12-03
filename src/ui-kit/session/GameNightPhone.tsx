@@ -14,6 +14,7 @@ import { ChampionsBoard } from "./ChampionsBoard";
 import { DeviceGroups } from "./DeviceGroups";
 import { GameIntro } from "./GameIntro";
 import { HandoffScreen } from "./HandoffScreen";
+import { InvitePanel } from "../QrCodeCard";
 import { PlaylistEditor } from "./PlaylistEditor";
 import { ReactionBar } from "./ReactionBar";
 import { TurnResult } from "./TurnResult";
@@ -150,7 +151,6 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold uppercase tracking-wider text-muted">{local ? "Ready to play" : "You're hosting"}</p>
-            {!local && <p className="font-display text-[34px] font-extrabold tracking-[0.15em]">{snapshot.code}</p>}
           </div>
           {!local && (
             <button
@@ -164,15 +164,7 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
           )}
         </div>
 
-        {!local && snapshot.setupType !== "tv" && (
-          <p className="rounded-2xl border-2 border-dashed border-dash bg-card px-4 py-3 text-sm">
-            Join {ROOM_NAME}: open this site on another phone and type <strong>{snapshot.code}</strong>, or{" "}
-            <Link href={`/tv/${snapshot.code}`} target="_blank" className="font-bold underline">
-              open the TV screen
-            </Link>
-            .
-          </p>
-        )}
+        {!local && <InvitePanel code={snapshot.code} />}
 
         <Players client={client} onAddPlayer={onAddPlayer} />
       </div>

@@ -23,6 +23,22 @@ async function bootstrap() {
 
   const tracker = await createTracker();
   const households = await createHouseholdStore();
+
+  // Retention, once at start and then daily: analytics events after 13 months, households no
+  // device has opened for 18 months
+  const days = (name: string, fallback: number) => Math.max(1, Number(process.env[name]) || fallback);
+  const retention = async () => {
+    const now = Date.now();
+    try {
+      await tracker.sink.prune(new Date(now - days("ANALYTICS_RETENTION_DAYS", 395) * 86_400_000));
+      const gone = await households.pruneInactive(new Date(now - days("HOUSEHOLD_RETENTION_DAYS", 548) * 86_400_000));
+      if (gone) console.log(`> Retention: removed ${gone} inactive households`);
+    } catch (err) {
+      console.error("[retention]", err instanceof Error ? err.message : err);
+    }
+  };
+  void retention();
+  setInterval(retention, 24 * 60 * 60 * 1000).unref();
   const roomManager = new RoomManager(gameRegistry, checkpointToEvent(tracker));
 
   const httpServer = http.createServer(async (req, res) => {

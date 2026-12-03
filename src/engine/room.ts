@@ -348,11 +348,25 @@ export class Room {
     this.broadcast();
   }
 
-  /** When the last connected device left (null while anyone is connected). */
+  /** TVs and laptops showing the room (they hold no players) */
+  private screens = new Set<string>();
+  private screensLeftAt: number | null = null;
+
+  attachScreen(socketId: string) {
+    this.screens.add(socketId);
+    this.screensLeftAt = null;
+  }
+
+  detachScreen(socketId: string) {
+    if (this.screens.delete(socketId) && this.screens.size === 0) this.screensLeftAt = Date.now();
+  }
+
+  /** When the last connected phone or screen left (null while anyone is connected). */
   everyoneLeftSince(): number | null {
-    if (this.devices.length === 0) return this.createdAt;
-    if (this.devices.some((d) => d.connected)) return null;
-    return Math.max(...this.devices.map((d) => d.disconnectedAt ?? this.createdAt));
+    if (this.screens.size > 0 || this.devices.some((d) => d.connected)) return null;
+    const times = [this.createdAt, ...this.devices.map((d) => d.disconnectedAt ?? this.createdAt)];
+    if (this.screensLeftAt !== null) times.push(this.screensLeftAt);
+    return Math.max(...times);
   }
 
   pruneExpiredSeats(now = Date.now()) {

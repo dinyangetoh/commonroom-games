@@ -7,9 +7,16 @@ export function randomHex(byteCount: number): string {
   return Array.from(bytes(byteCount), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** A unique id (UUID v4). */
+/** A unique id (UUID v4). Falls back to getRandomValues on plain HTTP (e.g. local Wi-Fi). */
 export function uuid(): string {
-  return globalThis.crypto.randomUUID();
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+  const b = bytes(16);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 /** Uniform integer in [min, max). */

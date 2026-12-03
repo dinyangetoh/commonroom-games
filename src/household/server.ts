@@ -1,20 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 import { readBody } from "@/analytics/server";
 import { RateLimiter } from "@/lib/safety";
 import { getPool } from "@/server/db";
-import {
-  HOUSEHOLD_DOCS,
-  MAX_DOC_BYTES,
-  RECOVERY_ALPHABET,
-  formatRecoveryCode,
-  isDocKey,
-  isEmptyDoc,
-  mergeDoc,
-  normalizeRecoveryCode,
-  type DocKey,
-} from "./docs";
+import { HOUSEHOLD_DOCS, LOOKUP_PATTERN, MAX_DOC_BYTES, isDocKey, isEmptyDoc, mergeDoc, stripPrivate, type DocKey } from "./docs";
 import { FileHouseholdStore, PostgresHouseholdStore, type HouseholdStore } from "./store";
 
 /** The cookie that signs this browser in to its household (httpOnly: page scripts can't read it) */
@@ -44,10 +34,6 @@ export async function createHouseholdStore(env = process.env): Promise<Household
 }
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
-
-function newRecoveryCode(): string {
-  return Array.from({ length: 12 }, () => RECOVERY_ALPHABET[randomInt(RECOVERY_ALPHABET.length)]).join("");
-}
 
 function readCookie(req: IncomingMessage, name: string): string | null {
   for (const part of (req.headers.cookie ?? "").split(";")) {
@@ -127,32 +113,43 @@ export async function handleHouseholdRoute(req: IncomingMessage, res: ServerResp
       if (!isDocKey(key)) return send(404, { ok: false, error: "Unknown document." });
       const parsed = HOUSEHOLD_DOCS[key].schema.safeParse((await body()).value);
       if (!parsed.success) return send(400, { ok: false, error: "That doesn't look right." });
-      if (!household && isEmptyDoc(key, parsed.data)) return send(200, { ok: true, saved: false });
+      // Whatever a device sends, private fields (names, family words) are never stored
+      const incoming = stripPrivate(key, parsed.data as never);
+      if (!household && isEmptyDoc(key, incoming)) return send(200, { ok: true, saved: false });
       const id = await ensureHousehold();
       const doc = await store.putDoc(id, key, (current) => {
         const stored = current === null ? null : HOUSEHOLD_DOCS[key].schema.safeParse(current);
-        return stored?.success ? mergeDoc(key as DocKey, stored.data as never, parsed.data as never) : parsed.data;
+        return stored?.success ? mergeDoc(key as DocKey, stored.data as never, incoming) : incoming;
       });
       return send(200, { ok: true, saved: true, doc });
     }
 
-    // A new recovery code (replaces the old one); shown once
-    if (url.pathname === "/api/household/recovery-code" && method === "POST") {
+    // Register this family's code (the device sends only a hash of it). Replaces any earlier code;
+    // `signOutOthers` also signs out every other device (for a code that got out)
+    if (url.pathname === "/api/household/family-code" && method === "POST") {
+      const b = await body();
+      const lookup = String(b.lookup ?? "");
+      if (!LOOKUP_PATTERN.test(lookup)) return send(400, { ok: false, error: "That doesn't look right." });
+      if (!household && b.signOutOthers) return send(409, { ok: false, error: "Nothing saved yet." });
       const id = await ensureHousehold();
-      const code = newRecoveryCode();
-      await store.setRecovery(id, sha256(code));
-      return send(200, { ok: true, code: formatRecoveryCode(code) });
+      if (household?.hasRecoveryCode && !b.replace) return send(409, { ok: false, error: "This family already has a code." });
+      await store.setRecovery(id, sha256(lookup));
+      if (b.signOutOthers && token) await store.removeOtherDevices(id, sha256(token));
+      return send(200, { ok: true });
     }
 
-    // Bring a household to this device with its recovery code
+    // Bring a household to this device with its family code (sent as the same hash)
     if (url.pathname === "/api/household/restore" && method === "POST") {
       if (!restoreLimiter.allow(ip)) return send(429, { ok: false, error: "Too many tries. Wait ten minutes and try again." });
-      const code = normalizeRecoveryCode(String((await body()).code ?? ""));
-      const id = code.length === 12 ? await store.findByRecovery(sha256(code)) : null;
+      const lookup = String((await body()).lookup ?? "");
+      const id = LOOKUP_PATTERN.test(lookup) ? await store.findByRecovery(sha256(lookup)) : null;
       if (!id) return send(404, { ok: false, error: "That code didn't match. Check it and try again." });
-      const fresh = randomBytes(32).toString("base64url");
-      await store.addDevice(id, sha256(fresh));
-      setDeviceCookie(fresh);
+      // Already in this household: keep the sign-in
+      if (household?.id !== id) {
+        const fresh = randomBytes(32).toString("base64url");
+        await store.addDevice(id, sha256(fresh));
+        setDeviceCookie(fresh);
+      }
       return send(200, { ok: true, docs: await store.getDocs(id) });
     }
 

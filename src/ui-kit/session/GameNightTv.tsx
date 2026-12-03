@@ -88,18 +88,20 @@ function TvLobby({ snapshot }: { snapshot: RoomSnapshot }) {
     <div className="grid grid-cols-12 items-start gap-14">
       <div className="col-span-5 flex flex-col items-center gap-8 text-center">
         <Logo maxWidth={560} tilt={-1} className="w-full" />
-        <JoinQr code={snapshot.code} size={240} />
-        <p className="text-[30px] text-muted">
-          Scan, or go to <strong className="text-ink">{host}/join</strong> and type
+        <JoinQr code={snapshot.code} size={220} />
+        <p className="text-[26px] leading-snug text-muted" data-testid="tv-invite">
+          Scan with a phone camera, open <strong className="text-ink">{host}/j/{snapshot.code}</strong>,<br />
+          or go to <strong className="text-ink">{host}</strong> and type
         </p>
-        <RoomCodeTiles code={snapshot.code} size={96} />
+        <RoomCodeTiles code={snapshot.code} size={84} />
       </div>
       <div className="col-span-7 flex flex-col gap-8">
         <div>
           <h1 className="font-display text-[80px] font-extrabold leading-none">Join the Common Room!</h1>
           <p className="mt-4 text-[32px] text-muted">
-            {snapshot.players.length} {snapshot.players.length === 1 ? "player" : "players"} on {snapshot.devices.length}{" "}
-            {snapshot.devices.length === 1 ? "screen" : "screens"}
+            {snapshot.players.length === 0
+              ? "Waiting for the first phone: whoever joins first is the host and starts the games."
+              : `${snapshot.players.length} ${snapshot.players.length === 1 ? "player" : "players"} on ${snapshot.devices.length} ${snapshot.devices.length === 1 ? "phone" : "phones"}`}
           </p>
         </div>
         <DeviceGroups devices={snapshot.devices} players={snapshot.players} variant="tv" />

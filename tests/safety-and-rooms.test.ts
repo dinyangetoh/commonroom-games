@@ -7,11 +7,11 @@ import { initServerDictionaries } from "@/games/wordshift/dictionary-server";
 initServerDictionaries();
 
 describe("Safety module", () => {
-  it("generates 4-letter consonant-only blocklist-free room codes", () => {
+  it("generates 5-letter consonant-only blocklist-free room codes", () => {
     const existing = new Set<string>();
     for (let i = 0; i < 50; i++) {
       const code = generateRoomCode(existing);
-      expect(code).toMatch(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/);
+      expect(code).toMatch(/^[BCDFGHJKLMNPQRSTVWXZ]{5}$/);
       expect(isBlockedText(code)).toBe(false);
       existing.add(code);
     }

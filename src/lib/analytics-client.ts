@@ -1,5 +1,6 @@
 "use client";
 
+import { uuid } from "@/engine/random";
 import type { RoomCheckpoint } from "@/engine/types";
 
 /**
@@ -15,6 +16,8 @@ const PING_MS = 60 * 1000;
 const DEVICE_KEY = "crg_device_id";
 const LEGACY_DEVICE_KEY = "crg_client_id";
 const VISIT_KEY = "crg_visit_v1";
+/** "Don't count my visits" on this device */
+const OPT_OUT_KEY = "crg_analytics_off_v1";
 export const APP_VERSION = "2026.12";
 
 type Visit = { id: string; lastActiveAt: number };
@@ -27,8 +30,6 @@ let lastInteraction = 0;
 let lastPing = 0;
 let playingSession: string | null = null;
 let started = false;
-
-const uuid = () => globalThis.crypto.randomUUID();
 
 function read<T>(key: string): T | null {
   try {
@@ -47,8 +48,52 @@ function write(key: string, value: unknown) {
   }
 }
 
-/** This device's random id (a UUID kept in its own storage). */
-export function getClientId(): string {
+/**
+ * Whether this device's visits are counted. Off when the family switched it off on the privacy
+ * page, or the browser sends Global Privacy Control. Game-night checkpoints (no device id)
+ * are still recorded, so we can see where games are too hard.
+ */
+export function visitsCounted(): boolean {
+  if (typeof window === "undefined") return false;
+  if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true) return false;
+  return read<boolean>(OPT_OUT_KEY) !== true;
+}
+
+export function browserSaysDontTrack(): boolean {
+  return typeof navigator !== "undefined" && (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+}
+
+/** Switch visit counting on or off for this device (off also forgets its id). */
+export function setVisitsCounted(on: boolean) {
+  if (on) {
+    try {
+      localStorage.removeItem(OPT_OUT_KEY);
+    } catch {
+      // fine
+    }
+    return;
+  }
+  write(OPT_OUT_KEY, true);
+  resetAnalyticsIdentity();
+}
+
+/** Forget this device's id and visit (a new random id next time, unlinked to the old one). */
+export function resetAnalyticsIdentity() {
+  memoryDeviceId = null;
+  memoryVisit = null;
+  queue.length = 0;
+  for (const key of [DEVICE_KEY, LEGACY_DEVICE_KEY, VISIT_KEY]) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // fine
+    }
+  }
+}
+
+/** This device's random id (a UUID kept in its own storage); undefined when visits aren't counted. */
+export function getClientId(): string | undefined {
+  if (!visitsCounted()) return undefined;
   if (memoryDeviceId) return memoryDeviceId;
   const saved = read<string>(DEVICE_KEY);
   const legacy = (() => {
@@ -111,8 +156,8 @@ export function deviceInfo(): Record<string, string | number | boolean> {
     os,
     browser,
     standalone,
-    screen: `${w}x${h}`,
-    pixelRatio: Math.round(window.devicePixelRatio * 10) / 10,
+    // Coarse on purpose: exact sizes help fingerprint a device
+    screen: short < 600 ? "small" : short < 1000 ? "medium" : "large",
     language: navigator.language,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? "",
     touch,
@@ -127,7 +172,8 @@ function enqueue(event: Record<string, unknown>) {
 }
 
 /** The current visit, starting a new one after a couple of minutes of inactivity. */
-export function currentVisitId(now = Date.now()): string {
+export function currentVisitId(now = Date.now()): string | undefined {
+  if (!visitsCounted()) return undefined;
   const saved = memoryVisit ?? read<Visit>(VISIT_KEY);
   if (saved && now - saved.lastActiveAt < VISIT_IDLE_MS) {
     memoryVisit = { ...saved, lastActiveAt: now };
@@ -163,11 +209,14 @@ type ClientCheckpoint = Omit<RoomCheckpoint, "kind" | "setup" | "data"> & {
 
 /** A game-night checkpoint from this device (one-device play, the setup screen). */
 export function trackCheckpoint(c: ClientCheckpoint) {
-  enqueue({ ...c, clientId: c.clientId ?? getClientId(), visitId: currentVisitId(), data: c.data ?? {} });
+  // Not counted: the checkpoint goes without any device or visit id
+  const counted = visitsCounted();
+  enqueue({ ...c, clientId: counted ? (c.clientId ?? getClientId()) : undefined, visitId: counted ? currentVisitId() : undefined, data: c.data ?? {} });
 }
 
 export function trackPage(path: string) {
   const visitId = currentVisitId();
+  if (!visitId) return;
   enqueue({ kind: "page_view", visitId, clientId: getClientId(), sessionId: playingSession ?? undefined, data: { path } });
 }
 
@@ -181,7 +230,7 @@ export function setPlaying(sessionId: string | null) {
 
 /** Start visit tracking once per page load (called from the root layout). */
 export function startVisitTracking() {
-  if (started || typeof window === "undefined") return;
+  if (started || typeof window === "undefined" || !visitsCounted()) return;
   started = true;
   getClientId();
   currentVisitId();
@@ -196,11 +245,13 @@ export function startVisitTracking() {
     else flushCheckpoints(true);
   });
   window.addEventListener("pagehide", () => flushCheckpoints(true));
-  window.addEventListener("appinstalled", () => enqueue({ kind: "app_installed", visitId: currentVisitId(), clientId: getClientId(), data: deviceInfo() }));
+  window.addEventListener("appinstalled", () => {
+    if (visitsCounted()) enqueue({ kind: "app_installed", visitId: currentVisitId(), clientId: getClientId(), data: deviceInfo() });
+  });
 
   setInterval(() => {
     const now = Date.now();
-    if (document.visibilityState !== "visible") return;
+    if (document.visibilityState !== "visible" || !visitsCounted()) return;
     const active = playingSession !== null || now - lastInteraction < VISIT_IDLE_MS;
     if (!active) return;
     const visitId = currentVisitId(now);

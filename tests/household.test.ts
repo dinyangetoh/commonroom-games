@@ -6,28 +6,43 @@ import type { AddressInfo } from "node:net";
 import { newDb } from "pg-mem";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PgPoolLike } from "@/analytics/sinks";
-import { EMPTY_SOLO, mergeFamily, mergeSolo, type FamilyDoc, type FamilyMember } from "@/household/docs";
+import { createHash } from "node:crypto";
+import { EMPTY_SOLO, mergeFamily, mergeNames, mergeSolo, type FamilyDoc, type FamilyMember, type NamesDoc } from "@/household/docs";
 import { HOUSEHOLD_COOKIE, handleHouseholdRoute } from "@/household/server";
 import { FileHouseholdStore, PostgresHouseholdStore } from "@/household/store";
 
-const person = (id: string, name: string, updatedAt: number): FamilyMember => ({ id, name, avatar: "🐼", ageGroup: "junior", updatedAt });
+/** The server never gets names: people are ids with a picture and an age group */
+const person = (id: string, avatar: string, updatedAt: number): FamilyMember => ({ id, avatar, ageGroup: "junior", updatedAt });
+const lookup = (code: string) => createHash("sha256").update(`crg-family-lookup-v1:${code}`).digest("base64url");
 
 describe("Merging what two devices saved", () => {
   it("keeps people added on either device, and the newest edit of each", () => {
-    const phone: FamilyDoc = { members: [person("m1", "Ada", 10), person("m2", "Tobi", 10)], removed: {} };
-    const tablet: FamilyDoc = { members: [person("m1", "Ada Lovelace", 20), person("m3", "Gran", 15)], removed: {} };
+    const phone: FamilyDoc = { members: [person("m1", "🦊", 10), person("m2", "🐼", 10)], removed: {} };
+    const tablet: FamilyDoc = { members: [person("m1", "🦁", 20), person("m3", "🐢", 15)], removed: {} };
     const merged = mergeFamily(phone, tablet);
-    expect(merged.members.map((m) => m.name)).toEqual(["Ada Lovelace", "Tobi", "Gran"]);
-    expect(mergeFamily(tablet, phone).members.map((m) => m.name).sort()).toEqual(["Ada Lovelace", "Gran", "Tobi"]);
+    expect(merged.members.map((m) => m.avatar)).toEqual(["🦁", "🐼", "🐢"]);
+    expect(mergeFamily(tablet, phone).members.map((m) => m.avatar).sort()).toEqual(["🐢", "🐼", "🦁"].sort());
   });
 
   it("doesn't let an old copy bring back someone who was removed", () => {
-    const old: FamilyDoc = { members: [person("m1", "Ada", 10), person("m2", "Tobi", 10)], removed: {} };
-    const afterRemoval: FamilyDoc = { members: [person("m1", "Ada", 10)], removed: { m2: 30 } };
+    const old: FamilyDoc = { members: [person("m1", "🦊", 10), person("m2", "🐼", 10)], removed: {} };
+    const afterRemoval: FamilyDoc = { members: [person("m1", "🦊", 10)], removed: { m2: 30 } };
     expect(mergeFamily(old, afterRemoval).members.map((m) => m.id)).toEqual(["m1"]);
     // Added again later: back
-    const readded: FamilyDoc = { members: [person("m1", "Ada", 10), person("m2", "Tobi", 40)], removed: {} };
+    const readded: FamilyDoc = { members: [person("m1", "🦊", 10), person("m2", "🐼", 40)], removed: {} };
     expect(mergeFamily(afterRemoval, readded).members.map((m) => m.id)).toEqual(["m1", "m2"]);
+  });
+
+  it("keeps encrypted names per person, and drops names locked with an old family code", () => {
+    const entry = (ct: string, updatedAt: number) => ({ iv: "aaaaaaaaaaaaaaaa", ct, updatedAt });
+    const phone: NamesDoc = { keyId: "key1", keySetAt: 100, entries: { m1: entry("AAAA", 10), m2: entry("BBBB", 10) }, removed: {} };
+    const tablet: NamesDoc = { keyId: "key1", keySetAt: 100, entries: { m1: entry("CCCC", 20) }, removed: { m2: 30 } };
+    expect(mergeNames(phone, tablet).entries).toEqual({ m1: entry("CCCC", 20) });
+    // A new code was made on the tablet: the phone's entries (old code) can't be read any more
+    const newCode: NamesDoc = { keyId: "key2", keySetAt: 200, entries: { m1: entry("DDDD", 25) }, removed: {} };
+    const merged = mergeNames(phone, newCode);
+    expect([merged.keyId, Object.keys(merged.entries)]).toEqual(["key2", ["m1"]]);
+    expect(mergeNames(newCode, phone).keyId).toBe("key2");
   });
 
   it("keeps the best solo results from every device", () => {
@@ -62,19 +77,30 @@ describe("Household storage in Postgres", () => {
     expect(await store.findByDevice("device-hash-1")).toMatchObject({ id, hasRecoveryCode: false });
     expect(await store.findByDevice("nope")).toBeNull();
 
-    const first = await store.putDoc(id, "family", () => ({ members: [person("m1", "Ada", 1)], removed: {} }));
+    const first = await store.putDoc(id, "family", () => ({ members: [person("m1", "🦊", 1)], removed: {} }));
     expect(first.version).toBe(1);
-    const second = await store.putDoc(id, "family", (current) => mergeFamily(current as FamilyDoc, { members: [person("m2", "Tobi", 2)], removed: {} }));
+    const second = await store.putDoc(id, "family", (current) => mergeFamily(current as FamilyDoc, { members: [person("m2", "🐼", 2)], removed: {} }));
     expect(second.version).toBe(2);
-    expect(((await store.getDocs(id)).family.value as FamilyDoc).members.map((m) => m.name)).toEqual(["Ada", "Tobi"]);
+    expect(((await store.getDocs(id)).family.value as FamilyDoc).members.map((m) => m.avatar)).toEqual(["🦊", "🐼"]);
 
     await store.setRecovery(id, "recovery-hash");
     expect(await store.findByRecovery("recovery-hash")).toBe(id);
     await store.addDevice(id, "device-hash-2");
     expect((await store.findByDevice("device-hash-2"))?.id).toBe(id);
 
-    await store.delete(id);
+    await store.removeOtherDevices(id, "device-hash-2");
     expect(await store.findByDevice("device-hash-1")).toBeNull();
+    expect((await store.findByDevice("device-hash-2"))?.id).toBe(id);
+
+    // Retention: nobody opened it since "tomorrow" → removed
+    const keep = await store.create("device-hash-3");
+    expect(await store.pruneInactive(new Date(Date.now() - 60_000))).toBe(0);
+    expect(await store.pruneInactive(new Date(Date.now() + 86_400_000))).toBe(2);
+    expect(await store.findByDevice("device-hash-3")).toBeNull();
+    void keep;
+
+    await store.delete(id);
+    expect(await store.findByDevice("device-hash-2")).toBeNull();
     expect(await store.findByRecovery("recovery-hash")).toBeNull();
     expect(await store.getDocs(id)).toEqual({});
   });
@@ -118,7 +144,7 @@ describe("Household API", () => {
     return { call, hasCookie: () => cookie !== "" };
   };
 
-  it("saves a family on first save, and shares it with another device through the code", async () => {
+  it("saves a family on first save, never keeps names, and shares it with another device through the code", async () => {
     const phone = device();
     expect((await phone.call("GET", "/api/household")).body.household).toBeNull();
 
@@ -127,27 +153,45 @@ describe("Household API", () => {
     expect(empty.body.saved).toBe(false);
     expect(phone.hasCookie()).toBe(false);
 
-    const saved = await phone.call("PUT", "/api/household/docs/family", { value: { members: [person("m1", "Ada", 1)], removed: {} } });
+    // A device that still sends names (an old version): they are dropped
+    const saved = await phone.call("PUT", "/api/household/docs/family", { value: { members: [{ ...person("m1", "🦊", 1), name: "Ada" }], removed: {} } });
     expect(saved.body.saved).toBe(true);
+    expect(JSON.stringify(saved.body.doc)).not.toContain("Ada");
     expect(saved.setCookie).toMatch(/HttpOnly/);
     expect(saved.setCookie).toMatch(/SameSite=Lax/);
+    expect(saved.setCookie).not.toMatch(/Secure/); // plain-HTTP test server
     expect(phone.hasCookie()).toBe(true);
 
-    const { body: codeBody } = await phone.call("POST", "/api/household/recovery-code", {});
-    expect(codeBody.code).toMatch(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+    // Family words stay on devices
+    const solo = await phone.call("PUT", "/api/household/docs/solo", { value: { ...EMPTY_SOLO, customFamilyWords: ["BISI"], wordsFound: ["COLD"] } });
+    expect(solo.body.doc.value).toMatchObject({ customFamilyWords: [], wordsFound: ["COLD"] });
 
-    // A tablet: wrong code, then the right one (typed in lower case without dashes)
+    // The family code: the device sends only a hash derived from it
+    const code = "ABCD2345EFGH6789";
+    expect((await phone.call("POST", "/api/household/family-code", { lookup: "not-a-hash" })).status).toBe(400);
+    expect((await phone.call("POST", "/api/household/family-code", { lookup: lookup(code) })).status).toBe(200);
+    expect((await phone.call("POST", "/api/household/family-code", { lookup: lookup("ZZZZ2345EFGH6789") })).status).toBe(409);
+
+    // A tablet: wrong code, then the right one
     const tablet = device();
-    expect((await tablet.call("POST", "/api/household/restore", { code: "AAAA-BBBB-CCCC" })).status).toBe(404);
-    const restored = await tablet.call("POST", "/api/household/restore", { code: codeBody.code.toLowerCase().replace(/-/g, "") });
-    expect(restored.body.docs.family.value.members.map((m: FamilyMember) => m.name)).toEqual(["Ada"]);
+    expect((await tablet.call("POST", "/api/household/restore", { lookup: lookup("WXYZ2345EFGH6789") })).status).toBe(404);
+    const restored = await tablet.call("POST", "/api/household/restore", { lookup: lookup(code) });
+    expect(restored.body.docs.family.value.members.map((m: FamilyMember) => m.avatar)).toEqual(["🦊"]);
 
     // Both add someone; both see both
-    await tablet.call("PUT", "/api/household/docs/family", { value: { members: [person("m1", "Ada", 1), person("m2", "Tobi", 5)], removed: {} } });
-    await phone.call("PUT", "/api/household/docs/family", { value: { members: [person("m1", "Ada", 1), person("m3", "Gran", 6)], removed: {} } });
+    await tablet.call("PUT", "/api/household/docs/family", { value: { members: [person("m1", "🦊", 1), person("m2", "🐼", 5)], removed: {} } });
+    await phone.call("PUT", "/api/household/docs/family", { value: { members: [person("m1", "🦊", 1), person("m3", "🐢", 6)], removed: {} } });
     const seen = (await phone.call("GET", "/api/household")).body;
-    expect(seen.docs.family.value.members.map((m: FamilyMember) => m.name)).toEqual(["Ada", "Tobi", "Gran"]);
+    expect(seen.docs.family.value.members.map((m: FamilyMember) => m.avatar)).toEqual(["🦊", "🐼", "🐢"]);
     expect(seen.household.hasRecoveryCode).toBe(true);
+
+    // A new code made on the phone signs the tablet out, and the old code stops working
+    const next = "QRST2345UVWX6789";
+    expect((await phone.call("POST", "/api/household/family-code", { lookup: lookup(next), replace: true, signOutOthers: true })).status).toBe(200);
+    expect((await tablet.call("GET", "/api/household")).body.household).toBeNull();
+    expect((await device().call("POST", "/api/household/restore", { lookup: lookup(code) })).status).toBe(404);
+    expect((await tablet.call("POST", "/api/household/restore", { lookup: lookup(next) })).status).toBe(200);
+    expect((await tablet.call("GET", "/api/household")).body.household).not.toBeNull();
 
     // Deleting removes it for every device
     expect((await tablet.call("DELETE", "/api/household")).status).toBe(200);

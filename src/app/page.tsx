@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Flame, Monitor, Smartphone, Users } from "lucide-react";
+import { ArrowRight, Flame, Monitor, ShieldCheck, Smartphone, Users } from "lucide-react";
 import { GAME_CATALOG, type GameCatalogEntry } from "@/games/catalog";
 import { SUITE_NAME } from "@/lib/brand";
 import { ButtonLink } from "@/ui-kit/Button";
@@ -60,7 +60,7 @@ export default function HomePage() {
 
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cleanedCode.length >= 3) router.push(`/play/${cleanedCode}`);
+    if (cleanedCode.length >= 5) router.push(`/play/${cleanedCode}`);
   };
 
   return (
@@ -124,7 +124,7 @@ export default function HomePage() {
             />
             <button
               type="submit"
-              disabled={cleanedCode.length < 3}
+              disabled={cleanedCode.length < 5}
               className="h-[60px] w-[92px] shrink-0 rounded-[18px] bg-inverse font-display text-[19px] font-bold text-on-inverse transition active:translate-y-1 disabled:opacity-50"
               style={{ boxShadow: "0 5px 0 var(--a-spot)" }}
             >
@@ -174,6 +174,9 @@ export default function HomePage() {
             </Link>
             <Link href="/family" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline">
               <Users className="h-4 w-4" /> Your family &amp; family code
+            </Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline">
+              <ShieldCheck className="h-4 w-4" /> Privacy
             </Link>
           </div>
 

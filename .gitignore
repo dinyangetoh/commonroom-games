@@ -12,3 +12,4 @@ public/word-data/
 
 # Analytics event files (local development)
 data/analytics/
+data/households.json*

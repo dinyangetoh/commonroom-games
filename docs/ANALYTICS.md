@@ -4,6 +4,14 @@ This page is about analytics only. Families and progress are saved separately in
 
 Anonymous by design: children play, so there are **no names, no accounts, no emails, no IP addresses stored, and no fingerprinting**. Every event is one row in `analytics_events` (Postgres) or one line in `data/analytics/YYYY-MM-DD.jsonl` (no database).
 
+## Switching it off
+
+- **"Count my visits"** on `/privacy` turns off visits, page views and pings on that device and forgets its id.
+- Browsers that send **Global Privacy Control** are treated as switched off.
+- Switched off, game-night checkpoints are still recorded, but with no device or visit id.
+- *Delete our saved data* on `/family` also gives the device a new id.
+- Raw events are deleted after 13 months (`ANALYTICS_RETENTION_DAYS`).
+
 ## The three ids
 
 | Id | What it is | How it's made | Lifetime |
@@ -20,7 +28,7 @@ Anonymous by design: children play, so there are **no names, no accounts, no ema
 
 | Event | When | Details kept |
 | --- | --- | --- |
-| `visit_started` | A new visit starts | device type (phone / tablet / desktop / tv), OS, browser, opened from the home screen or not, screen size, pixel ratio, language, time zone, touch, app version, where it came from (`pwa`, `shortcut`, referrer host or `direct`) |
+| `visit_started` | A new visit starts | device type (phone / tablet / desktop / tv), OS, browser, opened from the home screen or not, screen size as small / medium / large, language, time zone, touch, app version, where it came from (`pwa`, `shortcut`, referrer host or `direct`) |
 | `page_view` | A page opens | the path, with room codes hidden (`/play/[code]`) |
 | `visit_ping` | Every minute while the app is in use | the path, whether a game night is on |
 | `app_installed` | Added to the home screen (Android/Chrome/Edge) | device details |

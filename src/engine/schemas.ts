@@ -24,6 +24,13 @@ export const RoomCreateSchema = z.object({
   clientId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
 });
 
+/** A night started on the TV: tonight's games (the first phone to join can change them) */
+export const ScreenRoomSchema = z.object({
+  playlist: z.array(GameIdSchema).min(1).max(12),
+  sessionId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
+  clientId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
+});
+
 export const RoomJoinSchema = z.object({
   code: z.string().min(3).max(8),
   name: z.string().min(1).max(24).optional(),
