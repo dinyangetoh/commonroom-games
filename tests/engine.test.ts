@@ -172,9 +172,12 @@ describe("Game night lifecycle", () => {
     // Grandpa 1st, Tobi and Ada tie for 2nd; Dad helped, so he gets no points
     expect(room.session.points).toEqual({ [grandpa.player.id]: 10, [tobi.player.id]: 7, [ada.player.id]: 7 });
 
-    // Between games people can join, and the next game comes from the playlist
+    // Between games: closed to new phones by default; the host lets a late arrival in.
+    // The next game comes from the playlist
     expect(room.showChampions("g")).toEqual({ ok: true });
     expect(room.phase).toBe("BETWEEN_GAMES");
+    expect(room.joinPlayer({ socketId: "k", name: "Kemi", ageGroup: "teen" })).toMatchObject({ ok: false, reason: "closed" });
+    expect(room.setLateJoiners("g", true)).toEqual({ ok: true });
     expect(room.joinPlayer({ socketId: "k", name: "Kemi", ageGroup: "teen" }).ok).toBe(true);
     // The host lets Dad answer this time
     expect(room.setAnswerer("g", dad.device.id, dad.player.id)).toEqual({ ok: true });

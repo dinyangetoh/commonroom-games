@@ -48,6 +48,23 @@ export default function PlayPage({ params }: { params: Promise<{ code: string }>
     );
   }
 
+  if (room.waiting && !room.client) {
+    return (
+      <ScreenShell code={code} banner={reconnecting}>
+        <div className="flex flex-col items-center gap-4 py-10 text-center" role="status" data-testid="join-waiting">
+          <span className="text-6xl" aria-hidden>
+            ⏳
+          </span>
+          <h1 className="font-display text-[28px] font-extrabold">A game is on right now</h1>
+          <p className="text-muted">Hang on: you&apos;ll join as soon as this game finishes, ready for the next one.</p>
+          <button type="button" onClick={room.cancelWaiting} className="min-h-11 rounded-full border-2 border-line bg-card px-5 font-bold">
+            Cancel
+          </button>
+        </div>
+      </ScreenShell>
+    );
+  }
+
   if (room.status === "needsJoin" || !room.client) {
     return (
       <ScreenShell code={code} banner={reconnecting}>

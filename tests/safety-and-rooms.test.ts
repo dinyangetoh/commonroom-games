@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { generateRoomCode, isBlockedText, RateLimiter, sanitizeNickname } from "@/lib/safety";
 import { Room } from "@/engine/room";
+import { RoomManager } from "@/engine/room-manager";
+import type { GameModule, GameRegistry } from "@/engine/types";
 import { gameRegistry } from "@/games/registry.server";
 import { initServerDictionaries } from "@/games/wordshift/dictionary-server";
 
@@ -83,5 +85,94 @@ describe("Room engine", () => {
 
     room.clearTimers();
     expect(snapshots.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Joining after the games start", () => {
+  // A one-round toy game, so a game can be started and finished on demand
+  const quick: GameModule<{ x: number }, { done: boolean }, { done: boolean }> = {
+    id: "quick",
+    title: "Quick",
+    accent: "odd-one-out",
+    minAge: "little",
+    pattern: "simultaneous",
+    createConfig: () => ({ ok: true, config: { x: 1 } }),
+    updateConfig: (c) => ({ ok: true, config: c }),
+    create: () => ({ done: false }),
+    onAction: () => ({ ok: true, state: { done: true } }),
+    onHost: () => ({ ok: false, reason: "none", message: "none" }),
+    onTimer: () => ({ ok: false, reason: "none", message: "none" }),
+    nextDeadline: () => null,
+    publicView: (s) => s,
+    isFinished: (s) => s.done,
+    placements: () => [],
+    awards: () => [],
+  };
+  const registry: GameRegistry = { get: (id) => (id === "quick" ? quick : undefined) };
+  const night = (lateJoiners?: boolean) => {
+    const manager = new RoomManager(registry);
+    const created = manager.createRoom(
+      { playlist: ["quick", "quick"], difficulty: "easy", setupType: "phones", lateJoiners },
+      { onStateChange: () => {}, onGameEvents: () => {}, onReaction: () => {} }
+    );
+    if (!created.ok) throw new Error(created.error);
+    const room = created.room;
+    const host = room.joinPlayer({ socketId: "mum", name: "Mum", ageGroup: "adult" });
+    if (!host.ok) throw new Error(host.error);
+    return { manager, room, hostToken: host.device.token };
+  };
+  const join = (room: Room, socketId: string, name: string) => room.joinPlayer({ socketId, name, ageGroup: "junior" });
+  const finishGame = (room: Room) => {
+    room.skipIntro("mum");
+    room.playerAction("mum", { type: "go" });
+  };
+
+  it("closes the room to new phones once the first game starts, by default", () => {
+    const { manager, room, hostToken } = night();
+    expect(join(room, "ada", "Ada").ok).toBe(true);
+    expect(room.toSnapshot().joinOpen).toBe(true);
+    room.startGame("mum");
+    expect(room.toSnapshot().joinOpen).toBe(false);
+    expect(join(room, "tobi", "Tobi")).toMatchObject({ ok: false, reason: "closed" });
+    finishGame(room);
+    expect(join(room, "tobi", "Tobi")).toMatchObject({ ok: false, reason: "closed" });
+    // Phones already in can always come back
+    room.handleDisconnect("mum");
+    expect(room.joinPlayer({ socketId: "mum-again", deviceToken: hostToken }).ok).toBe(true);
+    manager.dispose();
+  });
+
+  it("lets late arrivals in between games when allowed, and asks them to wait mid-game", () => {
+    const { manager, room } = night(true);
+    room.startGame("mum");
+    expect(room.toSnapshot().joinOpen).toBe(true);
+    expect(join(room, "tobi", "Tobi")).toMatchObject({ ok: false, reason: "wait" });
+    finishGame(room);
+    expect(join(room, "tobi", "Tobi").ok).toBe(true);
+    manager.dispose();
+  });
+
+  it("lets only the host change it, at any time, and opens again for a new night", () => {
+    const { manager, room } = night();
+    join(room, "ada", "Ada");
+    room.startGame("mum");
+    finishGame(room);
+    expect(room.setLateJoiners("ada", true).ok).toBe(false);
+    expect(room.setLateJoiners("mum", true).ok).toBe(true);
+    expect(join(room, "tobi", "Tobi").ok).toBe(true);
+    expect(room.setLateJoiners("mum", false).ok).toBe(true);
+    expect(join(room, "gran", "Gran")).toMatchObject({ ok: false, reason: "closed" });
+    // The manual lock still wins
+    room.setLateJoiners("mum", true);
+    room.setLocked("mum", true);
+    expect(join(room, "gran", "Gran")).toMatchObject({ ok: false, reason: "locked" });
+    room.setLocked("mum", false);
+    room.setLateJoiners("mum", false);
+    room.showChampions("mum");
+    room.endSession("mum");
+    room.newSession("mum");
+    expect(room.toSnapshot().joinOpen).toBe(true);
+    expect(join(room, "gran", "Gran").ok).toBe(true);
+    manager.dispose();
   });
 });

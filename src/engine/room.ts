@@ -50,7 +50,12 @@ export interface RoomOptions {
   sessionId?: string;
   /** Analytics: anonymous random id of the host's device */
   clientId?: string;
+  /** Let new phones join after the first game has started (between games). Off: the room closes. */
+  lateJoiners?: boolean;
 }
+
+/** Why a new phone can't join right now */
+export type JoinRefusal = "locked" | "closed" | "wait" | "full" | "name";
 
 export interface NewPlayer {
   name?: string;
@@ -87,6 +92,10 @@ export class Room {
   lastActivityAt: number;
   phase: RoomPhase = "LOBBY";
   locked = false;
+  /** New phones may join after the games have started */
+  lateJoiners: boolean;
+  /** The first game of this night has started */
+  private nightStarted = false;
   paused = false;
   /** One device: who the device must be passed to before the clock restarts */
   handoffTo: string | null = null;
@@ -146,6 +155,7 @@ export class Room {
     this.lastActivityAt = this.createdAt;
     this.sessionId = options.sessionId ?? uuid();
     this.clientId = options.clientId;
+    this.lateJoiners = options.lateJoiners ?? false;
   }
 
   // ---------- Checkpoints (analytics) ----------
@@ -240,7 +250,7 @@ export class Room {
    */
   joinPlayer(
     params: NewPlayer & { socketId: string; deviceToken?: string; clientId?: string }
-  ): { ok: true; player: RoomPlayer; device: Device; reconnected: boolean } | { ok: false; error: string } {
+  ): { ok: true; player: RoomPlayer; device: Device; reconnected: boolean } | { ok: false; error: string; reason?: JoinRefusal } {
     this.touch();
 
     if (params.deviceToken) {
@@ -307,12 +317,20 @@ export class Room {
     return { ok: true, player };
   }
 
-  private canAddPlayer(): { ok: true } | { ok: false; error: string } {
-    if (this.locked) return { ok: false, error: "This room has been locked by the host." };
-    if (!JOINABLE.includes(this.phase)) {
-      return { ok: false, error: "A game is on right now. You can join when it finishes!" };
+  /** New phones can join: not locked, and either the games haven't started or late joiners are allowed */
+  get joinOpen(): boolean {
+    return !this.locked && (!this.nightStarted || this.lateJoiners);
+  }
+
+  private canAddPlayer(): { ok: true } | { ok: false; error: string; reason: JoinRefusal } {
+    if (this.locked) return { ok: false, reason: "locked", error: "This room has been locked by the host." };
+    if (this.nightStarted && !this.lateJoiners) {
+      return { ok: false, reason: "closed", error: "The games have started, so this room is closed to new players. The host can let late arrivals in." };
     }
-    if (this.players.length >= MAX_PLAYERS) return { ok: false, error: `The room is full (${MAX_PLAYERS} players).` };
+    if (!JOINABLE.includes(this.phase)) {
+      return { ok: false, reason: "wait", error: "A game is on right now. You'll join as soon as it finishes." };
+    }
+    if (this.players.length >= MAX_PLAYERS) return { ok: false, reason: "full", error: `The room is full (${MAX_PLAYERS} players).` };
     return { ok: true };
   }
 
@@ -400,6 +418,15 @@ export class Room {
     const denied = this.requireHost(socketId, "lock the room");
     if (denied) return denied;
     this.locked = locked;
+    this.broadcast();
+    return { ok: true };
+  }
+
+  /** Whether new phones may join once the games have started */
+  setLateJoiners(socketId: string, allow: boolean): HostResult {
+    const denied = this.requireHost(socketId, "change who can join");
+    if (denied) return denied;
+    this.lateJoiners = allow;
     this.broadcast();
     return { ok: true };
   }
@@ -527,6 +554,8 @@ export class Room {
     this.handoffTo = null;
     this.stoppedAt = null;
     this.phase = "GAME_INTRO";
+    // From now on the room is closed to new phones, unless late joiners are allowed
+    this.nightStarted = true;
     this.gameStartedAt = Date.now();
     this.lastProgressDone = -1;
     this.checkpoint(
@@ -624,6 +653,8 @@ export class Room {
     this.awards = [];
     this.selectGame(this.session.playlist[0]);
     this.phase = "LOBBY";
+    // A new night: open for joining again
+    this.nightStarted = false;
     this.sessionId = uuid();
     this.announce();
     this.broadcast();
@@ -889,6 +920,8 @@ export class Room {
       code: this.code,
       phase: this.phase,
       locked: this.locked,
+      lateJoiners: this.lateJoiners,
+      joinOpen: this.joinOpen,
       paused: this.paused,
       handoffTo: this.handoffTo,
       sessionId: this.sessionId,

@@ -21,6 +21,8 @@ export interface RoomControls {
   setPlaylist(gameIds: string[]): void;
   setAnswerer(deviceId: string, playerId: string): void;
   lock(locked: boolean): void;
+  /** Let new phones join after the games have started */
+  lateJoiners(allow: boolean): void;
   kick(playerId: string): void;
   react(emoji: (typeof REACTION_EMOJIS)[number]): void;
 }

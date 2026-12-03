@@ -15,6 +15,8 @@ type Status = "connecting" | "needsJoin" | "joined" | "notFound";
 interface JoinAck {
   ok: boolean;
   error?: string;
+  /** "wait": a game is on; this phone can join when it ends */
+  reason?: string;
   playerId?: string;
   deviceId?: string;
   deviceToken?: string;
@@ -27,6 +29,9 @@ export function useOnlineRoom(code: string) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
   const [myDeviceId, setMyDeviceId] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  /** Waiting for the current game to end before joining (late joiners allowed) */
+  const [waiting, setWaiting] = useState(false);
+  const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [connected, setConnected] = useState(true);
   const feedback = useRoomFeedback();
   const gameIdRef = useRef<string>("");
@@ -88,11 +93,37 @@ export function useOnlineRoom(code: string) {
   const join = useCallback(
     (draft: PlayerDraft) => {
       setJoinError(null);
-      getSocket().emit("room:join", { code, ...draft, clientId: getClientId() }, (res: JoinAck) => {
-        if (!applyJoin(res)) setJoinError(res.error ?? "Couldn't join that room.");
-      });
+      if (retryRef.current) clearTimeout(retryRef.current);
+      const attempt = () =>
+        getSocket().emit("room:join", { code, ...draft, clientId: getClientId() }, (res: JoinAck) => {
+          if (applyJoin(res)) {
+            setWaiting(false);
+            return;
+          }
+          if (res.reason === "wait") {
+            // Late arrivals: keep trying quietly until the current game ends
+            setWaiting(true);
+            retryRef.current = setTimeout(attempt, 4000);
+            return;
+          }
+          setWaiting(false);
+          setJoinError(res.error ?? "Couldn't join that room.");
+        });
+      attempt();
     },
     [code, applyJoin]
+  );
+
+  const cancelWaiting = useCallback(() => {
+    if (retryRef.current) clearTimeout(retryRef.current);
+    setWaiting(false);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (retryRef.current) clearTimeout(retryRef.current);
+    },
+    []
   );
 
   const addPlayer = useCallback((draft: PlayerDraft, done: (error?: string) => void) => {
@@ -127,6 +158,7 @@ export function useOnlineRoom(code: string) {
       setPlaylist: (playlist) => emit("room:set-playlist", { playlist }),
       setAnswerer: (deviceId, playerId) => emit("room:set-answerer", { deviceId, playerId }),
       lock: (locked) => emit("room:lock", { locked }),
+      lateJoiners: (allow) => emit("room:late-joiners", { allow }),
       kick: (playerId) => emit("player:kick", { playerId }),
       react: (emoji) => getSocket().emit("room:reaction", { emoji }),
     };
@@ -151,7 +183,7 @@ export function useOnlineRoom(code: string) {
     };
   }, [snapshot, status, myDeviceId, controls, feedback]);
 
-  return { status, client, snapshot, join, joinError, addPlayer, connected, reactions: feedback.reactions };
+  return { status, client, snapshot, join, joinError, waiting, cancelWaiting, addPlayer, connected, reactions: feedback.reactions };
 }
 
 /** The TV: a viewer with no players. */

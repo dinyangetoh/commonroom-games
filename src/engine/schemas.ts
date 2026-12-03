@@ -17,6 +17,8 @@ export const RoomCreateSchema = z.object({
   difficulty: PresetSchema.default("normal"),
   setupType: z.enum(["phones", "tv", "remote"]).default("phones"),
   scoring: z.enum(["solo", "coop"]).default("solo"),
+  /** Let new phones join after the games have started */
+  lateJoiners: z.boolean().default(false),
   /** Game-specific overrides by game id; validated by each game module */
   configs: z.record(GameIdSchema, z.unknown()).optional(),
   /** Analytics: the night's id from the setup screen, and the host device's anonymous id */
@@ -27,6 +29,7 @@ export const RoomCreateSchema = z.object({
 /** A night started on the TV: tonight's games (the first phone to join can change them) */
 export const ScreenRoomSchema = z.object({
   playlist: z.array(GameIdSchema).min(1).max(12),
+  lateJoiners: z.boolean().default(false),
   sessionId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
   clientId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
 });
@@ -87,6 +90,8 @@ export const PlayerRenameSchema = z.object({
   playerId: z.string().min(1),
   name: z.string().min(1).max(24),
 });
+
+export const LateJoinersSchema = z.object({ allow: z.boolean() });
 
 export const RoomLockSchema = z.object({
   locked: z.boolean(),

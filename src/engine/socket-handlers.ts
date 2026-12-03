@@ -11,6 +11,7 @@ import {
   ReactionSchema,
   RoomCreateSchema,
   ScreenRoomSchema,
+  LateJoinersSchema,
   RoomJoinSchema,
   RoomLockSchema,
   RoomUpdateConfigSchema,
@@ -108,11 +109,11 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         ack?.({ ok: false, error: "Invalid room settings." });
         return;
       }
-      const { playlist, hostName, avatar, ageGroup, difficulty, setupType, scoring, configs, sessionId, clientId } = parsed.data;
+      const { playlist, hostName, avatar, ageGroup, difficulty, setupType, scoring, configs, sessionId, clientId, lateJoiners } = parsed.data;
 
       let roomCodeRef = "";
       const created = manager.createRoom(
-        { playlist, difficulty, setupType, scoring, configs, sessionId, clientId },
+        { playlist, difficulty, setupType, scoring, configs, sessionId, clientId, lateJoiners },
         callbacksFor(io, () => roomCodeRef)
       );
       if (!created.ok) {
@@ -165,6 +166,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
           setupType: "tv",
           sessionId: parsed.data.sessionId,
           clientId: parsed.data.clientId,
+          lateJoiners: parsed.data.lateJoiners,
         },
         callbacksFor(io, () => roomCodeRef)
       );
@@ -217,7 +219,8 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
 
       const joined = room.joinPlayer({ socketId: socket.id, name, avatar, ageGroup, deviceToken, clientId });
       if (!joined.ok) {
-        ack?.({ ok: false, error: joined.error });
+        // "wait": a game is on and late joiners are allowed; the phone tries again when it ends
+        ack?.({ ok: false, error: joined.error, reason: joined.reason });
         return;
       }
 
@@ -260,6 +263,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
     command("room:set-playlist", (room, p) => room.setPlaylist(socket.id, p.playlist), SetPlaylistSchema);
     command("room:set-answerer", (room, p) => room.setAnswerer(socket.id, p.deviceId, p.playerId), SetAnswererSchema);
     command("room:lock", (room, p) => room.setLocked(socket.id, p.locked), RoomLockSchema);
+    command("room:late-joiners", (room, p) => room.setLateJoiners(socket.id, p.allow), LateJoinersSchema);
     command("player:kick", (room, p) => room.kickPlayer(socket.id, p.playerId), PlayerKickSchema);
     command("player:rename", (room, p) => room.renamePlayer(socket.id, p.playerId, p.name), PlayerRenameSchema);
 

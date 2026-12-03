@@ -101,6 +101,8 @@ function StartGameNight() {
   const [playlist, setPlaylist] = useState<string[]>(READY_GAMES.map((g) => g.id));
   const [difficulty, setDifficulty] = useState<Preset>("easy");
   const [scoring, setScoring] = useState<ScoringStyle>("solo");
+  /** New phones may join after the first game starts */
+  const [lateJoiners, setLateJoiners] = useState(false);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [more, setMore] = useState(false);
@@ -172,6 +174,7 @@ function StartGameNight() {
         difficulty,
         setupType: setup,
         scoring,
+        lateJoiners,
         sessionId: ids.sessionId,
         clientId: ids.clientId,
       },
@@ -357,6 +360,17 @@ function StartGameNight() {
                   { id: "coop", label: "Co-op" },
                 ]}
               />
+              {!local && (
+                <Segmented<"closed" | "open">
+                  label="Late arrivals"
+                  value={lateJoiners ? "open" : "closed"}
+                  onChange={(v) => setLateJoiners(v === "open")}
+                  options={[
+                    { id: "closed", label: "Room closes at start" },
+                    { id: "open", label: "Can join between games" },
+                  ]}
+                />
+              )}
             </div>
           )}
         </Section>

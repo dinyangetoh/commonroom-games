@@ -35,6 +35,7 @@ export class RoomManager {
       configs?: Record<string, unknown>;
       sessionId?: string;
       clientId?: string;
+      lateJoiners?: boolean;
     },
     callbacks: RoomCallbacks
   ): { ok: true; room: Room } | { ok: false; error: string } {
@@ -53,6 +54,7 @@ export class RoomManager {
         configs: configs.configs,
         sessionId: params.sessionId,
         clientId: params.clientId,
+        lateJoiners: params.lateJoiners,
       },
       { ...callbacks, onCheckpoint: callbacks.onCheckpoint ?? this.onCheckpoint }
     );

@@ -114,6 +114,7 @@ export function useLocalRoom(setup: LocalSetup | null) {
       setPlaylist: (playlist) => run((r) => r.setPlaylist(LOCAL_DEVICE, playlist)),
       setAnswerer: (deviceId, playerId) => run((r) => r.setAnswerer(LOCAL_DEVICE, deviceId, playerId)),
       lock: () => {},
+      lateJoiners: () => {},
       kick: (playerId) => run((r) => r.kickPlayer(LOCAL_DEVICE, playerId)),
       react: () => {},
     }),

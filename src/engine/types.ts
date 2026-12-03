@@ -220,6 +220,10 @@ export interface RoomSnapshot<TConfig = unknown, TView = unknown> {
   code: string;
   phase: RoomPhase;
   locked: boolean;
+  /** New phones may join after the games have started (host setting) */
+  lateJoiners: boolean;
+  /** New phones can join right now (not locked, and games not started or late joiners allowed) */
+  joinOpen: boolean;
   paused: boolean;
   /** One device: the player the device must be passed to before the clock restarts */
   handoffTo: string | null;

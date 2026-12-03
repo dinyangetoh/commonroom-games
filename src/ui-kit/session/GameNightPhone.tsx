@@ -113,6 +113,43 @@ function HostSettings({ client }: { client: RoomClient }) {
   );
 }
 
+/** Host only: whether people can still join once the games have started. */
+function LateJoiners({ client }: { client: RoomClient }) {
+  const { snapshot, controls } = client;
+  const started = snapshot.phase !== "LOBBY";
+  const status = snapshot.locked
+    ? "The room is locked: nobody new can join."
+    : snapshot.lateJoiners
+      ? started
+        ? "Late arrivals can join between games. Anyone who arrives mid-game is let in when it ends."
+        : "Late arrivals can join between games, after the first game starts."
+      : started
+        ? "The games have started, so the room is closed to new players."
+        : "The room closes to new players when the first game starts.";
+  return (
+    <div className="sb-card flex flex-col gap-2 p-4" data-testid="late-joiners">
+      <div className="flex items-center justify-between gap-3">
+        <span id="late-joiners-label" className="font-display text-lg font-bold leading-tight">
+          Let people join late
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={snapshot.lateJoiners}
+          aria-labelledby="late-joiners-label"
+          onClick={() => controls.lateJoiners(!snapshot.lateJoiners)}
+          className={`relative h-9 w-16 shrink-0 rounded-full border-2 border-line transition ${snapshot.lateJoiners ? "bg-a-ooo" : "bg-track"}`}
+        >
+          <span className={`absolute top-0.5 h-7 w-7 rounded-full border-2 border-line bg-card transition-all ${snapshot.lateJoiners ? "left-[30px]" : "left-0.5"}`} />
+        </button>
+      </div>
+      <p className="text-sm text-muted" data-testid="join-status">
+        {status}
+      </p>
+    </div>
+  );
+}
+
 function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () => void }) {
   const { snapshot, controls, isHost, myDeviceId, local } = client;
   const host = snapshot.players.find((p) => p.isHost);
@@ -165,6 +202,7 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
         </div>
 
         {!local && <InvitePanel code={snapshot.code} />}
+        {!local && <LateJoiners client={client} />}
 
         <Players client={client} onAddPlayer={onAddPlayer} />
       </div>
@@ -425,6 +463,8 @@ function Between({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: ()
                 That was the last game in the playlist.
               </p>
             )}
+            {!client.local && <LateJoiners client={client} />}
+            {!client.local && snapshot.joinOpen && <InvitePanel code={snapshot.code} />}
             <div className="grid grid-cols-1 gap-2.5">
               <button
                 type="button"
