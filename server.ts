@@ -7,6 +7,7 @@ import { attachSocketHandlers } from "./src/engine/socket-handlers";
 import { gameRegistry } from "./src/games/registry.server";
 import { SUITE_NAME } from "./src/lib/brand";
 import { checkpointToEvent, createTracker, handleAnalyticsRoute } from "./src/analytics/server";
+import { createHouseholdStore, handleHouseholdRoute } from "./src/household/server";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOSTNAME || "0.0.0.0";
@@ -21,11 +22,15 @@ async function bootstrap() {
   await app.prepare();
 
   const tracker = await createTracker();
+  const households = await createHouseholdStore();
   const roomManager = new RoomManager(gameRegistry, checkpointToEvent(tracker));
 
   const httpServer = http.createServer(async (req, res) => {
     if (req.url?.startsWith("/api/events") || req.url?.startsWith("/api/admin/")) {
       if (await handleAnalyticsRoute(req, res, tracker)) return;
+    }
+    if (req.url?.startsWith("/api/household")) {
+      if (await handleHouseholdRoute(req, res, households)) return;
     }
     if (req.url === "/api/health") {
       const stats = roomManager.getStats();

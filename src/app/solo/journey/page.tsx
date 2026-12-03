@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { JOURNEY_WORLD_1 } from "@/games/wordshift/core";
+import { subscribeDoc } from "@/household/client";
 import { loadSoloProgress } from "@/lib/storage";
 import { Navbar } from "@/ui-kit/Navbar";
 import { ArrowLeft, Crown, Lock, Play, Star } from "lucide-react";
@@ -11,7 +12,9 @@ export default function SoloJourneyMapPage() {
   const [starsMap, setStarsMap] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    setStarsMap(loadSoloProgress().journeyStars);
+    const load = () => setStarsMap(loadSoloProgress().journeyStars);
+    load();
+    return subscribeDoc("solo", load);
   }, []);
 
   const totalStars = Object.values(starsMap).reduce((a, b) => a + b, 0);

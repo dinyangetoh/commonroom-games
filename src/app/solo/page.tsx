@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { JOURNEY_WORLD_1 } from "@/games/wordshift/core";
 import { getTodayKey } from "@/games/wordshift/dictionary-client";
+import { subscribeDoc } from "@/household/client";
 import { loadSoloProgress, type SoloProgressData } from "@/lib/storage";
 import { Navbar } from "@/ui-kit/Navbar";
 import {
@@ -22,7 +23,9 @@ export default function SoloHubPage() {
   const today = getTodayKey();
 
   useEffect(() => {
-    setProgress(loadSoloProgress());
+    const load = () => setProgress(loadSoloProgress());
+    load();
+    return subscribeDoc("solo", load);
   }, []);
 
   const totalStars = progress

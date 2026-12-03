@@ -1,13 +1,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import path from "node:path";
-import pg from "pg";
 import type { RoomCheckpoint } from "@/engine/types";
 import { GAME_CATALOG } from "@/games/catalog";
 import { RateLimiter } from "@/lib/safety";
 import { ClientBatchSchema } from "./events";
 import { buildReport, buildTimeline } from "./report";
-import { FileSink, PostgresSink, type AnalyticsSink } from "./sinks";
+import { getPool } from "@/server/db";
+import { FileSink, PostgresSink, type AnalyticsSink, type PgPoolLike } from "./sinks";
 import { Tracker } from "./tracker";
 
 /**
@@ -15,19 +15,10 @@ import { Tracker } from "./tracker";
  * - DATABASE_URL set → Postgres (e.g. DigitalOcean Managed PostgreSQL, Neon, Supabase)
  * - otherwise → daily JSON-lines files in ANALYTICS_DIR (default data/analytics)
  */
-export async function createTracker(env = process.env): Promise<Tracker> {
-  let sink: AnalyticsSink;
-  if (env.DATABASE_URL) {
-    const pool = new pg.Pool({
-      connectionString: env.DATABASE_URL,
-      // Managed Postgres needs TLS; set DATABASE_SSL=false for a local database
-      ssl: env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: env.DATABASE_SSL_STRICT === "true" },
-      max: 4,
-    });
-    sink = new PostgresSink(pool);
-  } else {
-    sink = new FileSink(env.ANALYTICS_DIR ?? path.join(process.cwd(), "data", "analytics"));
-  }
+export async function createTracker(env = process.env, pool: PgPoolLike | null = getPool(env)): Promise<Tracker> {
+  let sink: AnalyticsSink = pool
+    ? new PostgresSink(pool)
+    : new FileSink(env.ANALYTICS_DIR ?? path.join(process.cwd(), "data", "analytics"));
   try {
     await sink.init();
   } catch (err) {
@@ -48,7 +39,7 @@ export function checkpointToEvent(tracker: Tracker) {
 
 const titleOf = (id?: string) => GAME_CATALOG.find((g) => g.id === id)?.title ?? id ?? "a game";
 
-function readBody(req: IncomingMessage, limit: number): Promise<string> {
+export function readBody(req: IncomingMessage, limit: number): Promise<string> {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks: Buffer[] = [];

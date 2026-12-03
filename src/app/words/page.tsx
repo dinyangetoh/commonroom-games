@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { loadClientMeanings } from "@/games/wordshift/dictionary-client";
+import { subscribeDoc } from "@/household/client";
 import { loadSoloProgress } from "@/lib/storage";
 import { Navbar } from "@/ui-kit/Navbar";
 import { BookOpen, Flame, Search } from "lucide-react";
@@ -14,10 +15,14 @@ export default function WordCollectionPage() {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    const prog = loadSoloProgress();
-    setWords(prog.wordsFound);
-    setCustomWords(prog.customFamilyWords ?? []);
+    const load = () => {
+      const prog = loadSoloProgress();
+      setWords(prog.wordsFound);
+      setCustomWords(prog.customFamilyWords ?? []);
+    };
+    load();
     loadClientMeanings().then(setMeanings).catch(() => {});
+    return subscribeDoc("solo", load);
   }, []);
 
   const filtered = words.filter((w) =>

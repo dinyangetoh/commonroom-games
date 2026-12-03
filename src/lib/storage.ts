@@ -1,3 +1,5 @@
+import { readLocal, writeLocal } from "@/household/client";
+
 export interface SoloProgressData {
   journeyStars: Record<string, number>; // key: "1-1" -> 1..3
   bestEndlessWords: number;
@@ -9,38 +11,16 @@ export interface SoloProgressData {
   customFamilyWords: string[];
 }
 
-const SOLO_KEY = "wordshift_solo_progress_v1";
 const DEVICE_TOKEN_PREFIX = "crg_device_token_";
 
-const DEFAULT_SOLO: SoloProgressData = {
-  journeyStars: {},
-  bestEndlessWords: 0,
-  bestEndlessScore: 0,
-  dailyCompleted: {},
-  dailyStreak: 0,
-  lastPlayedDate: null,
-  wordsFound: [],
-  customFamilyWords: [],
-};
-
+/** Solo progress is saved to the household in the database, with a copy on this device. */
 export function loadSoloProgress(): SoloProgressData {
-  if (typeof window === "undefined") return { ...DEFAULT_SOLO };
-  try {
-    const raw = window.localStorage.getItem(SOLO_KEY);
-    if (!raw) return { ...DEFAULT_SOLO };
-    return { ...DEFAULT_SOLO, ...(JSON.parse(raw) as Partial<SoloProgressData>) };
-  } catch {
-    return { ...DEFAULT_SOLO };
-  }
+  return readLocal("solo");
 }
 
 export function saveSoloProgress(data: SoloProgressData) {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(SOLO_KEY, JSON.stringify(data));
-  } catch {
-    // ignore storage quota errors
-  }
+  writeLocal("solo", data);
 }
 
 export function recordFoundWords(words: string[]): SoloProgressData {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { subscribeDoc } from "@/household/client";
 import { profileStore } from "./local-store";
 import type { Member } from "./types";
 
@@ -12,6 +13,8 @@ export function useFamily() {
   useEffect(() => {
     setMembers(profileStore.listMembers());
     setLoaded(true);
+    // Changes from the server or another device
+    return subscribeDoc("family", () => setMembers(profileStore.listMembers()));
   }, []);
 
   const save = useCallback((member: Omit<Member, "id"> & { id?: string }) => {

@@ -3,14 +3,17 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { startVisitTracking, trackPage } from "@/lib/analytics-client";
+import { startHouseholdSync } from "@/household/client";
 import { startPwa } from "@/lib/pwa";
 
-/** Visit tracking and add-to-home-screen support for every page (renders nothing). */
+/** Saving to the database, visit tracking and add-to-home-screen support for every page (renders nothing). */
 export function AppRuntime() {
   const pathname = usePathname();
 
   useEffect(() => {
     startPwa();
+    // The family and progress: pull from the database, send anything only this device has
+    if (!window.location.pathname.startsWith("/admin")) startHouseholdSync();
     // The numbers page doesn't count as using the app
     if (!window.location.pathname.startsWith("/admin")) startVisitTracking();
   }, []);

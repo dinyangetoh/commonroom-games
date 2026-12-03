@@ -1,5 +1,7 @@
 # What Common Room Games records
 
+This page is about analytics only. Families and progress are saved separately in the household tables (see `PRODUCTION.md`), and the two are never linked.
+
 Anonymous by design: children play, so there are **no names, no accounts, no emails, no IP addresses stored, and no fingerprinting**. Every event is one row in `analytics_events` (Postgres) or one line in `data/analytics/YYYY-MM-DD.jsonl` (no database).
 
 ## The three ids

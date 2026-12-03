@@ -9,6 +9,9 @@ import { getClientId, newSessionId, trackCheckpoint } from "@/lib/analytics-clie
 import { ROOM_NAME } from "@/lib/brand";
 import { getSocket } from "@/lib/socket-client";
 import { setDeviceToken } from "@/lib/storage";
+import { readLocal, writeLocal } from "@/household/client";
+import type { LastNightDoc } from "@/household/docs";
+import { SaveStatus } from "@/household/SaveStatus";
 import { useFamily } from "@/profiles/useFamily";
 import type { Member } from "@/profiles/types";
 import { Avatar } from "@/ui-kit/Avatar";
@@ -25,21 +28,11 @@ const SETUPS: Array<{ id: SetupType; title: string; note: string; icon: typeof S
   { id: "remote", title: "Remote", note: "Video call", icon: Video },
 ];
 
-/** What this device chose last time, so the next night is one tap. */
-const LAST_NIGHT_KEY = "crg_last_night_v1";
-interface LastNight {
-  setup: SetupType;
-  picked: string[];
-  playlist: string[];
-  difficulty: Preset;
-}
+/** What this household chose last time, so the next night is one tap (saved with the family). */
+type LastNight = Pick<LastNightDoc, "picked" | "playlist"> & { setup?: SetupType; difficulty?: Preset };
 
-function loadLastNight(): Partial<LastNight> {
-  try {
-    return JSON.parse(localStorage.getItem(LAST_NIGHT_KEY) ?? "{}") as Partial<LastNight>;
-  } catch {
-    return {};
-  }
+function loadLastNight(): LastNight {
+  return readLocal("last_night");
 }
 
 function isSetup(value: unknown): value is SetupType {
@@ -151,11 +144,7 @@ function StartGameNight() {
   const start = () => {
     if (!host || playlist.length === 0) return;
     setError(null);
-    try {
-      localStorage.setItem(LAST_NIGHT_KEY, JSON.stringify({ setup, picked, playlist, difficulty } satisfies LastNight));
-    } catch {
-      // not remembered this time
-    }
+    writeLocal("last_night", { setup, picked, playlist, difficulty, updatedAt: Date.now() });
 
     if (local) {
       saveLocalSetup({
@@ -255,7 +244,7 @@ function StartGameNight() {
         >
           <p className="-mt-1 text-sm text-muted">
             {editing
-              ? "Tap someone to forget them on this device."
+              ? "Tap someone to remove them from your family (on every device)."
               : local
                 ? "Tap to add or take out."
                 : `Pick yourself and anyone sharing your phone. Others join from their own phones once ${ROOM_NAME} is open.`}
@@ -318,7 +307,7 @@ function StartGameNight() {
                 submitLabel="Add to tonight"
                 onCancel={() => setAdding(false)}
                 onSubmit={(draft) => {
-                  // Saved to this device's family so next time it's one tap
+                  // Saved to the family (online) so next time it's one tap, on any device
                   const member = save(draft);
                   setPicked((list) => [...list, member.id]);
                   setAdding(false);
@@ -326,6 +315,7 @@ function StartGameNight() {
               />
             </div>
           )}
+          {members.length > 0 && <SaveStatus className="self-start" />}
         </Section>
 
         <Section n={3} title="What shall we play?">

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Flame, Monitor, Smartphone } from "lucide-react";
+import { ArrowRight, Flame, Monitor, Smartphone, Users } from "lucide-react";
 import { GAME_CATALOG, type GameCatalogEntry } from "@/games/catalog";
 import { SUITE_NAME } from "@/lib/brand";
 import { ButtonLink } from "@/ui-kit/Button";
@@ -171,6 +171,9 @@ export default function HomePage() {
             </Link>
             <Link href="/games/wordshift" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink underline">
               About WordShift <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link href="/family" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline">
+              <Users className="h-4 w-4" /> Your family &amp; family code
             </Link>
           </div>
 
