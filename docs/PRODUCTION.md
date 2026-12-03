@@ -62,9 +62,10 @@ There's no sign-up. The first time a device has something worth saving, the serv
 ## Launch checklist
 
 1. **Postgres:** create it (DigitalOcean Managed PostgreSQL 16, or Neon). The app creates its `analytics_events` table on start.
-2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers).
-3. **Environment variables** (see `.env.example`):
+2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers). On DigitalOcean, `doctl apps create --spec .do/app.yaml` sets up the app and its database together; it deploys the `main` branch of `dinyangetoh/commonroom-games` on every push.
+3. **Environment variables** (see `.env.example`; the spec fills in all but `ADMIN_KEY`):
    - `DATABASE_URL`: the database connection string.
+   - `DATABASE_CA_CERT`: the database's CA certificate, so the app checks it is talking to the real database (`${db.CA_CERT}` on App Platform). For Neon or Supabase use `DATABASE_SSL_STRICT=true` instead.
    - `ADMIN_KEY`: a long random string; it opens `/admin`. Without it, `/admin` is locked in production.
    - `NODE_ENV=production`, `PORT=3000`.
 4. **Domain and HTTPS:** add your domain in App Platform; certificates are automatic. WebSockets work over the same HTTPS address.

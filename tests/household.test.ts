@@ -208,3 +208,23 @@ describe("Household API", () => {
     expect(form.status).toBe(415);
   });
 });
+
+describe("Database TLS settings", () => {
+  it("drops sslmode from the URL so our TLS settings apply", async () => {
+    const { withoutSslParams } = await import("@/server/db");
+    expect(withoutSslParams("postgresql://u:p@db.example.com:25060/defaultdb?sslmode=require")).toBe(
+      "postgresql://u:p@db.example.com:25060/defaultdb",
+    );
+    expect(withoutSslParams("postgres://u:p@h/db?sslmode=require&application_name=crg")).toBe("postgres://u:p@h/db?application_name=crg");
+    expect(withoutSslParams("not a url")).toBe("not a url");
+  });
+
+  it("verifies against the database's CA when one is given", async () => {
+    const { sslFor } = await import("@/server/db");
+    const ca = "-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----";
+    expect(sslFor({ DATABASE_CA_CERT: ca })).toEqual({ ca, rejectUnauthorized: true });
+    expect(sslFor({ DATABASE_SSL_STRICT: "true" })).toEqual({ rejectUnauthorized: true });
+    expect(sslFor({})).toEqual({ rejectUnauthorized: false });
+    expect(sslFor({ DATABASE_SSL: "false", DATABASE_CA_CERT: ca })).toBe(false);
+  });
+});
