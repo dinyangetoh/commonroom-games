@@ -1,0 +1,76 @@
+/* Common Room Games: theme 3a Storybook */
+@import url('https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Andika:wght@400;700&display=swap');
+
+:root {
+  --font-display: 'Grandstander', system-ui, sans-serif;
+  --font-body: 'Andika', system-ui, sans-serif;
+
+  --bg: #F1E8D8;
+  --card: #FFFCF5;
+  --ink: #2E2420;
+  --muted: #6E5E52;
+  --faint: #8E7D66;
+  --line: #2E2420;
+  --dash: #9C8B72;
+  --track: #D9CCB5;
+  --chip: #EFE6D6;
+  --inverse: #2E2420;
+  --on-inverse: #FFFCF5;
+  --on-accent: #FFFCF5;
+  --ink-fixed: #2E2420; /* text on mustard and pastels, both modes */
+
+  --a-ws: #C8472A;
+  --a-ooo: #3E7A3A;
+  --a-spot: #E3A72F;
+  --a-hunt: #2F6FAE;
+  --a-doodle: #9A3F86;
+
+  --picture-a: #F3EBDD;
+  --picture-b: #EADFCB;
+
+  --radius-card: 20px 26px 18px 24px;
+  --radius-button: 22px 26px 22px 28px;
+  --border: 2.5px solid var(--line);
+  --shadow-block: 0 5px 0 var(--line);
+  --shadow-button: 0 6px 0 var(--line);
+  --shadow-pressed: 0 1px 0 var(--line);
+  --tap-min: 64px;
+  --picture-min: 120px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #15142E;
+  --card: #25234A;
+  --ink: #F5F3FF;
+  --muted: #A9A4D3;
+  --faint: #8A85B8;
+  --line: #0B0A1A;
+  --dash: #4E4A80;
+  --track: #2E2B5A;
+  --chip: #2F2D58;
+  --inverse: #F5F3FF;
+  --on-inverse: #15142E;
+  --on-accent: #15142E;
+
+  --a-ws: #F2805F;
+  --a-ooo: #6CC062;
+  --a-spot: #F5C04F;
+  --a-hunt: #6FA5E0;
+  --a-doodle: #D27BC0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    --bg: #15142E; --card: #25234A; --ink: #F5F3FF; --muted: #A9A4D3; --faint: #8A85B8;
+    --line: #0B0A1A; --dash: #4E4A80; --track: #2E2B5A; --chip: #2F2D58;
+    --inverse: #F5F3FF; --on-inverse: #15142E; --on-accent: #15142E;
+    --a-ws: #F2805F; --a-ooo: #6CC062; --a-spot: #F5C04F; --a-hunt: #6FA5E0; --a-doodle: #D27BC0;
+  }
+}
+
+/* TV is always dark */
+.tv {
+  --bg: #15142E; --card: #25234A; --ink: #F5F3FF; --muted: #A9A4D3;
+  --a-ws: #F2805F; --a-ooo: #6CC062; --a-spot: #F5C04F; --a-hunt: #6FA5E0; --a-doodle: #D27BC0;
+  background: radial-gradient(90% 70% at 50% 40%, #2A2760 0%, #15142E 70%);
+}

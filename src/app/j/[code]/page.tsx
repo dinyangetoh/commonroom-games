@@ -1,10 +1,7 @@
 import { redirect } from "next/navigation";
 
-export default async function InviteRedirectPage({
-  params,
-}: {
-  params: Promise<{ code: string }>;
-}) {
+/** Invite links and QR codes land here. */
+export default async function JoinLink({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  redirect(`/r/${encodeURIComponent(code.toUpperCase())}`);
+  redirect(`/play/${code.toUpperCase()}`);
 }

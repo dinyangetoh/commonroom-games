@@ -1,9 +1,48 @@
 {
-  "name": "WordShift",
-  "short_name": "WordShift",
-  "description": "Change one letter. Make a new word. Keep the chain going.",
-  "start_url": "/",
+  "id": "/",
+  "name": "Common Room Games",
+  "short_name": "Common Room",
+  "description": "Short party games for everyone in the room, from age 4 to grandparents.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#FAF7F0",
-  "theme_color": "#EE5A3B"
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F1E8D8",
+  "theme_color": "#C8472A",
+  "categories": ["games", "entertainment", "kids", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start a game night",
+      "short_name": "Game night",
+      "url": "/host?source=shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Join a room",
+      "short_name": "Join",
+      "url": "/join?source=shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Play on one phone",
+      "short_name": "One phone",
+      "url": "/host?setup=local&source=shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Daily Ladder (solo)",
+      "short_name": "Solo",
+      "url": "/solo?source=shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }

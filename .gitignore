@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-*/
 out/
 dist/
 .env
@@ -8,3 +9,7 @@ dist/
 *.log
 *.tsbuildinfo
 public/word-data/
+
+# Analytics event files (local development)
+data/analytics/
+data/households.json*

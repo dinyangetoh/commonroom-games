@@ -1,0 +1,20 @@
+{
+  "id": "naija",
+  "title": "Naija everyday",
+  "scene": "Saturday market",
+  "items": [
+    { "id": "danfo-bus", "label": "Danfo bus", "emoji": "🚐", "colours": ["yellow"], "categories": ["vehicle", "road", "wheels", "naija"], "locales": ["ng"] },
+    { "id": "okada", "label": "Okada", "emoji": "🛵", "colours": ["red"], "categories": ["vehicle", "road", "wheels", "ride", "naija"], "locales": ["ng"] },
+    { "id": "agege-bread", "label": "Agege bread", "emoji": "🥖", "colours": ["brown"], "categories": ["food", "breakfast", "baked", "naija"], "locales": ["ng"] },
+    { "id": "jollof-rice", "label": "Jollof rice", "emoji": "🍛", "colours": ["orange", "red"], "categories": ["food", "cooked", "naija"], "locales": ["ng"] },
+    { "id": "mango", "label": "Mango", "emoji": "🥭", "colours": ["yellow", "green"], "categories": ["food", "fruit", "sweet", "naija"], "locales": ["ng"] },
+    { "id": "pineapple", "label": "Pineapple", "emoji": "🍍", "colours": ["yellow"], "categories": ["food", "fruit", "sweet"], "locales": ["ng"] },
+    { "id": "coconut", "label": "Coconut", "emoji": "🥥", "colours": ["brown"], "categories": ["food", "fruit", "naija"], "locales": ["ng"] },
+    { "id": "plantain", "label": "Plantain", "emoji": "🍌", "colours": ["yellow"], "categories": ["food", "fruit", "naija"], "locales": ["ng"] },
+    { "id": "pepper", "label": "Pepper", "emoji": "🌶️", "colours": ["red"], "categories": ["food", "vegetable", "spicy", "naija"], "locales": ["ng"] },
+    { "id": "yam", "label": "Yam", "emoji": "🍠", "colours": ["brown"], "categories": ["food", "vegetable", "naija"], "locales": ["ng"] },
+    { "id": "palm-tree", "label": "Palm tree", "emoji": "🌴", "colours": ["green"], "categories": ["plant", "tree", "naija"], "locales": ["ng"] },
+    { "id": "drum-talking", "label": "Talking drum", "emoji": "🪘", "colours": ["brown"], "categories": ["music", "noisy", "naija"], "locales": ["ng"] },
+    { "id": "football", "label": "Football", "emoji": "⚽", "colours": ["white", "black"], "categories": ["toy", "sport", "round", "bounces"], "locales": ["ng"] }
+  ]
+}

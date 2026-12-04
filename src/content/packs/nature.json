@@ -1,0 +1,23 @@
+{
+  "id": "nature",
+  "title": "Outside",
+  "scene": "In the garden",
+  "items": [
+    { "id": "sun", "label": "Sun", "emoji": "☀️", "colours": ["yellow"], "categories": ["sky", "hot", "round"] },
+    { "id": "moon", "label": "Moon", "emoji": "🌙", "colours": ["yellow"], "categories": ["sky", "night"] },
+    { "id": "star", "label": "Star", "emoji": "⭐", "colours": ["yellow"], "categories": ["sky", "night"] },
+    { "id": "cloud", "label": "Cloud", "emoji": "☁️", "colours": ["white"], "categories": ["sky", "weather"] },
+    { "id": "rainbow", "label": "Rainbow", "emoji": "🌈", "colours": ["red", "yellow", "blue"], "categories": ["sky", "weather"] },
+    { "id": "umbrella", "label": "Umbrella", "emoji": "☂️", "colours": ["purple"], "categories": ["weather", "keeps-dry"] },
+    { "id": "snowman", "label": "Snowman", "emoji": "⛄", "colours": ["white"], "categories": ["weather", "cold"] },
+    { "id": "tree", "label": "Tree", "emoji": "🌳", "colours": ["green"], "categories": ["plant", "tree"] },
+    { "id": "flower", "label": "Flower", "emoji": "🌻", "colours": ["yellow"], "categories": ["plant", "flower"] },
+    { "id": "rose", "label": "Rose", "emoji": "🌹", "colours": ["red"], "categories": ["plant", "flower"] },
+    { "id": "cactus", "label": "Cactus", "emoji": "🌵", "colours": ["green"], "categories": ["plant", "prickly"] },
+    { "id": "leaf", "label": "Leaf", "emoji": "🍁", "colours": ["red", "orange"], "categories": ["plant"] },
+    { "id": "mushroom", "label": "Mushroom", "emoji": "🍄", "colours": ["red", "white"], "categories": ["plant"] },
+    { "id": "house", "label": "House", "emoji": "🏠", "colours": ["red"], "categories": ["building"] },
+    { "id": "fire", "label": "Fire", "emoji": "🔥", "colours": ["orange", "red"], "categories": ["hot"] },
+    { "id": "ice", "label": "Ice cube", "emoji": "🧊", "colours": ["blue"], "categories": ["cold"] }
+  ]
+}

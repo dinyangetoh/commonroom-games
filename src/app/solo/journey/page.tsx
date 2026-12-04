@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { JOURNEY_WORLD_1 } from "@/game-core";
+import { JOURNEY_WORLD_1 } from "@/games/wordshift/core";
+import { subscribeDoc } from "@/household/client";
 import { loadSoloProgress } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
+import { Navbar } from "@/ui-kit/Navbar";
 import { ArrowLeft, Crown, Lock, Play, Star } from "lucide-react";
 
 export default function SoloJourneyMapPage() {
   const [starsMap, setStarsMap] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    setStarsMap(loadSoloProgress().journeyStars);
+    const load = () => setStarsMap(loadSoloProgress().journeyStars);
+    load();
+    return subscribeDoc("solo", load);
   }, []);
 
   const totalStars = Object.values(starsMap).reduce((a, b) => a + b, 0);
@@ -25,22 +28,22 @@ export default function SoloJourneyMapPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/solo"
-              className="rounded-xl border border-[#DED5C5] bg-white p-2 text-[#5C5876]"
+              className="rounded-xl border border-track bg-card p-2 text-muted"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-a-ws">
                 World 1
               </div>
-              <h1 className="font-display text-3xl font-bold text-[#1C1936]">
+              <h1 className="font-display text-3xl font-bold text-ink">
                 First Steps
               </h1>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FEF3C7] border border-[#F5A623]/40 px-4 py-2 font-display text-lg font-bold text-[#92400E]">
-            <Star className="h-5 w-5 fill-[#F5A623] text-[#F5A623]" />
+          <div className="inline-flex items-center gap-1.5 rounded-2xl bg-badge-gold border border-a-spot/40 px-4 py-2 font-display text-lg font-bold text-badge-gold-ink">
+            <Star className="h-5 w-5 fill-a-spot text-a-spot" />
             {totalStars} / {JOURNEY_WORLD_1.length * 3}
           </div>
         </div>
@@ -59,37 +62,37 @@ export default function SoloJourneyMapPage() {
                 key={key}
                 className={`rounded-3xl border p-4 sm:p-5 flex items-center justify-between gap-4 transition ${
                   isBoss
-                    ? "border-[#F5A623] bg-gradient-to-r from-[#FFFBEB] to-white"
+                    ? "border-a-spot bg-gradient-to-r from-badge-gold to-white"
                     : unlocked
-                    ? "border-[#E8E0D2] bg-white hover:border-[#EE5A3B]"
-                    : "border-[#EAE2D4] bg-[#F5F1E9] opacity-70"
+                    ? "border-track bg-card hover:border-a-ws"
+                    : "border-track bg-chip opacity-70"
                 }`}
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-xl font-bold ${
                       isBoss
-                        ? "bg-[#F5A623] text-white"
+                        ? "bg-a-spot text-ink-fixed"
                         : earned >= 3
-                        ? "bg-[#0F766E] text-white"
+                        ? "bg-a-ooo text-ink-fixed"
                         : unlocked
-                        ? "bg-[#1C1936] text-white"
-                        : "bg-[#DED5C5] text-[#7A748E]"
+                        ? "bg-inverse text-ink-fixed"
+                        : "bg-track text-muted"
                     }`}
                   >
                     {isBoss ? <Crown className="h-6 w-6" /> : lvl.level}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h2 className="font-display text-lg font-bold text-[#1C1936] truncate">
+                      <h2 className="font-display text-lg font-bold text-ink truncate">
                         {lvl.title}
                       </h2>
-                      <span className="rounded-full bg-[#FAF7F0] border border-[#E5DDD0] px-2 py-0.5 text-[10px] font-bold uppercase text-[#5C5876]">
+                      <span className="rounded-full bg-page border border-track px-2 py-0.5 text-[10px] font-bold uppercase text-muted">
                         {lvl.config.mode}
                       </span>
                     </div>
-                    <p className="text-xs text-[#5C5876]">{lvl.subtitle}</p>
-                    <p className="text-[11px] font-semibold text-[#0F766E] mt-0.5">
+                    <p className="text-xs text-muted">{lvl.subtitle}</p>
+                    <p className="text-[11px] font-semibold text-a-ooo mt-0.5">
                       3★ Goal: {lvl.starGoals.label}
                     </p>
                   </div>
@@ -102,8 +105,8 @@ export default function SoloJourneyMapPage() {
                         key={s}
                         className={`h-4 w-4 ${
                           earned >= s
-                            ? "fill-[#F5A623] text-[#F5A623]"
-                            : "text-[#DED5C5]"
+                            ? "fill-a-spot text-a-spot"
+                            : "text-track"
                         }`}
                       />
                     ))}
@@ -112,13 +115,13 @@ export default function SoloJourneyMapPage() {
                   {unlocked ? (
                     <Link
                       href={`/solo/journey/${lvl.world}/${lvl.level}`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#EE5A3B] px-3.5 py-2 font-display text-sm font-bold text-white tile-bevel-active hover:bg-[#DC4B2D]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-a-ws px-3.5 py-2 font-display text-sm font-bold text-on-accent tile-bevel-active hover:bg-a-ws"
                     >
                       <Play className="h-3.5 w-3.5 fill-current" />
                       Play
                     </Link>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-xl bg-[#E8E0D2] px-3 py-2 text-xs font-bold text-[#7A748E]">
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-track px-3 py-2 text-xs font-bold text-muted">
                       <Lock className="h-3.5 w-3.5" />
                       Locked
                     </span>

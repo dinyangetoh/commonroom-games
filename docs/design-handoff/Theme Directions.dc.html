@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600;700;800&family=Grandstander:wght@600;700;800&family=Andika:wght@400;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECEAE4;font-family:system-ui,sans-serif}a{color:#2a78d6}a:hover{color:#1a5aa6}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 15px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-direction:column;gap:56px}.dv-opt{flex:none;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:600 18px/1.3 system-ui,sans-serif;color:#1a1a1a}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:28px 0 0;font:13px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.55)}</style></helmet>
+<section class="dv-turn" id="t3">
+<div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">One theme with Light and Dark modes: <a class="dv-oid" href="#1c">1c</a> light, <a class="dv-oid" href="#1b">1b</a> dark, plus parts of <a class="dv-oid" href="#1a">1a</a></span></div>
+<div class="dv-opts">
+<div class="dv-opt" id="3a">
+<div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Storybook: Light / Dark</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:20px 24px;max-width:1760px;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">LIGHT: PICTURE BOOK</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;font:10px ui-monospace,Menlo,monospace;color:#555">
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#F1E8D8;border:1px solid #ddd"></div>#F1E8D8</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#FFFCF5;border:1px solid #ddd"></div>#FFFCF5</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#2E2420"></div>#2E2420</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#C8472A"></div>#C8472A</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#3E7A3A"></div>#3E7A3A</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#E3A72F"></div>#E3A72F</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#2F6FAE"></div>#2F6FAE</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#9A3F86"></div>#9A3F86</div>
+</div>
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777;margin-top:6px">DARK: NIGHT LIGHT</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;font:10px ui-monospace,Menlo,monospace;color:#555">
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#15142E"></div>#15142E</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#25234A"></div>#25234A</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#F5F3FF;border:1px solid #ddd"></div>#F5F3FF</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#F2805F"></div>#F2805F</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#6CC062"></div>#6CC062</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#F5C04F"></div>#F5C04F</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#6FA5E0"></div>#6FA5E0</div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="width:52px;height:32px;border-radius:7px;background:#D27BC0"></div>#D27BC0</div>
+</div>
+<div style="font:11px ui-monospace,Menlo,monospace;color:#888">Base: background, surface, text · then WordShift, Odd One Out, Spot Missing, Shape Hunt, Doodle</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:220px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">FONTS (both modes, from 1c)</div>
+<div style="font:800 26px 'Grandstander',sans-serif;color:#2E2420">Grandstander <span style="font:500 14px system-ui;color:#666">display</span></div>
+<div style="font:400 18px 'Andika',sans-serif;color:#2E2420">Andika <span style="font-size:14px;color:#666">body</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:280px;max-width:500px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">WHAT COMES FROM EACH</div>
+<div style="font:14px/1.5 system-ui,sans-serif;color:#222;text-wrap:pretty"><b>1c:</b> fonts, cut-paper card shapes, earthy game colours, light mode. <b>1b:</b> night background and soft glow for dark mode. <b>1a:</b> chunky press-able buttons with a solid shadow, a selected picture that looks pressed down with a tick, the "Ada's go / Dad helps" banner, and answered ticks on the TV avatars. Pictures stay on cream paper in both modes so the illustrations always read clearly.</div>
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777;margin-top:4px">WHY IT SUITS A FAMILY WITH A 4-YEAR-OLD</div>
+<div style="font:14px/1.5 system-ui,sans-serif;color:#222;text-wrap:pretty">It's like a picture book for daytime, then a bedtime story with the lights down, and the buttons look like blocks a small child knows to press.</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<div style="font:600 12px ui-monospace,Menlo,monospace;color:#666">THEME</div>
+<div style="display:flex;gap:4px;background:#E2DED6;border-radius:999px;padding:4px">
+<sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><div onClick="{{ setLight }}" style="cursor:pointer;padding:8px 18px;border-radius:999px;background:#2E2420;color:#FFFCF5;font:700 14px 'Grandstander',sans-serif">Light</div><div onClick="{{ setDark }}" style="cursor:pointer;padding:8px 18px;border-radius:999px;color:#2E2420;font:700 14px 'Grandstander',sans-serif">Dark</div></sc-if>
+<sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><div onClick="{{ setLight }}" style="cursor:pointer;padding:8px 18px;border-radius:999px;color:#2E2420;font:700 14px 'Grandstander',sans-serif">Light</div><div onClick="{{ setDark }}" style="cursor:pointer;padding:8px 18px;border-radius:999px;background:#15142E;color:#F5F3FF;font:700 14px 'Grandstander',sans-serif">Dark</div></sc-if>
+</div>
+<div style="font:12px system-ui,sans-serif;color:#777">Or tap the sun/moon switch in the phone's Home header. The TV starts in Dark, as the brief asks.</div>
+</div>
+
+<sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Home · phone · Light</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#F1E8D8;box-shadow:0 0 0 10px #2E2420,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#2E2420;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #2E2420;border-radius:3px"></span></div>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font:800 21px/0.95 'Grandstander',sans-serif">Common<br><span style="color:#C8472A">Room</span> Games</div>
+<div style="display:flex;gap:8px;align-items:center">
+<div onClick="{{ setDark }}" style="cursor:pointer;width:72px;height:40px;border-radius:999px;background:#FFFCF5;border:2px solid #2E2420;display:flex;align-items:center;padding:3px;box-sizing:border-box"><div style="width:30px;height:30px;border-radius:50%;background:#E3A72F"></div></div>
+<div style="width:40px;height:40px;border-radius:50%;background:#FFFCF5;border:2px solid #2E2420;display:flex;align-items:center;justify-content:center;font:700 13px 'Grandstander',sans-serif">DI</div>
+</div></div>
+<div style="background:#FFFCF5;border:2.5px solid #2E2420;border-radius:20px 26px 18px 24px;box-shadow:0 5px 0 #2E2420;padding:12px 14px;display:flex;flex-direction:column;gap:10px;transform:rotate(-1deg)">
+<div style="font:700 22px/1.15 'Grandstander',sans-serif">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex"><div style="width:40px;height:40px;border-radius:50%;background:#F2B9A5;border:2px solid #2E2420;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#B8D2A8;border:2px solid #2E2420;margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#F3D48E;border:2px solid #2E2420;margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#AFC8E2;border:2px solid #2E2420;margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">G</div></div>
+<div style="font:700 13px 'Andika',sans-serif;color:#6B4A0A;background:#F7E3B4;border:2px solid #2E2420;border-radius:999px;padding:4px 11px">3 weeks together</div>
+</div></div>
+<div style="height:66px;border-radius:22px 26px 22px 28px;background:#C8472A;border:2.5px solid #2E2420;box-shadow:0 6px 0 #2E2420;color:#FFFCF5;display:flex;align-items:center;justify-content:center;gap:12px;font:800 23px 'Grandstander',sans-serif"><span style="width:0;height:0;border-left:15px solid #FFFCF5;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;height:60px;border-radius:18px;border:2px dashed #9C8B72;background:#FFFCF5;display:flex;align-items:center;padding:0 16px;font:700 17px 'Andika',sans-serif;letter-spacing:.2em;color:#8E7D66">ROOM CODE</div>
+<div style="width:92px;height:60px;border-radius:18px;background:#2E2420;color:#FFFCF5;display:flex;align-items:center;justify-content:center;font:700 19px 'Grandstander',sans-serif;box-shadow:0 5px 0 #E3A72F">Join</div>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:#FFFCF5;border:2.5px solid #2E2420;border-radius:18px 22px 16px 20px;box-shadow:0 4px 0 #2E2420;padding:10px 12px;display:flex;flex-direction:column;gap:2px;transform:rotate(.8deg)"><div style="font:700 18px 'Grandstander',sans-serif">Family Journey</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">World 1 · 14 stars</div></div>
+<div style="flex:1;background:#FFFCF5;border:2.5px solid #2E2420;border-radius:22px 16px 20px 18px;box-shadow:0 4px 0 #2E2420;padding:10px 12px;display:flex;flex-direction:column;gap:2px;transform:rotate(-.8deg)"><div style="font:700 18px 'Grandstander',sans-serif">Play solo</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">Daily Ladder ready</div></div>
+</div>
+<div style="font:700 18px 'Grandstander',sans-serif">Our games</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px;background:#3E7A3A;color:#FFFCF5;border:2.5px solid #2E2420;border-radius:18px 24px 18px 22px;padding:7px;box-shadow:0 4px 0 #2E2420"><div style="width:46px;height:46px;border-radius:13px;background:#FFFCF5;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box"><span style="background:#3E7A3A;border-radius:50%"></span><span style="background:#3E7A3A;border-radius:50%"></span><span style="background:#3E7A3A;border-radius:50%"></span><span style="background:#E3A72F;border-radius:3px"></span></div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Odd One Out</div><div style="font:13px 'Andika',sans-serif">Which one doesn't belong?</div></div><div style="font:700 13px 'Andika',sans-serif;background:#FFFCF5;color:#3E7A3A;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#E3A72F;color:#2E2420;border:2.5px solid #2E2420;border-radius:22px 18px 24px 18px;padding:7px;box-shadow:0 4px 0 #2E2420"><div style="width:46px;height:46px;border-radius:13px;background:#FFFCF5;display:flex;align-items:center;justify-content:center;font:800 26px 'Grandstander',sans-serif">?</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Spot the Missing Piece</div><div style="font:13px 'Andika',sans-serif">Look, it hides, what's gone?</div></div><div style="font:700 13px 'Andika',sans-serif;background:#FFFCF5;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#C8472A;color:#FFFCF5;border:2.5px solid #2E2420;border-radius:18px 22px 20px 24px;padding:7px;box-shadow:0 4px 0 #2E2420"><div style="width:46px;height:46px;border-radius:13px;background:#FFFCF5;color:#C8472A;display:flex;align-items:center;justify-content:center;font:800 24px 'Grandstander',sans-serif">W</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">WordShift</div><div style="font:13px 'Andika',sans-serif">Change one letter, new word</div></div><div style="font:700 13px 'Andika',sans-serif;background:#FFFCF5;color:#C8472A;border-radius:999px;padding:3px 9px">6+</div></div>
+</div>
+</div></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · phone · Light</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#F1E8D8;box-shadow:0 0 0 10px #2E2420,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#2E2420;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #2E2420;border-radius:3px"></span></div>
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:14px;background:#3E7A3A;border:2px solid #2E2420;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:700 20px/1.1 'Grandstander',sans-serif">Odd One Out</div><div style="font:14px 'Andika',sans-serif;color:#6E5E52">Round 3 of 8</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#3E7A3A 0 62%,#DDD0BA 62% 100%);display:flex;align-items:center;justify-content:center"><div style="width:44px;height:44px;border-radius:50%;background:#F1E8D8;display:flex;align-items:center;justify-content:center;font:800 20px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#F2B9A5;border:2.5px solid #2E2420;border-radius:18px 24px 18px 22px;padding:8px 10px 8px 8px;transform:rotate(-.6deg)">
+<div style="width:44px;height:44px;border-radius:50%;background:#FFFCF5;border:2.5px solid #2E2420;display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif">A</div>
+<div style="flex:1;font:700 20px 'Grandstander',sans-serif">Ada's go</div>
+<div style="display:flex;align-items:center;gap:6px;background:#FFFCF5;border:2px solid #2E2420;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px 'Andika',sans-serif"><span style="width:24px;height:24px;border-radius:50%;background:#B8D2A8;display:flex;align-items:center;justify-content:center;font:700 12px 'Grandstander',sans-serif">D</span>Dad helps</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;border:2.5px solid #2E2420;border-radius:22px 18px 24px 20px;box-shadow:0 5px 0 #2E2420;padding:12px">
+<div style="width:64px;height:64px;flex:none;border-radius:50%;background:#3E7A3A;border:2px solid #2E2420;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFCF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFFCF5"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 24px/1.15 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;padding:4px">
+<div style="border-radius:20px 26px 18px 24px;background:#FFFCF5;border:2.5px solid #2E2420;box-shadow:0 5px 0 #2E2420;transform:rotate(-1.5deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="border-radius:24px 18px 26px 20px;background:#FFFCF5;border:2.5px solid #2E2420;box-shadow:0 5px 0 #2E2420;transform:rotate(1.2deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="border-radius:18px 24px 20px 26px;background:#FFFCF5;border:2.5px solid #2E2420;box-shadow:0 5px 0 #2E2420;transform:rotate(1deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="position:relative;border-radius:26px 20px 24px 18px;background:#3E7A3A;border:2.5px solid #2E2420;box-shadow:0 1px 0 #2E2420;transform:translateY(4px) rotate(-1deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#E4EEDB 0 10px,#D6E5CB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#3E5A35">bicycle</div><div style="position:absolute;top:-12px;right:-10px;width:40px;height:40px;border-radius:50%;background:#E3A72F;border:2.5px solid #2E2420;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div>
+</div>
+<div style="text-align:center;font:700 16px 'Andika',sans-serif;color:#3E7A3A">Got it! Tap another to change</div>
+</div></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · TV · Light (optional; the TV starts in Dark)</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #2E2420,0 20px 40px rgba(0,0,0,.25)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:#F1E8D8;color:#2E2420;font-family:'Andika',sans-serif;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:52px">
+<div style="display:flex;align-items:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:26px 32px 26px 30px;background:#3E7A3A;border:4px solid #2E2420;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:6px"></span></div>
+<div style="flex:1"><div style="font:800 54px/1 'Grandstander',sans-serif">Odd One Out</div><div style="font:30px 'Andika',sans-serif;color:#6E5E52;margin-top:8px">Round 3 of 8</div></div>
+<div style="font:700 30px 'Andika',sans-serif;letter-spacing:.2em;border:3px dashed #9C8B72;border-radius:18px;padding:14px 26px;color:#6E5E52">KOLA</div>
+<div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#3E7A3A 0 62%,#DDD0BA 62% 100%);display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;border-radius:50%;background:#F1E8D8;display:flex;align-items:center;justify-content:center;font:800 52px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:50%;background:#3E7A3A;border:4px solid #2E2420;display:flex;align-items:center;justify-content:center"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFCF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFFCF5"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:800 80px/1 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;justify-content:center;gap:44px">
+<div style="width:340px;height:340px;border-radius:40px 52px 36px 48px;background:#FFFCF5;border:5px solid #2E2420;box-shadow:0 10px 0 #2E2420;transform:rotate(-2deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="width:340px;height:340px;border-radius:52px 36px 48px 40px;background:#FFFCF5;border:5px solid #2E2420;box-shadow:0 10px 0 #2E2420;transform:rotate(1.5deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="width:340px;height:340px;border-radius:36px 48px 40px 52px;background:#FFFCF5;border:5px solid #2E2420;box-shadow:0 10px 0 #2E2420;transform:rotate(-1deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="width:340px;height:340px;border-radius:48px 40px 52px 36px;background:#FFFCF5;border:5px solid #2E2420;box-shadow:0 10px 0 #2E2420;transform:rotate(2deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">bicycle</div></div>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:20px">
+<div style="font:800 30px 'Grandstander',sans-serif;color:#3E7A3A;margin-right:12px">3 of 5 answered</div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;border:3px solid #2E2420;border-radius:999px;padding:6px 24px 6px 6px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F2B9A5;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">A<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#3E7A3A;border:3px solid #2E2420;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Ada <span style="font:22px 'Andika',sans-serif;color:#6E5E52">+ Dad helps</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;border:3px solid #2E2420;border-radius:999px;padding:6px 24px 6px 6px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F3D48E;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">M<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#3E7A3A;border:3px solid #2E2420;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Mum</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;border:3px solid #2E2420;border-radius:999px;padding:6px 24px 6px 6px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#AFC8E2;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">T<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#3E7A3A;border:3px solid #2E2420;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Tobi</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #9C8B72;border-radius:999px;padding:6px 24px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#B8D2A8;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif;opacity:.6">G</div><div style="font:700 28px 'Grandstander',sans-serif;color:#6E5E52">Grandpa</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #9C8B72;border-radius:999px;padding:6px 24px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#DDB3D2;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif;opacity:.6">K</div><div style="font:700 28px 'Grandstander',sans-serif;color:#6E5E52">Kemi</div></div>
+</div>
+</div></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Home · phone · Dark</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:radial-gradient(120% 55% at 50% 0%,#2A2760 0%,#15142E 62%);box-shadow:0 0 0 10px #08070F,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#F5F3FF;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #F5F3FF;border-radius:3px"></span></div>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font:800 21px/0.95 'Grandstander',sans-serif">Common<br><span style="color:#F5C04F">Room</span> Games</div>
+<div style="display:flex;gap:8px;align-items:center">
+<div onClick="{{ setLight }}" style="cursor:pointer;width:72px;height:40px;border-radius:999px;background:#25234A;display:flex;align-items:center;justify-content:flex-end;padding:3px;box-sizing:border-box"><div style="width:30px;height:30px;border-radius:50%;background:#F5F3FF;box-shadow:inset -8px -3px 0 #C9C5EC,0 0 12px rgba(245,243,255,.5)"></div></div>
+<div style="width:40px;height:40px;border-radius:50%;background:#25234A;display:flex;align-items:center;justify-content:center;font:700 13px 'Grandstander',sans-serif;color:#C9C5EC">DI</div>
+</div></div>
+<div style="background:#25234A;border-radius:20px 26px 18px 24px;box-shadow:0 5px 0 rgba(0,0,0,.45);padding:12px 14px;display:flex;flex-direction:column;gap:10px;transform:rotate(-1deg)">
+<div style="font:700 22px/1.15 'Grandstander',sans-serif">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;gap:6px"><div style="width:40px;height:40px;border-radius:50%;background:#F2805F;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#6CC062;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#F5C04F;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#6FA5E0;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">G</div></div>
+<div style="font:700 13px 'Andika',sans-serif;color:#F5C04F;background:rgba(245,192,79,.14);border-radius:999px;padding:5px 11px">3 weeks together</div>
+</div></div>
+<div style="height:66px;border-radius:22px 26px 22px 28px;background:#F5C04F;color:#15142E;box-shadow:0 6px 0 #8E6A1C,0 0 30px rgba(245,192,79,.3);display:flex;align-items:center;justify-content:center;gap:12px;font:800 23px 'Grandstander',sans-serif"><span style="width:0;height:0;border-left:15px solid #15142E;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;height:60px;border-radius:18px;border:2px dashed #4E4A80;background:#1C1B3B;display:flex;align-items:center;padding:0 16px;font:700 17px 'Andika',sans-serif;letter-spacing:.2em;color:#9C97C4">ROOM CODE</div>
+<div style="width:92px;height:60px;border-radius:18px;background:#F5F3FF;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 19px 'Grandstander',sans-serif;box-shadow:0 5px 0 #6E6A9E">Join</div>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:#25234A;border-radius:18px 22px 16px 20px;box-shadow:0 4px 0 rgba(0,0,0,.45);padding:10px 12px;display:flex;flex-direction:column;gap:2px;transform:rotate(.8deg)"><div style="font:700 18px 'Grandstander',sans-serif">Family Journey</div><div style="font:13px 'Andika',sans-serif;color:#A9A4D3">World 1 · 14 stars</div></div>
+<div style="flex:1;background:#25234A;border-radius:22px 16px 20px 18px;box-shadow:0 4px 0 rgba(0,0,0,.45);padding:10px 12px;display:flex;flex-direction:column;gap:2px;transform:rotate(-.8deg)"><div style="font:700 18px 'Grandstander',sans-serif">Play solo</div><div style="font:13px 'Andika',sans-serif;color:#A9A4D3">Daily Ladder ready</div></div>
+</div>
+<div style="font:700 18px 'Grandstander',sans-serif">Our games</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border:1.5px solid rgba(108,192,98,.5);border-radius:18px 24px 18px 22px;padding:7px;box-shadow:0 4px 0 rgba(0,0,0,.45)"><div style="width:46px;height:46px;border-radius:13px;background:#6CC062;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box;box-shadow:0 0 14px rgba(108,192,98,.45)"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:3px"></span></div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Odd One Out</div><div style="font:13px 'Andika',sans-serif;color:#A9A4D3">Which one doesn't belong?</div></div><div style="font:700 13px 'Andika',sans-serif;color:#6CC062;border:1.5px solid #6CC062;border-radius:999px;padding:2px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border:1.5px solid rgba(245,192,79,.5);border-radius:22px 18px 24px 18px;padding:7px;box-shadow:0 4px 0 rgba(0,0,0,.45)"><div style="width:46px;height:46px;border-radius:13px;background:#F5C04F;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 26px 'Grandstander',sans-serif;box-shadow:0 0 14px rgba(245,192,79,.45)">?</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Spot the Missing Piece</div><div style="font:13px 'Andika',sans-serif;color:#A9A4D3">Look, it hides, what's gone?</div></div><div style="font:700 13px 'Andika',sans-serif;color:#F5C04F;border:1.5px solid #F5C04F;border-radius:999px;padding:2px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border:1.5px solid rgba(242,128,95,.5);border-radius:18px 22px 20px 24px;padding:7px;box-shadow:0 4px 0 rgba(0,0,0,.45)"><div style="width:46px;height:46px;border-radius:13px;background:#F2805F;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 24px 'Grandstander',sans-serif;box-shadow:0 0 14px rgba(242,128,95,.45)">W</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">WordShift</div><div style="font:13px 'Andika',sans-serif;color:#A9A4D3">Change one letter, new word</div></div><div style="font:700 13px 'Andika',sans-serif;color:#F2805F;border:1.5px solid #F2805F;border-radius:999px;padding:2px 9px">6+</div></div>
+</div>
+</div></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · phone · Dark</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:radial-gradient(120% 55% at 50% 0%,#2A2760 0%,#15142E 62%);box-shadow:0 0 0 10px #08070F,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#F5F3FF;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #F5F3FF;border-radius:3px"></span></div>
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:14px;background:#6CC062;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box;box-shadow:0 0 16px rgba(108,192,98,.45)"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:700 20px/1.1 'Grandstander',sans-serif">Odd One Out</div><div style="font:14px 'Andika',sans-serif;color:#A9A4D3">Round 3 of 8</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#6CC062 0 62%,#2E2B5A 62% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(108,192,98,.35)"><div style="width:46px;height:46px;border-radius:50%;background:#1A1938;display:flex;align-items:center;justify-content:center;font:800 20px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#25234A;border-radius:18px 24px 18px 22px;padding:8px 10px 8px 8px;transform:rotate(-.6deg)">
+<div style="width:46px;height:46px;border-radius:50%;background:#F2805F;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif;box-shadow:0 0 0 3px #25234A,0 0 0 5px #F2805F">A</div>
+<div style="flex:1;font:700 20px 'Grandstander',sans-serif">Ada's go</div>
+<div style="display:flex;align-items:center;gap:6px;background:#15142E;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px 'Andika',sans-serif;color:#C9C5EC"><span style="width:24px;height:24px;border-radius:50%;background:#6CC062;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 12px 'Grandstander',sans-serif">D</span>Dad helps</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border-radius:22px 18px 24px 20px;box-shadow:0 5px 0 rgba(0,0,0,.45);padding:12px">
+<div style="width:64px;height:64px;flex:none;border-radius:50%;background:#6CC062;display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(108,192,98,.45)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#15142E"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 24px/1.15 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;padding:4px">
+<div style="border-radius:20px 26px 18px 24px;background:#FFFCF5;box-shadow:0 5px 0 rgba(0,0,0,.5);transform:rotate(-1.5deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="border-radius:24px 18px 26px 20px;background:#FFFCF5;box-shadow:0 5px 0 rgba(0,0,0,.5);transform:rotate(1.2deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="border-radius:18px 24px 20px 26px;background:#FFFCF5;box-shadow:0 5px 0 rgba(0,0,0,.5);transform:rotate(1deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="position:relative;border-radius:26px 20px 24px 18px;background:#6CC062;box-shadow:0 1px 0 rgba(0,0,0,.5),0 0 28px rgba(108,192,98,.55);transform:translateY(4px) rotate(-1deg);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#E9F4E3 0 10px,#DCEDD3 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#3E5A35">bicycle</div><div style="position:absolute;top:-12px;right:-10px;width:40px;height:40px;border-radius:50%;background:#F5C04F;border:3px solid #15142E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div>
+</div>
+<div style="text-align:center;font:700 16px 'Andika',sans-serif;color:#8FD685">Got it! Tap another to change</div>
+</div></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · TV · Dark (default)</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #08070F,0 20px 40px rgba(0,0,0,.25)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:radial-gradient(90% 70% at 50% 40%,#2A2760 0%,#15142E 70%);color:#F5F3FF;font-family:'Andika',sans-serif;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:52px">
+<div style="display:flex;align-items:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:26px 32px 26px 30px;background:#6CC062;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px;box-sizing:border-box;box-shadow:0 0 40px rgba(108,192,98,.4)"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:6px"></span></div>
+<div style="flex:1"><div style="font:800 54px/1 'Grandstander',sans-serif">Odd One Out</div><div style="font:30px 'Andika',sans-serif;color:#A9A4D3;margin-top:8px">Round 3 of 8</div></div>
+<div style="font:700 30px 'Andika',sans-serif;letter-spacing:.2em;border:3px dashed #4E4A80;border-radius:18px;padding:14px 26px;color:#C9C5EC">KOLA</div>
+<div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#6CC062 0 62%,#2E2B5A 62% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(108,192,98,.35)"><div style="width:100px;height:100px;border-radius:50%;background:#1A1938;display:flex;align-items:center;justify-content:center;font:800 52px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:50%;background:#6CC062;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(108,192,98,.5)"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#15142E"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:800 80px/1 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;justify-content:center;gap:44px">
+<div style="width:340px;height:340px;border-radius:40px 52px 36px 48px;background:#FFFCF5;box-shadow:0 10px 0 rgba(0,0,0,.5);transform:rotate(-2deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="width:340px;height:340px;border-radius:52px 36px 48px 40px;background:#FFFCF5;box-shadow:0 10px 0 rgba(0,0,0,.5);transform:rotate(1.5deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="width:340px;height:340px;border-radius:36px 48px 40px 52px;background:#FFFCF5;box-shadow:0 10px 0 rgba(0,0,0,.5);transform:rotate(-1deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="width:340px;height:340px;border-radius:48px 40px 52px 36px;background:#FFFCF5;box-shadow:0 10px 0 rgba(0,0,0,.5);transform:rotate(2deg);padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">bicycle</div></div>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:20px">
+<div style="font:800 30px 'Grandstander',sans-serif;color:#6CC062;margin-right:12px">3 of 5 answered</div>
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F2805F;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">A<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#6CC062;border:3px solid #15142E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Ada <span style="font:22px 'Andika',sans-serif;color:#A9A4D3">+ Dad helps</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F5C04F;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">M<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#6CC062;border:3px solid #15142E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Mum</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#6FA5E0;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">T<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#6CC062;border:3px solid #15142E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Tobi</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #4E4A80;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#3A3770;color:#C9C5EC;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">G</div><div style="font:700 28px 'Grandstander',sans-serif;color:#A9A4D3">Grandpa</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #4E4A80;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#3A3770;color:#C9C5EC;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">K</div><div style="font:700 28px 'Grandstander',sans-serif;color:#A9A4D3">Kemi</div></div>
+</div>
+</div></div></div>
+</div>
+</sc-if>
+</div>
+</div>
+<p class="dv-next">Try next: "lock in <a class="dv-oid" href="#3a">3a</a> and design the other screens" · "<a class="dv-oid" href="#3a">3a</a> dark mode with the ink outlines too" · "follow the device's light/dark setting automatically"</p>
+</section>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Mix: <a class="dv-oid" href="#1c">1c</a> Picture Book on the <a class="dv-oid" href="#1b">1b</a> night theme</span></div>
+<p style="margin:0 0 32px;max-width:860px;font:14px/1.55 system-ui,sans-serif;color:#444;text-wrap:pretty">This keeps 1c's cut-paper cards, Grandstander and Andika, and its earthy game colours (made a little brighter so they show up on dark), on 1b's indigo night background with its soft glow. Paper cards hold anything you read or tap, and the night background frames them, so the phones and TV look like one product.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="2a">
+<div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Bedtime Story</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:20px 24px;max-width:1760px;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">PALETTE</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#17162F"></div>Night<br>#17162F</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#26244A"></div>Dusk<br>#26244A</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FFFCF5;border:1px solid #ddd"></div>Paper<br>#FFFCF5</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#2E2420"></div>Cocoa ink<br>#2E2420</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#E0603F"></div>WordShift<br>#E0603F</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#4F9A49"></div>Odd One Out<br>#4F9A49</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#F0B545"></div>Spot Missing<br>#F0B545</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#4A88C9"></div>Shape Hunt<br>#4A88C9</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#B5569F"></div>Doodle<br>#B5569F</div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:240px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">FONTS</div>
+<div style="font:800 26px 'Grandstander',sans-serif;color:#2E2420">Grandstander <span style="font:500 14px system-ui;color:#666">display</span></div>
+<div style="font:400 18px 'Andika',sans-serif;color:#2E2420">Andika <span style="font-size:14px;color:#666">body</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:280px;max-width:520px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">WHY IT SUITS A FAMILY WITH A 4-YEAR-OLD</div>
+<div style="font:15px/1.5 system-ui,sans-serif;color:#222;text-wrap:pretty">It feels like a storybook read by lamplight: the dark room stays calm in the evening, and the bright paper cards show a 4-year-old exactly what to look at and tap.</div>
+</div>
+</div>
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Home · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:radial-gradient(120% 55% at 50% 0%,#2C2960 0%,#17162F 62%);box-shadow:0 0 0 10px #08070F,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#F5F1E6;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #F5F1E6;border-radius:3px"></span></div>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><div style="width:30px;height:30px;border-radius:50%;background:#F0B545;box-shadow:0 0 18px rgba(240,181,69,.6)"></div><div style="font:800 21px/0.95 'Grandstander',sans-serif">Common<br><span style="color:#F0B545">Room</span> Games</div></div>
+<div style="width:44px;height:44px;border-radius:50%;background:#26244A;display:flex;align-items:center;justify-content:center;font:700 14px 'Grandstander',sans-serif;color:#D8D3EE">DI</div>
+</div>
+<div style="background:#FFFCF5;color:#2E2420;border-radius:20px 26px 18px 24px;box-shadow:3px 5px 0 rgba(0,0,0,.35);padding:12px 14px;display:flex;flex-direction:column;gap:10px;transform:rotate(-1deg)">
+<div style="font:700 22px/1.15 'Grandstander',sans-serif">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;gap:6px"><div style="width:40px;height:40px;border-radius:50%;background:#F2B9A5;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#B8D2A8;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#F3D48E;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#AFC8E2;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">G</div></div>
+<div style="font:700 13px 'Andika',sans-serif;color:#6B4A0A;background:#F7E3B4;border-radius:999px;padding:5px 11px">3 weeks together</div>
+</div></div>
+<div style="height:68px;border-radius:22px 26px 22px 28px;background:#F0B545;color:#2E2420;display:flex;align-items:center;justify-content:center;gap:12px;font:800 23px 'Grandstander',sans-serif;box-shadow:3px 5px 0 rgba(0,0,0,.4),0 0 30px rgba(240,181,69,.3)"><span style="width:0;height:0;border-left:15px solid #2E2420;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;height:60px;border-radius:18px;border:2px dashed #4E4A80;background:#1E1C3D;display:flex;align-items:center;padding:0 16px;font:700 17px 'Andika',sans-serif;letter-spacing:.2em;color:#9C97C4">ROOM CODE</div>
+<div style="width:92px;height:60px;border-radius:18px;background:#FFFCF5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:700 19px 'Grandstander',sans-serif;box-shadow:2px 3px 0 rgba(0,0,0,.35)">Join</div>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:#26244A;border-radius:18px 22px 16px 20px;padding:12px;display:flex;flex-direction:column;gap:4px;transform:rotate(.8deg)"><div style="font:700 18px 'Grandstander',sans-serif">Family Journey</div><div style="font:13px 'Andika',sans-serif;color:#B4AFCF">World 1 · 14 stars</div></div>
+<div style="flex:1;background:#26244A;border-radius:22px 16px 20px 18px;padding:12px;display:flex;flex-direction:column;gap:4px;transform:rotate(-.8deg)"><div style="font:700 18px 'Grandstander',sans-serif">Play solo</div><div style="font:13px 'Andika',sans-serif;color:#B4AFCF">Daily Ladder ready</div></div>
+</div>
+<div style="font:700 18px 'Grandstander',sans-serif">Our games</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;color:#2E2420;border-radius:18px 24px 18px 22px;padding:8px;box-shadow:3px 4px 0 rgba(0,0,0,.35)"><div style="width:48px;height:48px;border-radius:14px;background:#4F9A49;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#F0B545;border-radius:3px"></span></div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Odd One Out</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">Which one doesn't belong?</div></div><div style="font:700 13px 'Andika',sans-serif;background:#E3F0DE;color:#2F6A2A;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;color:#2E2420;border-radius:22px 18px 24px 18px;padding:8px;box-shadow:3px 4px 0 rgba(0,0,0,.35)"><div style="width:48px;height:48px;border-radius:14px;background:#F0B545;display:flex;align-items:center;justify-content:center;font:800 26px 'Grandstander',sans-serif">?</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Spot the Missing Piece</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">Look, it hides, what's gone?</div></div><div style="font:700 13px 'Andika',sans-serif;background:#F7E3B4;color:#6B4A0A;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;color:#2E2420;border-radius:18px 22px 20px 24px;padding:8px;box-shadow:3px 4px 0 rgba(0,0,0,.35)"><div style="width:48px;height:48px;border-radius:14px;background:#E0603F;color:#FFFCF5;display:flex;align-items:center;justify-content:center;font:800 24px 'Grandstander',sans-serif">W</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">WordShift</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">Change one letter, new word</div></div><div style="font:700 13px 'Andika',sans-serif;background:#F8DCD2;color:#9A3A20;border-radius:999px;padding:3px 9px">6+</div></div>
+</div>
+</div></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:radial-gradient(120% 55% at 50% 0%,#2C2960 0%,#17162F 62%);box-shadow:0 0 0 10px #08070F,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#F5F1E6;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #F5F1E6;border-radius:3px"></span></div>
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:14px;background:#4F9A49;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#F0B545;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:700 20px/1.1 'Grandstander',sans-serif">Odd One Out</div><div style="font:14px 'Andika',sans-serif;color:#B4AFCF">Round 3 of 8</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#F0B545 0 62%,#33305E 62% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(240,181,69,.35)"><div style="width:46px;height:46px;border-radius:50%;background:#1C1A3A;display:flex;align-items:center;justify-content:center;font:800 20px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#26244A;border-radius:18px 24px 18px 22px;padding:8px 10px 8px 8px;transform:rotate(-.6deg)">
+<div style="width:46px;height:46px;border-radius:50%;background:#F2B9A5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif;box-shadow:0 0 0 3px #26244A,0 0 0 5px #F2B9A5">A</div>
+<div style="flex:1;font:700 20px 'Grandstander',sans-serif">Ada's go</div>
+<div style="display:flex;align-items:center;gap:6px;background:#17162F;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px 'Andika',sans-serif;color:#D8D3EE"><span style="width:24px;height:24px;border-radius:50%;background:#B8D2A8;color:#2E2420;display:flex;align-items:center;justify-content:center;font:700 12px 'Grandstander',sans-serif">D</span>Dad helps</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;color:#2E2420;border-radius:22px 18px 24px 20px;box-shadow:3px 5px 0 rgba(0,0,0,.35);padding:12px">
+<div style="width:64px;height:64px;flex:none;border-radius:50%;background:#4F9A49;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFCF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFFCF5"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 24px/1.15 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;padding:4px">
+<div style="border-radius:20px 26px 18px 24px;background:#FFFCF5;box-shadow:3px 5px 0 rgba(0,0,0,.4);transform:rotate(-1.5deg);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="border-radius:24px 18px 26px 20px;background:#FFFCF5;box-shadow:3px 5px 0 rgba(0,0,0,.4);transform:rotate(1.2deg);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="border-radius:18px 24px 20px 26px;background:#FFFCF5;box-shadow:3px 5px 0 rgba(0,0,0,.4);transform:rotate(1deg);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="position:relative;border-radius:26px 20px 24px 18px;background:#4F9A49;box-shadow:3px 5px 0 rgba(0,0,0,.4),0 0 26px rgba(79,154,73,.55);transform:rotate(-1deg) scale(1.03);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#E4EEDB 0 10px,#D6E5CB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#3E5A35">bicycle</div><div style="position:absolute;top:-10px;right:-8px;width:40px;height:40px;border-radius:50%;background:#F0B545;box-shadow:2px 2px 0 rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div>
+</div>
+<div style="text-align:center;font:700 16px 'Andika',sans-serif;color:#9BD493">Got it! Tap another to change</div>
+</div></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · TV 1920×1080 (50%)</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #08070F,0 20px 40px rgba(0,0,0,.25)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:radial-gradient(90% 70% at 50% 40%,#2C2960 0%,#17162F 70%);color:#F5F1E6;font-family:'Andika',sans-serif;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:52px">
+<div style="display:flex;align-items:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:26px 32px 26px 30px;background:#4F9A49;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#F0B545;border-radius:6px"></span></div>
+<div style="flex:1"><div style="font:800 54px/1 'Grandstander',sans-serif">Odd One Out</div><div style="font:30px 'Andika',sans-serif;color:#B4AFCF;margin-top:8px">Round 3 of 8</div></div>
+<div style="font:700 30px 'Andika',sans-serif;letter-spacing:.2em;border:3px dashed #4E4A80;border-radius:18px;padding:14px 26px;color:#D8D3EE">KOLA</div>
+<div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#F0B545 0 62%,#33305E 62% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(240,181,69,.35)"><div style="width:100px;height:100px;border-radius:50%;background:#1C1A3A;display:flex;align-items:center;justify-content:center;font:800 52px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:50%;background:#4F9A49;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(79,154,73,.5)"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFCF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFFCF5"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:800 80px/1 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;justify-content:center;gap:44px">
+<div style="width:340px;height:340px;border-radius:40px 52px 36px 48px;background:#FFFCF5;box-shadow:6px 10px 0 rgba(0,0,0,.45);transform:rotate(-2deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="width:340px;height:340px;border-radius:52px 36px 48px 40px;background:#FFFCF5;box-shadow:6px 10px 0 rgba(0,0,0,.45);transform:rotate(1.5deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="width:340px;height:340px;border-radius:36px 48px 40px 52px;background:#FFFCF5;box-shadow:6px 10px 0 rgba(0,0,0,.45);transform:rotate(-1deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="width:340px;height:340px;border-radius:48px 40px 52px 36px;background:#FFFCF5;box-shadow:6px 10px 0 rgba(0,0,0,.45);transform:rotate(2deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">bicycle</div></div>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:20px">
+<div style="font:800 30px 'Grandstander',sans-serif;color:#F0B545;margin-right:12px">3 of 5 answered</div>
+<div style="display:flex;align-items:center;gap:12px;background:#26244A;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F2B9A5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">A<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#F0B545;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Ada <span style="font:22px 'Andika',sans-serif;color:#B4AFCF">+ Dad helps</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#26244A;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F3D48E;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">M<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#F0B545;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Mum</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#26244A;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#AFC8E2;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">T<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#F0B545;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Tobi</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #4E4A80;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#B8D2A8;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif;opacity:.6">G</div><div style="font:700 28px 'Grandstander',sans-serif;color:#B4AFCF">Grandpa</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #4E4A80;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#DDB3D2;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif;opacity:.6">K</div><div style="font:700 28px 'Grandstander',sans-serif;color:#B4AFCF">Kemi</div></div>
+</div>
+</div></div></div>
+</div>
+</div>
+</div>
+<p class="dv-next">Try next: "go with <a class="dv-oid" href="#2a">2a</a>, design the other screens" · "<a class="dv-oid" href="#2a">2a</a> with dark paper cards instead of cream" · "<a class="dv-oid" href="#2a">2a</a> with a light daytime mode for phones"</p>
+</section>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Common Room Games: three theme directions</span></div>
+<p style="margin:0 0 32px;max-width:860px;font:14px/1.55 system-ui,sans-serif;color:#444;text-wrap:pretty">Each direction is shown on the same screens: <b>Home</b> (phone, 375 px), an <b>Odd One Out</b> round on the phone (Ada, 5, is answering and Dad is her Helper), and the same round on the <b>TV</b> (1920×1080, shown here at 50%). Pictures are placeholders until the AI-generated packs exist. <b>Recommendation: <a class="dv-oid" href="#1a">1a</a> Toy Box</b>. It has the clearest edges and the biggest contrast for a 4-year-old and for Grandpa at 3 m, and its chunky tiles grow out of WordShift's bevelled tiles. Its dark TV variant also meets the brief's dark-TV rule.</p>
+<div class="dv-opts">
+
+<!-- ============ 1a TOY BOX ============ -->
+<div class="dv-opt" id="1a">
+<div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Toy Box <span style="font:600 11px ui-monospace,Menlo,monospace;background:#17152B;color:#FFC23D;padding:3px 8px;border-radius:5px">RECOMMENDED</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:20px 24px;max-width:1760px;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">PALETTE</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FBF7EF;border:2px solid #17152B"></div>Paper<br>#FBF7EF</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#17152B"></div>Ink<br>#17152B</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#E8452C"></div>WordShift<br>#E8452C</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#178253"></div>Odd One Out<br>#178253</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FFC23D"></div>Spot Missing<br>#FFC23D</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#2F5BEA"></div>Shape Hunt<br>#2F5BEA</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#D6336F"></div>Doodle<br>#D6336F</div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:240px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">FONTS</div>
+<div style="font:700 26px 'Fredoka',sans-serif;color:#17152B">Fredoka <span style="font-weight:500;font-size:14px;color:#666">display</span></div>
+<div style="font:400 18px 'Atkinson Hyperlegible',sans-serif;color:#17152B">Atkinson Hyperlegible <span style="font-size:14px;color:#666">body</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:280px;max-width:520px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">WHY IT SUITS A FAMILY WITH A 4-YEAR-OLD</div>
+<div style="font:15px/1.5 system-ui,sans-serif;color:#222;text-wrap:pretty">Thick ink outlines and solid shadows make every button look like a wooden block you can press. A 4-year-old knows what to tap without reading, and Atkinson Hyperlegible keeps the words clear for grandparents.</div>
+</div>
+</div>
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+
+<!-- 1a Home phone -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Home · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#FBF7EF;box-shadow:0 0 0 10px #17152B,0 20px 40px rgba(0,0,0,.25);font-family:'Atkinson Hyperlegible',sans-serif;color:#17152B;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Atkinson Hyperlegible',sans-serif">9:41<span style="display:flex;gap:4px"><span style="width:16px;height:10px;border:2px solid #17152B;border-radius:3px"></span></span></div>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><div style="display:flex;gap:3px"><div style="width:22px;height:22px;border-radius:6px;background:#E8452C;border:2px solid #17152B"></div><div style="width:22px;height:22px;border-radius:50%;background:#FFC23D;border:2px solid #17152B"></div><div style="width:22px;height:22px;border-radius:6px;background:#178253;border:2px solid #17152B;transform:rotate(45deg) scale(.82)"></div></div><div style="font:700 20px/1 'Fredoka',sans-serif">Common Room</div></div>
+<div style="width:44px;height:44px;border-radius:14px;border:2px solid #17152B;background:#fff;display:flex;align-items:center;justify-content:center;font:700 14px 'Fredoka',sans-serif">DI</div>
+</div>
+<div style="background:#fff;border:2.5px solid #17152B;border-radius:22px;box-shadow:0 5px 0 #17152B;padding:12px 14px;display:flex;flex-direction:column;gap:12px">
+<div style="font:600 22px/1.15 'Fredoka',sans-serif">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex"><div style="width:40px;height:40px;border-radius:50%;background:#FFD9CF;border:2.5px solid #17152B;display:flex;align-items:center;justify-content:center;font:700 15px 'Fredoka',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#CDEBDA;border:2.5px solid #17152B;margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Fredoka',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#FFEAB0;border:2.5px solid #17152B;margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Fredoka',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#D5DEFF;border:2.5px solid #17152B;margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Fredoka',sans-serif">G</div></div>
+<div style="background:#FFC23D;border:2px solid #17152B;border-radius:999px;padding:6px 12px;font:700 13px 'Atkinson Hyperlegible',sans-serif">3 weeks together</div>
+</div></div>
+<div style="height:68px;border-radius:20px;background:#E8452C;border:2.5px solid #17152B;box-shadow:0 6px 0 #17152B;display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;font:700 24px 'Fredoka',sans-serif"><span style="width:0;height:0;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;height:64px;border-radius:18px;border:2.5px solid #17152B;background:#fff;display:flex;align-items:center;padding:0 16px;font:700 18px 'Fredoka',sans-serif;letter-spacing:.2em;color:#9A96AE">ROOM CODE</div>
+<div style="width:92px;height:64px;border-radius:18px;background:#17152B;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Fredoka',sans-serif;box-shadow:0 5px 0 #FFC23D">Join</div>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;border:2.5px solid #17152B;border-radius:18px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 #17152B"><div style="font:600 18px 'Fredoka',sans-serif">Family Journey</div><div style="font:13px 'Atkinson Hyperlegible',sans-serif;color:#5A5770">World 1 · 14 stars</div></div>
+<div style="flex:1;border:2.5px solid #17152B;border-radius:18px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 #17152B"><div style="font:600 18px 'Fredoka',sans-serif">Play solo</div><div style="font:13px 'Atkinson Hyperlegible',sans-serif;color:#5A5770">Daily Ladder ready</div></div>
+</div>
+<div style="font:600 18px 'Fredoka',sans-serif;">Our games</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid #17152B;border-radius:18px;padding:8px"><div style="width:46px;height:46px;border-radius:14px;background:#178253;border:2px solid #17152B;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box"><span style="background:#fff;border-radius:50%"></span><span style="background:#fff;border-radius:50%"></span><span style="background:#fff;border-radius:50%"></span><span style="background:#FFC23D;border-radius:3px"></span></div><div style="flex:1"><div style="font:600 18px 'Fredoka',sans-serif">Odd One Out</div><div style="font:13px 'Atkinson Hyperlegible',sans-serif;color:#5A5770">Which one doesn't belong?</div></div><div style="font:700 13px 'Fredoka',sans-serif;border:2px solid #17152B;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid #17152B;border-radius:18px;padding:8px"><div style="width:46px;height:46px;border-radius:14px;background:#FFC23D;border:2px solid #17152B;display:flex;align-items:center;justify-content:center;font:700 28px 'Fredoka',sans-serif">?</div><div style="flex:1"><div style="font:600 18px 'Fredoka',sans-serif">Spot the Missing Piece</div><div style="font:13px 'Atkinson Hyperlegible',sans-serif;color:#5A5770">Look, it hides, what's gone?</div></div><div style="font:700 13px 'Fredoka',sans-serif;border:2px solid #17152B;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid #17152B;border-radius:18px;padding:8px"><div style="width:46px;height:46px;border-radius:14px;background:#E8452C;border:2px solid #17152B;display:flex;align-items:center;justify-content:center;font:700 26px 'Fredoka',sans-serif;color:#fff">W</div><div style="flex:1"><div style="font:600 18px 'Fredoka',sans-serif">WordShift</div><div style="font:13px 'Atkinson Hyperlegible',sans-serif;color:#5A5770">Change one letter, new word</div></div><div style="font:700 13px 'Fredoka',sans-serif;border:2px solid #17152B;border-radius:999px;padding:3px 9px">6+</div></div>
+</div>
+</div></div></div>
+
+<!-- 1a Odd One Out phone -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#FBF7EF;box-shadow:0 0 0 10px #17152B,0 20px 40px rgba(0,0,0,.25);font-family:'Atkinson Hyperlegible',sans-serif;color:#17152B;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Atkinson Hyperlegible',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #17152B;border-radius:3px"></span></div>
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:14px;background:#178253;border:2px solid #17152B;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;box-sizing:border-box"><span style="background:#fff;border-radius:50%"></span><span style="background:#fff;border-radius:50%"></span><span style="background:#fff;border-radius:50%"></span><span style="background:#FFC23D;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:600 20px/1.1 'Fredoka',sans-serif">Odd One Out</div><div style="font:14px 'Atkinson Hyperlegible',sans-serif;color:#5A5770">Round 3 of 8</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#178253 0 62%,#E5DFD2 62% 100%);display:flex;align-items:center;justify-content:center"><div style="width:44px;height:44px;border-radius:50%;background:#FBF7EF;display:flex;align-items:center;justify-content:center;font:700 20px 'Fredoka',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#FFD9CF;border:2.5px solid #17152B;border-radius:18px;padding:10px 12px">
+<div style="width:44px;height:44px;border-radius:50%;background:#fff;border:2.5px solid #17152B;display:flex;align-items:center;justify-content:center;font:700 18px 'Fredoka',sans-serif">A</div>
+<div style="flex:1;font:600 20px 'Fredoka',sans-serif">Ada's go</div>
+<div style="display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #17152B;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px 'Atkinson Hyperlegible',sans-serif"><span style="width:24px;height:24px;border-radius:50%;background:#CDEBDA;display:flex;align-items:center;justify-content:center;font:700 12px 'Fredoka',sans-serif">D</span>Dad helps</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid #17152B;border-radius:20px;box-shadow:0 5px 0 #17152B;padding:12px">
+<div style="width:64px;height:64px;flex:none;border-radius:16px;background:#178253;border:2px solid #17152B;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:600 24px/1.15 'Fredoka',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1">
+<div style="border:2.5px solid #17152B;border-radius:22px;box-shadow:0 5px 0 #17152B;background:repeating-linear-gradient(135deg,#F1ECE1 0 10px,#E8E1D3 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#6B6680">cow</div>
+<div style="border:2.5px solid #17152B;border-radius:22px;box-shadow:0 5px 0 #17152B;background:repeating-linear-gradient(135deg,#F1ECE1 0 10px,#E8E1D3 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#6B6680">dog</div>
+<div style="border:2.5px solid #17152B;border-radius:22px;box-shadow:0 5px 0 #17152B;background:repeating-linear-gradient(135deg,#F1ECE1 0 10px,#E8E1D3 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#6B6680">cat</div>
+<div style="position:relative;border:4px solid #178253;outline:2.5px solid #17152B;border-radius:22px;box-shadow:0 2px 0 #17152B;transform:translateY(3px);background:repeating-linear-gradient(135deg,#DDF1E5 0 10px,#CBE8D6 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#2C5A42">bicycle<div style="position:absolute;top:-12px;right:-10px;width:40px;height:40px;border-radius:50%;background:#178253;border:2.5px solid #17152B;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div>
+</div>
+<div style="text-align:center;font:700 16px 'Atkinson Hyperlegible',sans-serif;color:#178253">Got it! Tap another to change</div>
+</div></div></div>
+
+<!-- 1a TV -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · TV 1920×1080 (50%)</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #0B0A14,0 20px 40px rgba(0,0,0,.25)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:#17152B;color:#FBF7EF;font-family:'Atkinson Hyperlegible',sans-serif;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;align-items:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:26px;background:#178253;border:4px solid #FBF7EF;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px;box-sizing:border-box"><span style="background:#fff;border-radius:50%"></span><span style="background:#fff;border-radius:50%"></span><span style="background:#fff;border-radius:50%"></span><span style="background:#FFC23D;border-radius:6px"></span></div>
+<div style="flex:1"><div style="font:700 52px/1 'Fredoka',sans-serif">Odd One Out</div><div style="font:30px 'Atkinson Hyperlegible',sans-serif;color:#B9B5D0;margin-top:8px">Round 3 of 8</div></div>
+<div style="font:700 30px 'Fredoka',sans-serif;letter-spacing:.18em;border:3px solid #4A4766;border-radius:18px;padding:14px 24px;color:#B9B5D0">KOLA</div>
+<div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#FFC23D 0 62%,#33304F 62% 100%);display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;border-radius:50%;background:#17152B;display:flex;align-items:center;justify-content:center;font:700 52px 'Fredoka',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:50%;background:#FFC23D;display:flex;align-items:center;justify-content:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#17152B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#17152B"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 80px/1 'Fredoka',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;justify-content:center;gap:40px">
+<div style="width:340px;height:340px;border-radius:40px;border:5px solid #FBF7EF;box-shadow:0 10px 0 #000;background:repeating-linear-gradient(135deg,#F1ECE1 0 18px,#E8E1D3 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#6B6680">cow</div>
+<div style="width:340px;height:340px;border-radius:40px;border:5px solid #FBF7EF;box-shadow:0 10px 0 #000;background:repeating-linear-gradient(135deg,#F1ECE1 0 18px,#E8E1D3 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#6B6680">dog</div>
+<div style="width:340px;height:340px;border-radius:40px;border:5px solid #FBF7EF;box-shadow:0 10px 0 #000;background:repeating-linear-gradient(135deg,#F1ECE1 0 18px,#E8E1D3 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#6B6680">cat</div>
+<div style="width:340px;height:340px;border-radius:40px;border:5px solid #FBF7EF;box-shadow:0 10px 0 #000;background:repeating-linear-gradient(135deg,#F1ECE1 0 18px,#E8E1D3 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#6B6680">bicycle</div>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:20px">
+<div style="font:700 30px 'Fredoka',sans-serif;color:#B9B5D0;margin-right:12px">3 of 5 answered</div>
+<div style="display:flex;align-items:center;gap:12px;background:#24223D;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#FFD9CF;color:#17152B;display:flex;align-items:center;justify-content:center;font:700 32px 'Fredoka',sans-serif">A<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#178253;border:3px solid #17152B;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:600 28px 'Fredoka',sans-serif">Ada <span style="font:22px 'Atkinson Hyperlegible',sans-serif;color:#B9B5D0">+ Dad helps</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#24223D;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#FFEAB0;color:#17152B;display:flex;align-items:center;justify-content:center;font:700 32px 'Fredoka',sans-serif">M<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#178253;border:3px solid #17152B;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:600 28px 'Fredoka',sans-serif">Mum</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#24223D;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#D5DEFF;color:#17152B;display:flex;align-items:center;justify-content:center;font:700 32px 'Fredoka',sans-serif">T<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#178253;border:3px solid #17152B;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:600 28px 'Fredoka',sans-serif">Tobi</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #4A4766;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#CDEBDA;color:#17152B;display:flex;align-items:center;justify-content:center;font:700 32px 'Fredoka',sans-serif;opacity:.75">G</div><div style="font:600 28px 'Fredoka',sans-serif;color:#B9B5D0">Grandpa</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #4A4766;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#F5CFE0;color:#17152B;display:flex;align-items:center;justify-content:center;font:700 32px 'Fredoka',sans-serif;opacity:.75">K</div><div style="font:600 28px 'Fredoka',sans-serif;color:#B9B5D0">Kemi</div></div>
+</div>
+</div></div></div>
+</div>
+</div>
+
+<!-- ============ 1b NIGHT LIGHT ============ -->
+<div class="dv-opt" id="1b">
+<div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Night Light</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:20px 24px;max-width:1760px;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">PALETTE</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#15142E"></div>Night<br>#15142E</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#232147"></div>Surface<br>#232147</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#F5F3FF;border:1px solid #ddd"></div>Moon<br>#F5F3FF</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FF9B7A"></div>WordShift<br>#FF9B7A</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#5BE0B3"></div>Odd One Out<br>#5BE0B3</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FFD66B"></div>Spot Missing<br>#FFD66B</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#93A9FF"></div>Shape Hunt<br>#93A9FF</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FF92C9"></div>Doodle<br>#FF92C9</div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:240px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">FONTS</div>
+<div style="font:800 26px 'Lexend',sans-serif;color:#15142E">Lexend <span style="font-weight:500;font-size:14px;color:#666">display, 700–800</span></div>
+<div style="font:400 18px 'Lexend',sans-serif;color:#15142E">Lexend <span style="font-size:14px;color:#666">body, 400–500</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:280px;max-width:520px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">WHY IT SUITS A FAMILY WITH A 4-YEAR-OLD</div>
+<div style="font:15px/1.5 system-ui,sans-serif;color:#222;text-wrap:pretty">Evening game nights happen in dim living rooms, so a calm dark theme with soft glowing colours is easy on tired eyes. Phones and TV look like one product, and Lexend was designed to make reading easier for early readers.</div>
+</div>
+</div>
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+
+<!-- 1b Home -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Home · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:radial-gradient(120% 60% at 50% 0%,#2A2760 0%,#15142E 60%);box-shadow:0 0 0 10px #08070F,0 20px 40px rgba(0,0,0,.25);font-family:'Lexend',sans-serif;color:#F5F3FF;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px 'Lexend',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #F5F3FF;border-radius:3px"></span></div>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:#FFD66B;box-shadow:0 0 18px rgba(255,214,107,.6)"></div><div style="font:800 19px/1 'Lexend',sans-serif;letter-spacing:-.01em">Common Room</div></div>
+<div style="width:44px;height:44px;border-radius:50%;background:#232147;display:flex;align-items:center;justify-content:center;font:600 14px 'Lexend',sans-serif;color:#C9C5EC">DI</div>
+</div>
+<div style="padding:4px 0;display:flex;flex-direction:column;gap:12px">
+<div style="font:700 26px/1.15 'Lexend',sans-serif;letter-spacing:-.01em">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex;align-items:center;gap:12px">
+<div style="display:flex;gap:6px"><div style="width:40px;height:40px;border-radius:50%;background:#FF9B7A;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Lexend',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#5BE0B3;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Lexend',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#FFD66B;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Lexend',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#93A9FF;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 15px 'Lexend',sans-serif">G</div></div>
+<div style="font:500 14px 'Lexend',sans-serif;color:#C9C5EC">3 weeks together</div>
+</div></div>
+<div style="height:68px;border-radius:999px;background:#F5F3FF;color:#15142E;display:flex;align-items:center;justify-content:center;gap:12px;font:700 22px 'Lexend',sans-serif;box-shadow:0 0 0 6px rgba(245,243,255,.08),0 10px 30px rgba(147,169,255,.35)"><span style="width:0;height:0;border-left:15px solid #15142E;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px;background:#232147;border-radius:999px;padding:6px">
+<div style="flex:1;height:56px;display:flex;align-items:center;padding:0 16px;font:600 16px 'Lexend',sans-serif;letter-spacing:.22em;color:#8A85B8">ROOM CODE</div>
+<div style="width:96px;height:56px;border-radius:999px;background:#3A3770;display:flex;align-items:center;justify-content:center;font:700 18px 'Lexend',sans-serif">Join</div>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:#232147;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:6px"><div style="width:30px;height:30px;border-radius:50%;background:#FFD66B;box-shadow:0 0 14px rgba(255,214,107,.5)"></div><div style="font:600 17px 'Lexend',sans-serif">Family Journey</div><div style="font:13px 'Lexend',sans-serif;color:#A9A4D3">World 1 · 14 stars</div></div>
+<div style="flex:1;background:#232147;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:6px"><div style="width:30px;height:30px;border-radius:10px;background:#93A9FF;box-shadow:0 0 14px rgba(147,169,255,.5)"></div><div style="font:600 17px 'Lexend',sans-serif">Play solo</div><div style="font:13px 'Lexend',sans-serif;color:#A9A4D3">Daily Ladder ready</div></div>
+</div>
+<div style="font:700 17px 'Lexend',sans-serif;">Our games</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;border-radius:24px;background:linear-gradient(180deg,rgba(91,224,179,.22),rgba(91,224,179,.06));border:1.5px solid rgba(91,224,179,.45);padding:12px;display:flex;flex-direction:column;gap:8px"><div style="width:44px;height:44px;border-radius:14px;background:#5BE0B3;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:8px;box-sizing:border-box"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#fff;border-radius:3px"></span></div><div style="font:600 15px/1.2 'Lexend',sans-serif">Odd One Out</div><div style="font:600 12px 'Lexend',sans-serif;color:#5BE0B3">4+</div></div>
+<div style="flex:1;border-radius:24px;background:linear-gradient(180deg,rgba(255,214,107,.22),rgba(255,214,107,.06));border:1.5px solid rgba(255,214,107,.45);padding:12px;display:flex;flex-direction:column;gap:8px"><div style="width:44px;height:44px;border-radius:14px;background:#FFD66B;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 24px 'Lexend',sans-serif">?</div><div style="font:600 15px/1.2 'Lexend',sans-serif">Spot the Missing</div><div style="font:600 12px 'Lexend',sans-serif;color:#FFD66B">4+</div></div>
+<div style="flex:1;border-radius:24px;background:linear-gradient(180deg,rgba(255,155,122,.22),rgba(255,155,122,.06));border:1.5px solid rgba(255,155,122,.45);padding:12px;display:flex;flex-direction:column;gap:8px"><div style="width:44px;height:44px;border-radius:14px;background:#FF9B7A;color:#15142E;display:flex;align-items:center;justify-content:center;font:800 22px 'Lexend',sans-serif">W</div><div style="font:600 15px/1.2 'Lexend',sans-serif">WordShift</div><div style="font:600 12px 'Lexend',sans-serif;color:#FF9B7A">6+</div></div>
+</div>
+<div style="font:13px 'Lexend',sans-serif;color:#8A85B8">Coming soon: Color & Shape Hunt, Finish the Doodle</div>
+</div></div></div>
+
+<!-- 1b OOO phone -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#15142E;box-shadow:0 0 0 10px #08070F,0 20px 40px rgba(0,0,0,.25);font-family:'Lexend',sans-serif;color:#F5F3FF;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px 'Lexend',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #F5F3FF;border-radius:3px"></span></div>
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:15px;background:#5BE0B3;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#fff;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:700 19px/1.1 'Lexend',sans-serif">Odd One Out</div><div style="font:14px 'Lexend',sans-serif;color:#A9A4D3">Round 3 of 8</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#5BE0B3 0 62%,#2E2B5A 62% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(91,224,179,.35)"><div style="width:46px;height:46px;border-radius:50%;background:#15142E;display:flex;align-items:center;justify-content:center;font:700 19px 'Lexend',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#232147;border-radius:999px;padding:6px 8px 6px 6px">
+<div style="width:48px;height:48px;border-radius:50%;background:#FF9B7A;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 19px 'Lexend',sans-serif;box-shadow:0 0 0 3px #15142E,0 0 0 5px #FF9B7A">A</div>
+<div style="flex:1;font:700 19px 'Lexend',sans-serif">Ada's go</div>
+<div style="display:flex;align-items:center;gap:6px;background:#15142E;border-radius:999px;padding:4px 12px 4px 4px;font:500 13px 'Lexend',sans-serif;color:#C9C5EC"><span style="width:26px;height:26px;border-radius:50%;background:#5BE0B3;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 12px 'Lexend',sans-serif">D</span>Dad helps</div>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:4px 0">
+<div style="width:64px;height:64px;flex:none;border-radius:50%;background:#5BE0B3;display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(91,224,179,.45)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#15142E"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 24px/1.15 'Lexend',sans-serif;letter-spacing:-.01em">Which one doesn't belong?</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1">
+<div style="border-radius:28px;background:repeating-linear-gradient(135deg,#2A2853 0 10px,#25234B 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#9893C8">cow</div>
+<div style="border-radius:28px;background:repeating-linear-gradient(135deg,#2A2853 0 10px,#25234B 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#9893C8">dog</div>
+<div style="border-radius:28px;background:repeating-linear-gradient(135deg,#2A2853 0 10px,#25234B 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#9893C8">cat</div>
+<div style="position:relative;border-radius:28px;background:repeating-linear-gradient(135deg,#1E4A48 0 10px,#1A423F 10px 20px);box-shadow:0 0 0 4px #5BE0B3,0 0 28px rgba(91,224,179,.5);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#A6F0D6">bicycle<div style="position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#5BE0B3;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div>
+</div>
+<div style="text-align:center;font:600 15px 'Lexend',sans-serif;color:#5BE0B3">Got it! Tap another to change</div>
+</div></div></div>
+
+<!-- 1b TV -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · TV 1920×1080 (50%)</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #08070F,0 20px 40px rgba(0,0,0,.25)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:radial-gradient(90% 70% at 50% 35%,#2A2760 0%,#15142E 70%);color:#F5F3FF;font-family:'Lexend',sans-serif;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;align-items:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:30px;background:#5BE0B3;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px;box-sizing:border-box;box-shadow:0 0 40px rgba(91,224,179,.4)"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#fff;border-radius:6px"></span></div>
+<div style="flex:1"><div style="font:700 50px/1 'Lexend',sans-serif">Odd One Out</div><div style="font:30px 'Lexend',sans-serif;color:#A9A4D3;margin-top:10px">Round 3 of 8</div></div>
+<div style="font:600 30px 'Lexend',sans-serif;letter-spacing:.2em;background:#232147;border-radius:999px;padding:16px 30px;color:#C9C5EC">KOLA</div>
+<div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#5BE0B3 0 62%,#2E2B5A 62% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(91,224,179,.35)"><div style="width:104px;height:104px;border-radius:50%;background:#1A1938;display:flex;align-items:center;justify-content:center;font:700 50px 'Lexend',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:50%;background:#5BE0B3;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(91,224,179,.45)"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#15142E"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 76px/1 'Lexend',sans-serif;letter-spacing:-.015em">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;justify-content:center;gap:40px">
+<div style="width:340px;height:340px;border-radius:56px;background:repeating-linear-gradient(135deg,#2A2853 0 18px,#25234B 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#9893C8">cow</div>
+<div style="width:340px;height:340px;border-radius:56px;background:repeating-linear-gradient(135deg,#2A2853 0 18px,#25234B 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#9893C8">dog</div>
+<div style="width:340px;height:340px;border-radius:56px;background:repeating-linear-gradient(135deg,#2A2853 0 18px,#25234B 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#9893C8">cat</div>
+<div style="width:340px;height:340px;border-radius:56px;background:repeating-linear-gradient(135deg,#2A2853 0 18px,#25234B 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#9893C8">bicycle</div>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;justify-content:center;gap:36px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="position:relative;width:88px;height:88px;border-radius:50%;background:#FF9B7A;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 38px 'Lexend',sans-serif;box-shadow:0 0 30px rgba(91,224,179,.6),0 0 0 5px #5BE0B3">A</div><div style="font:600 26px 'Lexend',sans-serif">Ada <span style="color:#A9A4D3;font-weight:400">+ Dad</span></div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="width:88px;height:88px;border-radius:50%;background:#FFD66B;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 38px 'Lexend',sans-serif;box-shadow:0 0 30px rgba(91,224,179,.6),0 0 0 5px #5BE0B3">M</div><div style="font:600 26px 'Lexend',sans-serif">Mum</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="width:88px;height:88px;border-radius:50%;background:#93A9FF;color:#15142E;display:flex;align-items:center;justify-content:center;font:700 38px 'Lexend',sans-serif;box-shadow:0 0 30px rgba(91,224,179,.6),0 0 0 5px #5BE0B3">T</div><div style="font:600 26px 'Lexend',sans-serif">Tobi</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="width:88px;height:88px;border-radius:50%;background:#3A3770;color:#C9C5EC;display:flex;align-items:center;justify-content:center;font:700 38px 'Lexend',sans-serif">G</div><div style="font:600 26px 'Lexend',sans-serif;color:#A9A4D3">Grandpa</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="width:88px;height:88px;border-radius:50%;background:#3A3770;color:#C9C5EC;display:flex;align-items:center;justify-content:center;font:700 38px 'Lexend',sans-serif">K</div><div style="font:600 26px 'Lexend',sans-serif;color:#A9A4D3">Kemi</div></div>
+<div style="font:600 30px 'Lexend',sans-serif;color:#5BE0B3;margin-left:24px">3 of 5 answered</div>
+</div>
+</div></div></div>
+</div>
+</div>
+
+<!-- ============ 1c PICTURE BOOK ============ -->
+<div class="dv-opt" id="1c">
+<div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Picture Book</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:20px 24px;max-width:1760px;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">PALETTE</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#F1E8D8"></div>Kraft<br>#F1E8D8</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#FFFCF5;border:1px solid #ddd"></div>Page<br>#FFFCF5</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#2E2420"></div>Cocoa ink<br>#2E2420</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#C8472A"></div>WordShift<br>#C8472A</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#3E7A3A"></div>Odd One Out<br>#3E7A3A</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#E3A72F"></div>Spot Missing<br>#E3A72F</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#2F6FAE"></div>Shape Hunt<br>#2F6FAE</div>
+<div style="display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,Menlo,monospace;color:#555"><div style="width:64px;height:40px;border-radius:8px;background:#9A3F86"></div>Doodle<br>#9A3F86</div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:240px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">FONTS</div>
+<div style="font:800 26px 'Grandstander',sans-serif;color:#2E2420">Grandstander <span style="font:500 14px system-ui;color:#666">display</span></div>
+<div style="font:400 18px 'Andika',sans-serif;color:#2E2420">Andika <span style="font-size:14px;color:#666">body</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:280px;max-width:520px">
+<div style="font:600 11px ui-monospace,Menlo,monospace;color:#777">WHY IT SUITS A FAMILY WITH A 4-YEAR-OLD</div>
+<div style="font:15px/1.5 system-ui,sans-serif;color:#222;text-wrap:pretty">It feels like a bedtime picture book everyone already shares, with warm cut-paper cards and earthy colours that suit the AI illustration packs. Andika's letter shapes are the ones children learn to write at school.</div>
+</div>
+</div>
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+
+<!-- 1c Home -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Home · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#F1E8D8;box-shadow:0 0 0 10px #2E2420,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#2E2420;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #2E2420;border-radius:3px"></span></div>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font:800 22px/0.95 'Grandstander',sans-serif;color:#2E2420">Common<br><span style="color:#C8472A">Room</span> Games</div>
+<div style="width:44px;height:44px;border-radius:50%;background:#FFFCF5;box-shadow:2px 3px 0 rgba(46,36,32,.18);display:flex;align-items:center;justify-content:center;font:700 14px 'Grandstander',sans-serif">DI</div>
+</div>
+<div style="background:#FFFCF5;border-radius:20px 26px 18px 24px;box-shadow:3px 4px 0 rgba(46,36,32,.16);padding:16px;display:flex;flex-direction:column;gap:12px;transform:rotate(-1deg)">
+<div style="font:700 22px/1.15 'Grandstander',sans-serif">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;gap:6px"><div style="width:40px;height:40px;border-radius:50%;background:#F2B9A5;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#B8D2A8;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#F3D48E;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#AFC8E2;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">G</div></div>
+<div style="font:700 13px 'Andika',sans-serif;color:#7A5B12;background:#F7E3B4;border-radius:999px;padding:5px 11px">3 weeks together</div>
+</div></div>
+<div style="height:68px;border-radius:22px 26px 22px 28px;background:#2E2420;color:#FFFCF5;display:flex;align-items:center;justify-content:center;gap:12px;font:700 23px 'Grandstander',sans-serif;box-shadow:3px 5px 0 #C8472A"><span style="width:0;height:0;border-left:15px solid #FFFCF5;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;height:64px;border-radius:18px;border:2px dashed #B9A88C;background:#FFFCF5;display:flex;align-items:center;padding:0 16px;font:700 17px 'Andika',sans-serif;letter-spacing:.2em;color:#9C8B72">ROOM CODE</div>
+<div style="width:92px;height:64px;border-radius:18px;background:#C8472A;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Grandstander',sans-serif">Join</div>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:#FFFCF5;border-radius:18px 22px 16px 20px;box-shadow:2px 3px 0 rgba(46,36,32,.14);padding:12px;display:flex;flex-direction:column;gap:6px;transform:rotate(.8deg)"><div style="width:32px;height:32px;border-radius:50%;background:#E3A72F"></div><div style="font:700 18px 'Grandstander',sans-serif">Family Journey</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">World 1 · 14 stars</div></div>
+<div style="flex:1;background:#FFFCF5;border-radius:22px 16px 20px 18px;box-shadow:2px 3px 0 rgba(46,36,32,.14);padding:12px;display:flex;flex-direction:column;gap:6px;transform:rotate(-.8deg)"><div style="width:32px;height:32px;border-radius:9px;background:#2F6FAE"></div><div style="font:700 18px 'Grandstander',sans-serif">Play solo</div><div style="font:13px 'Andika',sans-serif;color:#6E5E52">Daily Ladder ready</div></div>
+</div>
+<div style="font:700 18px 'Grandstander',sans-serif;">Our games</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px;background:#3E7A3A;color:#FFFCF5;border-radius:18px 24px 18px 22px;padding:8px;box-shadow:2px 3px 0 rgba(46,36,32,.18)"><div style="width:46px;height:46px;border-radius:14px;background:#FFFCF5;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;box-sizing:border-box"><span style="background:#3E7A3A;border-radius:50%"></span><span style="background:#3E7A3A;border-radius:50%"></span><span style="background:#3E7A3A;border-radius:50%"></span><span style="background:#E3A72F;border-radius:3px"></span></div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Odd One Out</div><div style="font:13px 'Andika',sans-serif;opacity:.9">Which one doesn't belong?</div></div><div style="font:700 13px 'Andika',sans-serif;background:#FFFCF5;color:#3E7A3A;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#E3A72F;color:#2E2420;border-radius:22px 18px 24px 18px;padding:8px;box-shadow:2px 3px 0 rgba(46,36,32,.18)"><div style="width:46px;height:46px;border-radius:14px;background:#FFFCF5;display:flex;align-items:center;justify-content:center;font:800 28px 'Grandstander',sans-serif">?</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">Spot the Missing Piece</div><div style="font:13px 'Andika',sans-serif">Look, it hides, what's gone?</div></div><div style="font:700 13px 'Andika',sans-serif;background:#FFFCF5;border-radius:999px;padding:3px 9px">4+</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#C8472A;color:#FFFCF5;border-radius:18px 22px 20px 24px;padding:8px;box-shadow:2px 3px 0 rgba(46,36,32,.18)"><div style="width:46px;height:46px;border-radius:14px;background:#FFFCF5;color:#C8472A;display:flex;align-items:center;justify-content:center;font:800 26px 'Grandstander',sans-serif">W</div><div style="flex:1"><div style="font:700 18px 'Grandstander',sans-serif">WordShift</div><div style="font:13px 'Andika',sans-serif;opacity:.9">Change one letter, new word</div></div><div style="font:700 13px 'Andika',sans-serif;background:#FFFCF5;color:#C8472A;border-radius:999px;padding:3px 9px">6+</div></div>
+</div>
+</div></div></div>
+
+<!-- 1c OOO phone -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · phone</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:#F1E8D8;box-shadow:0 0 0 10px #2E2420,0 20px 40px rgba(0,0,0,.25);font-family:'Andika',sans-serif;color:#2E2420;display:flex;flex-direction:column">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid #2E2420;border-radius:3px"></span></div>
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:14px;background:#3E7A3A;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:700 20px/1.1 'Grandstander',sans-serif">Odd One Out</div><div style="font:14px 'Andika',sans-serif;color:#6E5E52">Round 3 of 8</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#3E7A3A 0 62%,#DDD0BA 62% 100%);display:flex;align-items:center;justify-content:center"><div style="width:44px;height:44px;border-radius:50%;background:#F1E8D8;display:flex;align-items:center;justify-content:center;font:800 20px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#F2B9A5;border-radius:18px 24px 18px 22px;padding:10px 12px;transform:rotate(-.6deg)">
+<div style="width:44px;height:44px;border-radius:50%;background:#FFFCF5;display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif">A</div>
+<div style="flex:1;font:700 20px 'Grandstander',sans-serif">Ada's go</div>
+<div style="display:flex;align-items:center;gap:6px;background:#FFFCF5;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px 'Andika',sans-serif"><span style="width:24px;height:24px;border-radius:50%;background:#B8D2A8;display:flex;align-items:center;justify-content:center;font:700 12px 'Grandstander',sans-serif">D</span>Dad helps</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;background:#FFFCF5;border-radius:22px 18px 24px 20px;box-shadow:3px 4px 0 rgba(46,36,32,.14);padding:12px">
+<div style="width:64px;height:64px;flex:none;border-radius:50%;background:#3E7A3A;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFCF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFFCF5"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 24px/1.15 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;padding:4px">
+<div style="border-radius:20px 26px 18px 24px;background:#FFFCF5;box-shadow:3px 4px 0 rgba(46,36,32,.16);transform:rotate(-1.5deg);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="border-radius:24px 18px 26px 20px;background:#FFFCF5;box-shadow:3px 4px 0 rgba(46,36,32,.16);transform:rotate(1.2deg);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="border-radius:18px 24px 20px 26px;background:#FFFCF5;box-shadow:3px 4px 0 rgba(46,36,32,.16);transform:rotate(1deg);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="position:relative;border-radius:26px 20px 24px 18px;background:#3E7A3A;box-shadow:3px 4px 0 rgba(46,36,32,.22);transform:rotate(-1deg) scale(1.03);padding:10px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#E4EEDB 0 10px,#D6E5CB 10px 20px);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,Menlo,monospace;color:#3E5A35">bicycle</div><div style="position:absolute;top:-10px;right:-8px;width:40px;height:40px;border-radius:50%;background:#E3A72F;box-shadow:2px 2px 0 rgba(46,36,32,.2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div>
+</div>
+<div style="text-align:center;font:700 16px 'Andika',sans-serif;color:#3E7A3A">Got it! Tap another to change</div>
+</div></div></div>
+
+<!-- 1c TV -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:#666">Odd One Out · TV 1920×1080 (50%)</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #120E0C,0 20px 40px rgba(0,0,0,.25)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:#2B2420;color:#FFFCF5;font-family:'Andika',sans-serif;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:52px">
+<div style="display:flex;align-items:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:26px 32px 26px 30px;background:#3E7A3A;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:6px"></span></div>
+<div style="flex:1"><div style="font:800 54px/1 'Grandstander',sans-serif">Odd One Out</div><div style="font:30px 'Andika',sans-serif;color:#CBBBA6;margin-top:8px">Round 3 of 8</div></div>
+<div style="font:700 30px 'Andika',sans-serif;letter-spacing:.2em;border:3px dashed #6A5A4C;border-radius:18px;padding:14px 26px;color:#CBBBA6">KOLA</div>
+<div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#E3A72F 0 62%,#463B34 62% 100%);display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;border-radius:50%;background:#2B2420;display:flex;align-items:center;justify-content:center;font:800 52px 'Grandstander',sans-serif">12</div></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div style="width:96px;height:96px;border-radius:50%;background:#3E7A3A;display:flex;align-items:center;justify-content:center"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFCF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFFCF5"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:800 80px/1 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;justify-content:center;gap:44px">
+<div style="width:340px;height:340px;border-radius:40px 52px 36px 48px;background:#FFFCF5;box-shadow:6px 9px 0 rgba(0,0,0,.35);transform:rotate(-2deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cow</div></div>
+<div style="width:340px;height:340px;border-radius:52px 36px 48px 40px;background:#FFFCF5;box-shadow:6px 9px 0 rgba(0,0,0,.35);transform:rotate(1.5deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">dog</div></div>
+<div style="width:340px;height:340px;border-radius:36px 48px 40px 52px;background:#FFFCF5;box-shadow:6px 9px 0 rgba(0,0,0,.35);transform:rotate(-1deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">cat</div></div>
+<div style="width:340px;height:340px;border-radius:48px 40px 52px 36px;background:#FFFCF5;box-shadow:6px 9px 0 rgba(0,0,0,.35);transform:rotate(2deg);padding:18px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:26px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">bicycle</div></div>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:20px">
+<div style="font:800 30px 'Grandstander',sans-serif;color:#E3A72F;margin-right:12px">3 of 5 answered</div>
+<div style="display:flex;align-items:center;gap:12px;background:#3A312B;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F2B9A5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">A<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#E3A72F;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Ada <span style="font:22px 'Andika',sans-serif;color:#CBBBA6">+ Dad helps</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#3A312B;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#F3D48E;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">M<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#E3A72F;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Mum</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:#3A312B;border-radius:999px;padding:8px 26px 8px 8px"><div style="position:relative;width:72px;height:72px;border-radius:50%;background:#AFC8E2;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">T<span style="position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#E3A72F;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></div><div style="font:700 28px 'Grandstander',sans-serif">Tobi</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #6A5A4C;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#B8D2A8;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif;opacity:.7">G</div><div style="font:700 28px 'Grandstander',sans-serif;color:#CBBBA6">Grandpa</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:3px dashed #6A5A4C;border-radius:999px;padding:6px 26px 6px 6px"><div style="width:72px;height:72px;border-radius:50%;background:#DDB3D2;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif;opacity:.7">K</div><div style="font:700 28px 'Grandstander',sans-serif;color:#CBBBA6">Kemi</div></div>
+</div>
+</div></div></div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "go with <a class="dv-oid" href="#1a">1a</a>" · "<a class="dv-oid" href="#1a">1a</a> but with the dark phones from <a class="dv-oid" href="#1b">1b</a>" · "<a class="dv-oid" href="#1c">1c</a> fonts on <a class="dv-oid" href="#1a">1a</a>"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;}}">
+class Component extends DCLogic {
+  state = { theme: null };
+  renderVals() {
+    const t = this.state.theme ?? this.props.theme ?? 'light';
+    return {
+      isLight: t === 'light',
+      isDark: t === 'dark',
+      setLight: () => this.setState({ theme: 'light' }),
+      setDark: () => this.setState({ theme: 'dark' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

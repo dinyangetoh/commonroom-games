@@ -1,0 +1,25 @@
+{
+  "id": "toys",
+  "title": "Toys",
+  "scene": "The toy box",
+  "items": [
+    { "id": "teddy-bear", "label": "Teddy bear", "emoji": "🧸", "colours": ["brown"], "categories": ["toy", "soft"] },
+    { "id": "ball", "label": "Ball", "emoji": "⚽", "colours": ["white", "black"], "categories": ["toy", "sport", "round", "bounces"] },
+    { "id": "basketball", "label": "Basketball", "emoji": "🏀", "colours": ["orange"], "categories": ["toy", "sport", "round", "bounces"] },
+    { "id": "kite", "label": "Kite", "emoji": "🪁", "colours": ["red", "blue"], "categories": ["toy", "flies", "outside"] },
+    { "id": "balloon", "label": "Balloon", "emoji": "🎈", "colours": ["red"], "categories": ["toy", "party", "flies", "round"] },
+    { "id": "blocks", "label": "Building blocks", "emoji": "🧱", "colours": ["red"], "categories": ["toy", "build"] },
+    { "id": "puzzle", "label": "Puzzle piece", "emoji": "🧩", "colours": ["green"], "categories": ["toy", "game"] },
+    { "id": "dice", "label": "Dice", "emoji": "🎲", "colours": ["white", "red"], "categories": ["toy", "game"] },
+    { "id": "yoyo", "label": "Yo-yo", "emoji": "🪀", "colours": ["green"], "categories": ["toy", "round"] },
+    { "id": "drum", "label": "Drum", "emoji": "🥁", "colours": ["red"], "categories": ["toy", "music", "noisy"] },
+    { "id": "guitar", "label": "Guitar", "emoji": "🎸", "colours": ["orange"], "categories": ["music", "noisy"] },
+    { "id": "trumpet", "label": "Trumpet", "emoji": "🎺", "colours": ["yellow"], "categories": ["music", "noisy", "metal"] },
+    { "id": "crayon", "label": "Crayon", "emoji": "🖍️", "colours": ["red"], "categories": ["school", "draw"] },
+    { "id": "paintbrush", "label": "Paintbrush", "emoji": "🖌️", "colours": ["blue"], "categories": ["school", "draw"] },
+    { "id": "book", "label": "Book", "emoji": "📕", "colours": ["red"], "categories": ["school", "read"] },
+    { "id": "scissors", "label": "Scissors", "emoji": "✂️", "colours": ["red"], "categories": ["school", "metal"] },
+    { "id": "gift", "label": "Present", "emoji": "🎁", "colours": ["red", "yellow"], "categories": ["party"] },
+    { "id": "doll", "label": "Doll", "emoji": "🪆", "colours": ["red"], "categories": ["toy"] }
+  ]
+}

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Andika:wght@400;700&display=swap" rel="stylesheet"><style>:root{--bg:#F1E8D8;--card:#FFFCF5;--ink:#2E2420;--muted:#6E5E52;--line:#2E2420;--dash:#9C8B72;--track:#D9CCB5;--chip:#EFE6D6;--faint:#8E7D66;--inverse:#2E2420;--on-inverse:#FFFCF5;--on-accent:#FFFCF5;--a-ws:#C8472A;--a-ooo:#3E7A3A;--a-spot:#E3A72F;--label:#666;--page:#E9E5DD}:root[data-theme=dark]{--bg:#15142E;--card:#25234A;--ink:#F5F3FF;--muted:#A9A4D3;--line:#0B0A1A;--dash:#4E4A80;--track:#2E2B5A;--chip:#2F2D58;--faint:#8A85B8;--inverse:#F5F3FF;--on-inverse:#15142E;--on-accent:#15142E;--a-ws:#F2805F;--a-ooo:#6CC062;--a-spot:#F5C04F;--label:#9C97C4;--page:#0F0E22}html,body{margin:0;background:var(--page)!important;font-family:'Andika',system-ui,sans-serif}a{color:var(--a-ws)}a:hover{color:var(--ink)}</style></helmet>
+<div style="padding:32px 40px 48px;display:flex;flex-direction:column;gap:20px;color:var(--ink)">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font:800 30px/1 'Grandstander',sans-serif">Game night prototype</div><div style="font:15px 'Andika',sans-serif;color:var(--muted)">You're Dad's phone: Dad is the host and Ada (5) answers. The TV on the right updates live. Mum, Tobi, Grandpa and Kemi are played by the computer.</div></div>
+<div style="display:flex;gap:10px">
+<div onClick="{{ toggleTheme }}" style="cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--card);border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:999px;padding:8px 18px 8px 8px;font:700 15px 'Grandstander',sans-serif"><span style="width:28px;height:28px;border-radius:50%;background:var(--a-spot)"></span>{{ themeLabel }}</div>
+<div onClick="{{ restart }}" style="cursor:pointer;display:flex;align-items:center;background:var(--card);border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:999px;padding:8px 18px;font:700 15px 'Grandstander',sans-serif">Restart</div>
+</div></div>
+<div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+<!-- PHONE -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:var(--label)">DAD'S PHONE · {{ phoneLabel }}</div>
+<div style="width:375px;height:812px;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 10px var(--line),0 20px 40px rgba(0,0,0,.2);color:var(--ink);display:flex;flex-direction:column;position:relative">
+<div style="height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'Andika',sans-serif">9:41<span style="width:16px;height:10px;border:2px solid var(--ink);border-radius:3px"></span></div>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font:800 21px/0.95 'Grandstander',sans-serif">Common<br><span style="color:var(--a-ws)">Room</span> Games</div><div style="width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 13px 'Grandstander',sans-serif">DI</div></div>
+<div style="background:var(--card);border:2.5px solid var(--line);border-radius:20px 26px 18px 24px;box-shadow:0 5px 0 var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:10px;transform:rotate(-1deg)">
+<div style="font:700 22px/1.15 'Grandstander',sans-serif">Welcome back,<br>the Inyang-Etohs</div>
+<div style="display:flex"><div style="width:40px;height:40px;border-radius:50%;background:#F2B9A5;color:#2E2420;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">A</div><div style="width:40px;height:40px;border-radius:50%;background:#B8D2A8;color:#2E2420;border:2px solid var(--line);margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">D</div><div style="width:40px;height:40px;border-radius:50%;background:#F3D48E;color:#2E2420;border:2px solid var(--line);margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">M</div><div style="width:40px;height:40px;border-radius:50%;background:#AFC8E2;color:#2E2420;border:2px solid var(--line);margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">T</div><div style="width:40px;height:40px;border-radius:50%;background:#DDB3D2;color:#2E2420;border:2px solid var(--line);margin-left:-8px;display:flex;align-items:center;justify-content:center;font:700 15px 'Grandstander',sans-serif">G</div></div>
+</div>
+<div onClick="{{ goSetup }}" style="cursor:pointer;height:66px;border-radius:22px 26px 22px 28px;background:var(--a-ws);border:2.5px solid var(--line);box-shadow:0 6px 0 var(--line);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:12px;font:800 23px 'Grandstander',sans-serif" style-active="transform:translateY(5px);box-shadow:0 1px 0 var(--line)"><span style="width:0;height:0;border-left:15px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start game night</div>
+<div style="display:flex;gap:10px"><div style="flex:1;height:60px;border-radius:18px;border:2px dashed var(--dash);background:var(--card);display:flex;align-items:center;padding:0 16px;font:700 17px 'Andika',sans-serif;letter-spacing:.2em;color:var(--faint)">ROOM CODE</div><div style="width:92px;height:60px;border-radius:18px;background:var(--inverse);color:var(--on-inverse);display:flex;align-items:center;justify-content:center;font:700 19px 'Grandstander',sans-serif;box-shadow:0 5px 0 var(--a-spot)">Join</div></div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:var(--card);border:2.5px solid var(--line);border-radius:18px 22px 16px 20px;box-shadow:0 4px 0 var(--line);padding:10px 12px"><div style="font:700 18px 'Grandstander',sans-serif">Family Journey</div><div style="font:13px 'Andika',sans-serif;color:var(--muted)">World 1 · 14 stars</div></div>
+<div style="flex:1;background:var(--card);border:2.5px solid var(--line);border-radius:22px 16px 20px 18px;box-shadow:0 4px 0 var(--line);padding:10px 12px"><div style="font:700 18px 'Grandstander',sans-serif">Play solo</div><div style="font:13px 'Andika',sans-serif;color:var(--muted)">Daily Ladder ready</div></div>
+</div>
+<div style="margin-top:auto;font:14px/1.4 'Andika',sans-serif;color:var(--muted);text-align:center">Tap <b>Start game night</b> to begin.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 24px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;gap:12px"><div onClick="{{ setupBack }}" style="cursor:pointer;width:48px;height:48px;border-radius:50%;background:var(--card);border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 22px 'Grandstander',sans-serif">‹</div><div style="flex:1;font:800 22px 'Grandstander',sans-serif">Start a game night</div><div style="font:700 14px 'Andika',sans-serif;color:var(--muted)">{{ stepText }}</div></div>
+<div style="height:8px;border-radius:4px;background:var(--track);overflow:hidden"><div style="height:100%;width:{{ stepPct }}%;background:var(--ink);border-radius:4px;transition:width .3s"></div></div>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+<div style="font:800 28px/1.1 'Grandstander',sans-serif">Where are you playing?</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<sc-for list="{{ whereOpts }}" as="o" hint-placeholder-count="4">
+<sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><div onClick="{{ o.onTap }}" style="cursor:pointer;position:relative;background:var(--a-spot);color:#2E2420;border:2.5px solid var(--line);border-radius:18px 22px 24px 20px;box-shadow:0 1px 0 var(--line);transform:translateY(4px);padding:12px;display:flex;flex-direction:column;gap:6px"><div style="height:80px;border-radius:12px;background:repeating-linear-gradient(135deg,#FBEFD2 0 8px,#F4E2B5 8px 16px);display:flex;align-items:center;justify-content:center;font:11px ui-monospace,Menlo,monospace;color:#7A5B12">{{ o.art }}</div><div style="font:700 18px 'Grandstander',sans-serif">{{ o.label }}</div><div style="font:13px 'Andika',sans-serif">{{ o.sub }}</div><div style="position:absolute;top:-12px;right:-10px;width:38px;height:38px;border-radius:50%;background:var(--a-ooo);border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div></sc-if>
+<sc-if value="{{ o.unsel }}" hint-placeholder-val="{{ true }}"><div onClick="{{ o.onTap }}" style="cursor:pointer;background:var(--card);border:2.5px solid var(--line);border-radius:20px 24px 18px 22px;box-shadow:0 5px 0 var(--line);padding:12px;display:flex;flex-direction:column;gap:6px"><div style="height:80px;border-radius:12px;background:repeating-linear-gradient(135deg,#F3EBDD 0 8px,#EADFCB 8px 16px);display:flex;align-items:center;justify-content:center;font:11px ui-monospace,Menlo,monospace;color:#8A7A66">{{ o.art }}</div><div style="font:700 18px 'Grandstander',sans-serif">{{ o.label }}</div><div style="font:13px 'Andika',sans-serif;color:var(--muted)">{{ o.sub }}</div></div></sc-if>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 28px/1.1 'Grandstander',sans-serif">Who's playing?</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px">
+<sc-for list="{{ whoOpts }}" as="p" hint-placeholder-count="5">
+<div onClick="{{ p.onTap }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:{{ p.opacity }}"><div style="position:relative;width:92px;height:92px;border-radius:50%;background:{{ p.fill }};color:#2E2420;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;font:800 34px 'Grandstander',sans-serif">{{ p.initial }}<sc-if value="{{ p.sel }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;right:-4px;top:-4px;width:32px;height:32px;border-radius:50%;background:var(--a-ooo);border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></sc-if></div><div style="font:700 17px 'Grandstander',sans-serif">{{ p.name }}</div><div style="font:12px 'Andika',sans-serif;color:var(--muted);margin-top:-6px">{{ p.group }}</div></div>
+</sc-for>
+</div>
+<div style="background:var(--card);border-radius:16px;padding:12px 14px;font:14px/1.35 'Andika',sans-serif;color:var(--muted)">Tap to add or remove someone. Kemi, a guest, will join from her own phone.</div>
+</sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 28px/1.1 'Grandstander',sans-serif">What shall we play?</div>
+<div style="display:flex;align-items:center;gap:10px;background:var(--card);border:2.5px solid var(--line);border-radius:18px 22px 18px 20px;box-shadow:0 4px 0 var(--line);padding:10px"><div style="width:44px;height:44px;border-radius:12px;background:var(--a-ooo);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:9px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:2px"></span></div><div style="flex:1"><div style="font:700 17px 'Grandstander',sans-serif">1 · Odd One Out</div><div style="font:12px 'Andika',sans-serif;color:var(--muted)">3 rounds · ~2 min</div></div></div>
+<div style="display:flex;align-items:center;gap:10px;background:var(--card);border:2.5px dashed var(--dash);border-radius:18px;padding:10px;opacity:.7"><div style="width:44px;height:44px;border-radius:12px;background:var(--a-spot);color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 24px 'Grandstander',sans-serif">?</div><div style="flex:1"><div style="font:700 17px 'Grandstander',sans-serif">2 · Spot the Missing</div><div style="font:12px 'Andika',sans-serif;color:var(--muted)">not in this prototype</div></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:700 13px 'Andika',sans-serif;color:var(--muted)">How hard?</div><div style="display:flex;gap:6px">
+<sc-for list="{{ diffOpts }}" as="d" hint-placeholder-count="3">
+<sc-if value="{{ d.sel }}" hint-placeholder-val="{{ false }}"><div onClick="{{ d.onTap }}" style="cursor:pointer;flex:1;height:48px;border-radius:14px;background:var(--a-ooo);color:var(--on-accent);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 16px 'Grandstander',sans-serif">{{ d.label }}</div></sc-if>
+<sc-if value="{{ d.unsel }}" hint-placeholder-val="{{ true }}"><div onClick="{{ d.onTap }}" style="cursor:pointer;flex:1;height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 16px 'Grandstander',sans-serif">{{ d.label }}</div></sc-if>
+</sc-for>
+</div></div>
+<div style="font:14px/1.4 'Andika',sans-serif;color:var(--muted)">Read-aloud is on because Ada is playing. Ada sees 3 pictures; everyone else sees 4.</div>
+</sc-if>
+<div onClick="{{ setupNext }}" style="cursor:pointer;margin-top:auto;height:66px;border-radius:22px 26px 22px 28px;background:var(--a-ws);border:2.5px solid var(--line);box-shadow:0 6px 0 var(--line);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font:800 22px 'Grandstander',sans-serif" style-active="transform:translateY(5px);box-shadow:0 1px 0 var(--line)">{{ nextLabel }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLobby }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 24px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font:700 13px 'Andika',sans-serif;color:var(--muted)">You're hosting</div><div style="font:800 26px/1 'Grandstander',sans-serif;letter-spacing:.12em">KOLA</div></div><div style="font:700 13px 'Andika',sans-serif;background:var(--inverse);color:var(--on-inverse);border-radius:999px;padding:5px 12px">HOST</div></div>
+<div style="font:800 20px 'Grandstander',sans-serif">{{ joinedText }}</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ lobbyPlayers }}" as="p" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;background:var(--card);border:2.5px solid var(--line);border-radius:18px 22px 18px 20px;padding:8px 12px"><div style="width:42px;height:42px;border-radius:50%;background:{{ p.fill }};color:#2E2420;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 17px 'Grandstander',sans-serif">{{ p.initial }}</div><div style="flex:1"><div style="font:700 17px 'Grandstander',sans-serif">{{ p.name }}</div><div style="font:12px 'Andika',sans-serif;color:var(--muted)">{{ p.device }}</div></div><div style="font:700 12px 'Andika',sans-serif;background:var(--chip);border-radius:999px;padding:3px 9px">{{ p.role }}</div></div>
+</sc-for>
+<sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}"><div style="border:2.5px dashed var(--dash);border-radius:18px;padding:14px;font:700 16px 'Grandstander',sans-serif;color:var(--muted);text-align:center">Waiting for phones to join…</div></sc-if>
+</div>
+<div onClick="{{ startGame }}" style="cursor:pointer;margin-top:auto;height:66px;border-radius:22px 26px 22px 28px;background:var(--a-ws);border:2.5px solid var(--line);box-shadow:0 6px 0 var(--line);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:12px;font:800 22px 'Grandstander',sans-serif" style-active="transform:translateY(5px);box-shadow:0 1px 0 var(--line)"><span style="width:0;height:0;border-left:15px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent"></span>Start Odd One Out</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isIntro }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;flex:1">
+<div style="margin-top:60px;width:140px;height:140px;border-radius:38px 46px 36px 44px;background:var(--a-ooo);border:3px solid var(--line);box-shadow:0 7px 0 var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:28px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:6px"></span></div>
+<div style="font:800 34px/1 'Grandstander',sans-serif;text-align:center">Odd One Out</div>
+<div style="display:flex;align-items:center;gap:14px;background:var(--inverse);color:var(--on-inverse);border-radius:22px 26px 20px 24px;padding:14px 18px"><div style="width:56px;height:38px;border-radius:6px;border:3px solid currentColor"></div><div style="font:700 21px 'Grandstander',sans-serif">Watch the TV</div></div>
+<div style="font:800 64px/1 'Grandstander',sans-serif;color:var(--a-ooo)">{{ introLeft }}</div>
+<div onClick="{{ skipIntro }}" style="cursor:pointer;margin-top:auto;align-self:stretch;height:56px;border-radius:18px;background:var(--card);border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 18px 'Grandstander',sans-serif">Skip intro (host)</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRound }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:14px;background:var(--a-ooo);border:2px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;box-sizing:border-box"><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:50%"></span><span style="background:#E3A72F;border-radius:3px"></span></div>
+<div style="flex:1"><div style="font:700 20px/1.1 'Grandstander',sans-serif">Odd One Out</div><div style="font:14px 'Andika',sans-serif;color:var(--muted)">{{ roundText }}</div></div>
+<div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--a-ooo) 0 {{ ringPct }}%,var(--track) {{ ringPct }}% 100%);display:flex;align-items:center;justify-content:center"><div style="width:44px;height:44px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font:800 20px 'Grandstander',sans-serif">{{ timeLeft }}</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#F2B9A5;color:#2E2420;border:2.5px solid var(--line);border-radius:18px 24px 18px 22px;padding:8px 10px 8px 8px"><div style="width:44px;height:44px;border-radius:50%;background:#FFFCF5;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif">A</div><div style="flex:1;font:700 20px 'Grandstander',sans-serif">Ada's go</div><div style="display:flex;align-items:center;gap:6px;background:#FFFCF5;border:2px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;font:700 13px 'Andika',sans-serif"><span style="width:24px;height:24px;border-radius:50%;background:#B8D2A8;display:flex;align-items:center;justify-content:center;font:700 12px 'Grandstander',sans-serif">D</span>Dad helps</div></div>
+<div style="display:flex;align-items:center;gap:12px;background:var(--card);border:2.5px solid var(--line);border-radius:22px 18px 24px 20px;box-shadow:0 5px 0 var(--line);padding:10px 12px">
+<div onClick="{{ sayPrompt }}" style="cursor:pointer;width:60px;height:60px;flex:none;border-radius:50%;background:var(--a-ooo);color:var(--on-accent);border:2px solid var(--line);display:flex;align-items:center;justify-content:center" style-active="transform:scale(.92)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></div>
+<div style="font:700 23px/1.15 'Grandstander',sans-serif">Which one doesn't belong?</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1;padding:2px">
+<sc-for list="{{ choices }}" as="c" hint-placeholder-count="3">
+<sc-if value="{{ c.picked }}" hint-placeholder-val="{{ false }}"><div onClick="{{ c.onTap }}" style="cursor:pointer;flex:1;position:relative;border-radius:22px 26px 20px 24px;background:var(--a-ooo);border:2.5px solid var(--line);box-shadow:0 1px 0 var(--line);transform:translateY(4px);padding:8px;display:flex"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#E4EEDB 0 10px,#D6E5CB 10px 20px);display:flex;align-items:center;justify-content:center;font:14px ui-monospace,Menlo,monospace;color:#3E5A35">{{ c.label }}</div><div style="position:absolute;top:-12px;right:-10px;width:42px;height:42px;border-radius:50%;background:var(--a-spot);border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E2420" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></div></div></sc-if>
+<sc-if value="{{ c.unpicked }}" hint-placeholder-val="{{ true }}"><div onClick="{{ c.onTap }}" style="cursor:pointer;flex:1;border-radius:22px 26px 20px 24px;background:var(--card);border:2.5px solid var(--line);box-shadow:0 5px 0 var(--line);padding:8px;display:flex" style-active="transform:translateY(4px);box-shadow:0 1px 0 var(--line)"><div style="flex:1;border-radius:14px;background:repeating-linear-gradient(135deg,#F3EBDD 0 10px,#EADFCB 10px 20px);display:flex;align-items:center;justify-content:center;font:14px ui-monospace,Menlo,monospace;color:#8A7A66">{{ c.label }}</div></div></sc-if>
+</sc-for>
+</div>
+<div style="text-align:center;font:700 15px 'Andika',sans-serif;color:var(--a-ooo);min-height:20px">{{ pickHint }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 24px;display:flex;flex-direction:column;gap:12px;flex:1">
+<div style="display:flex;align-items:center;justify-content:space-between"><div style="font:800 20px 'Grandstander',sans-serif">{{ roundText }} · answer</div><div style="font:700 13px 'Andika',sans-serif;background:var(--inverse);color:var(--on-inverse);border-radius:999px;padding:5px 12px">HOST</div></div>
+<div style="background:var(--card);border:2.5px solid var(--line);border-radius:20px 24px 18px 22px;padding:12px 14px;font:16px/1.4 'Andika',sans-serif"><b>{{ reason }}</b> If the family makes a good case for another picture, tap <b>Allow</b>.</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ revealRows }}" as="r" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;background:{{ r.bg }};color:{{ r.fg }};border:2.5px solid var(--line);border-radius:18px;padding:7px"><div style="width:58px;height:58px;border-radius:12px;background:repeating-linear-gradient(135deg,#F3EBDD 0 8px,#EADFCB 8px 16px);display:flex;align-items:center;justify-content:center;font:10px ui-monospace,Menlo,monospace;color:#8A7A66;text-align:center">{{ r.label }}</div><div style="flex:1"><div style="font:700 17px 'Grandstander',sans-serif">{{ r.title }}</div><div style="font:13px 'Andika',sans-serif;opacity:.85">{{ r.who }}</div></div>
+<sc-if value="{{ r.isOdd }}" hint-placeholder-val="{{ false }}"><div style="font:800 15px 'Grandstander',sans-serif;padding-right:8px">Right!</div></sc-if>
+<sc-if value="{{ r.canAllow }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.onAllow }}" style="cursor:pointer;height:50px;padding:0 16px;border-radius:16px;background:var(--a-spot);color:#2E2420;border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;font:800 17px 'Grandstander',sans-serif" style-active="transform:translateY(3px);box-shadow:0 1px 0 var(--line)">Allow</div></sc-if>
+<sc-if value="{{ r.isAllowed }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.onAllow }}" style="cursor:pointer;height:50px;padding:0 14px;border-radius:16px;background:#2E2420;color:#FFFCF5;display:flex;align-items:center;font:800 15px 'Grandstander',sans-serif">Allowed ✓</div></sc-if>
+</div>
+</sc-for>
+</div>
+<div onClick="{{ nextRound }}" style="cursor:pointer;margin-top:auto;height:66px;border-radius:22px 26px 22px 28px;background:var(--a-ws);border:2.5px solid var(--line);box-shadow:0 6px 0 var(--line);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font:800 22px 'Grandstander',sans-serif" style-active="transform:translateY(5px);box-shadow:0 1px 0 var(--line)">{{ nextRoundLabel }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;flex:1">
+<div style="align-self:stretch;font:700 15px 'Andika',sans-serif;color:var(--muted)">Odd One Out · game over</div>
+<div style="margin-top:20px;position:relative;width:160px;height:160px;border-radius:50%;background:#F2B9A5;color:#2E2420;border:4px solid var(--line);box-shadow:0 7px 0 var(--line);display:flex;align-items:center;justify-content:center;font:800 66px 'Grandstander',sans-serif">A<span style="position:absolute;top:-14px;right:-6px;background:var(--a-spot);color:#2E2420;border:3px solid var(--line);border-radius:999px;padding:4px 12px;font:800 20px 'Grandstander',sans-serif">{{ adaPlace }}</span></div>
+<div style="font:800 32px/1.05 'Grandstander',sans-serif;text-align:center">{{ adaHeadline }}</div>
+<div style="align-self:stretch;background:var(--card);border:2.5px solid var(--line);border-radius:22px 26px 20px 24px;box-shadow:0 5px 0 var(--line);padding:14px;display:flex;align-items:center;gap:14px;transform:rotate(-1deg)"><div style="width:70px;height:70px;flex:none;border-radius:50%;background:repeating-linear-gradient(135deg,#F8DCD2 0 8px,#F0C8BA 8px 16px);border:3px solid var(--line)"></div><div><div style="font:700 13px 'Andika',sans-serif;color:var(--muted)">ADA'S AWARD</div><div style="font:800 23px 'Grandstander',sans-serif">{{ adaAward }}</div></div></div>
+<div style="align-self:stretch;display:flex;gap:10px"><div style="flex:1;background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:12px;text-align:center"><div style="font:800 28px 'Grandstander',sans-serif">{{ adaPoints }}</div><div style="font:13px 'Andika',sans-serif;color:var(--muted)">game points</div></div><div style="flex:1;background:var(--a-spot);color:#2E2420;border:2.5px solid var(--line);border-radius:18px;padding:12px;text-align:center"><div style="font:800 28px 'Grandstander',sans-serif">+{{ adaSession }}</div><div style="font:13px 'Andika',sans-serif">for tonight</div></div></div>
+<div onClick="{{ toBetween }}" style="cursor:pointer;margin-top:auto;align-self:stretch;height:66px;border-radius:22px 26px 22px 28px;background:var(--a-ws);border:2.5px solid var(--line);box-shadow:0 6px 0 var(--line);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font:800 22px 'Grandstander',sans-serif">Continue (host)</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBetween }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 20px 24px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;justify-content:space-between"><div style="font:800 22px 'Grandstander',sans-serif">Game 1 done!</div><div style="font:700 13px 'Andika',sans-serif;background:var(--inverse);color:var(--on-inverse);border-radius:999px;padding:5px 12px">HOST</div></div>
+<div style="font:15px/1.4 'Andika',sans-serif;color:var(--muted)">{{ leaderText }} The TV is showing Tonight's Champions.</div>
+<div style="background:var(--a-spot);color:#2E2420;border:2.5px solid var(--line);border-radius:22px 26px 20px 24px;box-shadow:0 5px 0 var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;transform:rotate(-1deg)"><div style="font:700 13px 'Andika',sans-serif">NEXT IN THE PLAYLIST</div><div style="font:800 22px 'Grandstander',sans-serif">Spot the Missing Piece</div><div style="font:13px 'Andika',sans-serif">Not built in this prototype yet</div></div>
+<div onClick="{{ playAgain }}" style="cursor:pointer;height:64px;border-radius:18px;background:var(--card);border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;padding:0 18px;font:700 18px 'Grandstander',sans-serif" style-active="transform:translateY(3px);box-shadow:0 1px 0 var(--line)">Play Odd One Out again</div>
+<div onClick="{{ endNight }}" style="cursor:pointer;margin-top:auto;height:66px;border-radius:22px 26px 22px 28px;background:var(--a-ws);border:2.5px solid var(--line);box-shadow:0 6px 0 var(--line);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font:800 22px 'Grandstander',sans-serif" style-active="transform:translateY(5px);box-shadow:0 1px 0 var(--line)">End game night</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEnd }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;background:rgba(21,20,46,.5)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-top:3px solid var(--line);border-radius:32px 32px 0 0;padding:14px 20px 28px;display:flex;flex-direction:column;gap:14px">
+<div style="align-self:center;width:48px;height:6px;border-radius:3px;background:var(--track)"></div>
+<div style="font:800 26px/1.1 'Grandstander',sans-serif">What a night! Keep tonight's stickers?</div>
+<div style="font:15px/1.45 'Andika',sans-serif;color:var(--muted)">{{ champText }} Sign in to save stickers and history, or carry on as guests.</div>
+<div onClick="{{ goHome }}" style="cursor:pointer;height:62px;border-radius:20px;background:var(--card);border:2.5px solid var(--line);box-shadow:0 5px 0 var(--line);display:flex;align-items:center;gap:14px;padding:0 18px;font:700 19px 'Grandstander',sans-serif"><span style="width:34px;height:34px;border-radius:50%;background:#FFFCF5;color:#2E2420;border:2px solid #2E2420;display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif">G</span>Save with Google</div>
+<div onClick="{{ goHome }}" style="cursor:pointer;height:62px;border-radius:20px;background:#3B5998;color:#FFFCF5;border:2.5px solid var(--line);box-shadow:0 5px 0 var(--line);display:flex;align-items:center;gap:14px;padding:0 18px;font:700 19px 'Grandstander',sans-serif"><span style="width:34px;height:34px;border-radius:50%;background:#FFFCF5;color:#2E2420;border:2px solid #2E2420;display:flex;align-items:center;justify-content:center;font:800 18px 'Grandstander',sans-serif">f</span>Save with Facebook</div>
+<div onClick="{{ goHome }}" style="cursor:pointer;height:50px;display:flex;align-items:center;justify-content:center;font:700 17px 'Grandstander',sans-serif;color:var(--muted)">Not now, we're guests</div>
+</div>
+</sc-if>
+</div></div>
+
+<!-- TV -->
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:12px ui-monospace,Menlo,monospace;color:var(--label)">TV · 1920×1080 at 50% · always Dark</div>
+<div style="width:960px;height:540px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 8px #08070F,0 20px 40px rgba(0,0,0,.2)">
+<div style="width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0;background:radial-gradient(90% 70% at 50% 40%,#2A2760 0%,#15142E 70%);color:#F5F3FF;box-sizing:border-box;padding:72px 112px;display:flex;flex-direction:column;gap:40px;font-family:'Andika',sans-serif">
+
+<sc-if value="{{ tvIdle }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px"><div style="width:120px;height:120px;border-radius:50%;background:#F5C04F;box-shadow:0 0 80px rgba(245,192,79,.5)"></div><div style="font:800 96px/1 'Grandstander',sans-serif">Common <span style="color:#F5C04F">Room</span> Games</div><div style="font:36px 'Andika',sans-serif;color:#A9A4D3">Waiting for the host to open a room…</div></div>
+</sc-if>
+
+<sc-if value="{{ tvLobby }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;gap:80px">
+<div style="width:520px;display:flex;flex-direction:column;gap:30px">
+<div style="width:400px;height:400px;border-radius:40px;background:#FFFCF5;padding:28px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:16px;background:repeating-linear-gradient(90deg,#2E2420 0 14px,#FFFCF5 14px 28px),repeating-linear-gradient(0deg,#2E2420 0 14px,#FFFCF5 14px 28px);background-blend-mode:difference;opacity:.85;display:flex;align-items:center;justify-content:center"><span style="background:#FFFCF5;padding:8px 14px;border-radius:8px;font:22px ui-monospace,Menlo,monospace;color:#2E2420">QR code</span></div></div>
+<div style="display:flex;gap:16px"><div style="width:104px;height:124px;border-radius:24px;background:#FFFCF5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 72px 'Grandstander',sans-serif">K</div><div style="width:104px;height:124px;border-radius:24px;background:#FFFCF5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 72px 'Grandstander',sans-serif">O</div><div style="width:104px;height:124px;border-radius:24px;background:#FFFCF5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 72px 'Grandstander',sans-serif">L</div><div style="width:104px;height:124px;border-radius:24px;background:#FFFCF5;color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 72px 'Grandstander',sans-serif">A</div></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:28px">
+<div style="font:800 64px/1 'Grandstander',sans-serif">Join the Common Room!</div>
+<div style="font:32px 'Andika',sans-serif;color:#A9A4D3">{{ joinedText }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<sc-for list="{{ lobbyPlayers }}" as="p" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:180px"><div style="width:128px;height:128px;border-radius:50%;background:{{ p.fill }};color:#2E2420;display:flex;align-items:center;justify-content:center;font:800 56px 'Grandstander',sans-serif;box-shadow:0 8px 0 rgba(0,0,0,.45)">{{ p.initial }}</div><div style="font:700 34px 'Grandstander',sans-serif">{{ p.name }}</div><div style="font:22px 'Andika',sans-serif;color:#A9A4D3">{{ p.device }}</div></div>
+</sc-for>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:24px;background:#FFFCF5;color:#2E2420;border-radius:30px 36px 28px 34px;padding:22px 28px"><div style="font:700 24px 'Andika',sans-serif;color:#6E5E52">Up next</div><div style="font:800 44px 'Grandstander',sans-serif">Odd One Out</div></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ tvIntro }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:48px">
+<div style="font:800 110px/1 'Grandstander',sans-serif">Odd One Out</div>
+<div style="display:flex;gap:48px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:20px"><div style="width:420px;height:280px;border-radius:36px 44px 32px 40px;background:#FFFCF5;padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:22px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:24px ui-monospace,Menlo,monospace;color:#8A7A66">4 pictures</div></div><div style="font:700 44px 'Grandstander',sans-serif">1 · Look</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:20px"><div style="width:420px;height:280px;border-radius:44px 32px 40px 36px;background:#FFFCF5;padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:22px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:24px ui-monospace,Menlo,monospace;color:#8A7A66">tap phone</div></div><div style="font:700 44px 'Grandstander',sans-serif">2 · Tap the odd one</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:20px"><div style="width:420px;height:280px;border-radius:32px 40px 44px 36px;background:#FFFCF5;padding:16px;box-sizing:border-box;display:flex"><div style="flex:1;border-radius:22px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:24px ui-monospace,Menlo,monospace;color:#8A7A66">family talking</div></div><div style="font:700 44px 'Grandstander',sans-serif">3 · Say why!</div></div>
+</div>
+<div style="font:800 60px 'Grandstander',sans-serif;color:#6CC062">Starting in {{ introLeft }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tvPlay }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:28px"><div style="width:96px;height:96px;border-radius:26px 32px 26px 30px;background:#6CC062;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px;box-sizing:border-box"><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#15142E;border-radius:50%"></span><span style="background:#FFFCF5;border-radius:6px"></span></div><div style="flex:1"><div style="font:800 54px/1 'Grandstander',sans-serif">Odd One Out</div><div style="font:30px 'Andika',sans-serif;color:#A9A4D3;margin-top:8px">{{ roundText }}</div></div><div style="font:700 30px 'Andika',sans-serif;letter-spacing:.2em;border:3px dashed #4E4A80;border-radius:18px;padding:14px 26px;color:#C9C5EC">KOLA</div>
+<sc-if value="{{ isRound }}" hint-placeholder-val="{{ false }}"><div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#6CC062 0 {{ ringPct }}%,#2E2B5A {{ ringPct }}% 100%);display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;border-radius:50%;background:#1A1938;display:flex;align-items:center;justify-content:center;font:800 52px 'Grandstander',sans-serif">{{ timeLeft }}</div></div></sc-if>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px;min-height:80px"><div style="font:800 76px/1 'Grandstander',sans-serif;text-align:center">{{ tvPrompt }}</div></div>
+<div style="display:flex;justify-content:center;align-items:center;gap:40px;height:380px">
+<sc-for list="{{ tvPics }}" as="t" hint-placeholder-count="4">
+<div style="position:relative;width:{{ t.size }}px;height:{{ t.size }}px;border-radius:44px 52px 40px 48px;background:{{ t.frame }};opacity:{{ t.opacity }};box-shadow:{{ t.shadow }};transform:rotate({{ t.rot }}deg);padding:16px;box-sizing:border-box;display:flex;transition:all .4s"><div style="flex:1;border-radius:28px;background:repeating-linear-gradient(135deg,#F3EBDD 0 18px,#EADFCB 18px 36px);display:flex;align-items:center;justify-content:center;font:26px ui-monospace,Menlo,monospace;color:#8A7A66">{{ t.label }}</div><sc-if value="{{ t.badge }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:-28px;right:-24px;background:#F5C04F;color:#15142E;border:5px solid #15142E;border-radius:999px;padding:8px 20px;font:800 28px 'Grandstander',sans-serif">{{ t.badgeText }}</div></sc-if></div>
+</sc-for>
+</div>
+<div style="margin-top:auto;display:flex;align-items:center;gap:18px">
+<div style="font:800 30px 'Grandstander',sans-serif;color:#6CC062;margin-right:8px">{{ answeredText }}</div>
+<sc-for list="{{ tvPlayers }}" as="p" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;background:#25234A;border-radius:999px;padding:8px 22px 8px 8px;opacity:{{ p.opacity }}"><div style="position:relative;width:68px;height:68px;border-radius:50%;background:{{ p.fill }};color:#15142E;display:flex;align-items:center;justify-content:center;font:800 30px 'Grandstander',sans-serif">{{ p.initial }}<sc-if value="{{ p.tick }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:-6px;bottom:-6px;width:32px;height:32px;border-radius:50%;background:#6CC062;border:3px solid #15142E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15142E" stroke-width="4" stroke-linecap="round"><polyline points="5 12.5 10 17 19 7"></polyline></svg></span></sc-if></div><div><div style="font:700 26px 'Grandstander',sans-serif">{{ p.name }}</div><div style="font:700 22px 'Andika',sans-serif;color:{{ p.noteColor }}">{{ p.note }}</div></div></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ tvOver }}" hint-placeholder-val="{{ false }}">
+<div style="font:700 34px 'Andika',sans-serif;color:#A9A4D3">{{ tvOverKicker }}</div>
+<div style="font:800 92px/1 'Grandstander',sans-serif">{{ overHeadline }}</div>
+<div style="font:34px/1.3 'Andika',sans-serif;color:#C9C5EC">{{ overSub }}</div>
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:10px">
+<sc-for list="{{ standings }}" as="p" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:20px"><div style="width:70px;font:800 36px 'Grandstander',sans-serif;color:#F5C04F">{{ p.place }}</div><div style="width:72px;height:72px;border-radius:50%;background:{{ p.fill }};color:#15142E;display:flex;align-items:center;justify-content:center;font:800 32px 'Grandstander',sans-serif">{{ p.initial }}</div><div style="width:220px;font:700 34px 'Grandstander',sans-serif">{{ p.name }}</div><div style="flex:1;height:52px;border-radius:16px;background:#25234A;overflow:hidden"><div style="height:100%;width:{{ p.pct }}%;background:{{ p.fill }};border-radius:16px;transition:width .6s"></div></div><div style="width:110px;text-align:right;font:800 38px 'Grandstander',sans-serif">{{ p.value }}</div><div style="width:380px;font:700 28px 'Andika',sans-serif;color:#A9A4D3">{{ p.note }}</div></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ tvEnd }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:30px">
+<div style="font:700 32px 'Andika',sans-serif;color:#A9A4D3">Game night over</div>
+<div style="font:800 88px/1 'Grandstander',sans-serif">Tonight's Champions</div>
+<div style="display:flex;align-items:flex-end;gap:28px;margin-top:20px">
+<sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div style="width:130px;height:130px;border-radius:50%;background:{{ p.fill }};color:#15142E;display:flex;align-items:center;justify-content:center;font:800 56px 'Grandstander',sans-serif">{{ p.initial }}</div><div style="font:700 36px 'Grandstander',sans-serif">{{ p.label }}</div><div style="width:290px;height:{{ p.h }}px;border-radius:32px 36px 0 0;background:{{ p.block }};color:#15142E;display:flex;align-items:center;justify-content:center;font:800 96px 'Grandstander',sans-serif">{{ p.place }}</div></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ROUND_TIME = 20;
+const PLAYERS = [
+  { id: 'ada', name: 'Ada', initial: 'A', fill: '#F2B9A5', tv: '#F2805F', group: 'Little · on this phone', device: "Dad's phone (Dad helps)", role: 'Answers' },
+  { id: 'mum', name: 'Mum', initial: 'M', fill: '#F3D48E', tv: '#F5C04F', group: 'Adult', device: "Mum's phone", role: 'Player' },
+  { id: 'tobi', name: 'Tobi', initial: 'T', fill: '#AFC8E2', tv: '#6FA5E0', group: 'Junior', device: 'Tablet', role: 'Player' },
+  { id: 'grandpa', name: 'Grandpa', initial: 'G', fill: '#DDB3D2', tv: '#D27BC0', group: 'Adult', device: 'Tablet', role: 'Player' },
+  { id: 'kemi', name: 'Kemi', initial: 'K', fill: '#D9CCB5', tv: '#D9CCB5', group: 'Guest', device: "Kemi's phone", role: 'Guest' },
+];
+const ROUNDS = [
+  { items: ['cow', 'dog', 'cat', 'bicycle'], odd: 'bicycle', reason: "The bicycle isn't an animal!", alt: 'cat', drop: 'dog' },
+  { items: ['apple', 'spoon', 'banana', 'mango'], odd: 'spoon', reason: "The spoon isn't a fruit!", alt: 'banana', drop: 'apple' },
+  { items: ['danfo bus', 'car', 'mango tree', 'bicycle'], odd: 'mango tree', reason: "The mango tree can't take you anywhere!", alt: 'bicycle', drop: 'car' },
+];
+function rng(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+class Component extends DCLogic {
+  state = this.fresh();
+  fresh() { return { screen: 'home', step: 1, where: 'tv', diff: 'Easy', who: { mum: true, tobi: true, grandpa: true }, joined: 0, introLeft: 6, round: 0, elapsed: 0, pick: null, pickT: null, results: [], game: 1, theme: this.state ? this.state.theme : 'light' }; }
+  componentDidMount() {
+    const t = localStorage.getItem('crg-theme') || 'light';
+    document.documentElement.dataset.theme = t; this.setState({ theme: t });
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); window.speechSynthesis && speechSynthesis.cancel(); }
+  say(text) { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} }
+  active() { return PLAYERS.filter(p => p.id === 'ada' || p.id === 'kemi' || this.state.who[p.id]); }
+  sim(i) {
+    const r = rng(1000 + i * 31 + this.state.game * 7); const R = ROUNDS[i];
+    return this.active().filter(p => p.id !== 'ada').map(p => {
+      const acc = p.id === 'grandpa' ? 0.9 : p.id === 'kemi' ? 0.5 : 0.72;
+      const correct = r() < acc; const wrongs = R.items.filter(x => x !== R.odd);
+      const pick = correct ? R.odd : (r() < 0.6 ? R.alt : wrongs[Math.floor(r() * wrongs.length)]);
+      return { id: p.id, pick, t: 3 + Math.floor(r() * 13) };
+    });
+  }
+  answers(i, res) { const a = this.sim(i); a.push({ id: 'ada', pick: res.pick, t: res.pickT == null ? 99 : res.pickT }); return a; }
+  roundPts(i, res) {
+    const R = ROUNDS[i]; const ans = this.answers(i, res); const pts = {};
+    ans.filter(a => a.pick === R.odd).sort((x, y) => x.t - y.t).forEach((a, k) => { pts[a.id] = 10 + Math.max(1, 5 - k); });
+    if (res.allowed) ans.filter(a => a.pick === res.allowed).forEach(a => { pts[a.id] = 10; });
+    return pts;
+  }
+  totals() { const tot = {}; this.active().forEach(p => tot[p.id] = 0); this.state.results.forEach((res, i) => { const pts = this.roundPts(i, res); Object.keys(pts).forEach(k => tot[k] = (tot[k] || 0) + pts[k]); }); return tot; }
+  ranked() {
+    const tot = this.totals(); const list = this.active().map(p => ({ ...p, pts: tot[p.id] || 0 })).sort((a, b) => b.pts - a.pts);
+    const SP = [10, 7, 5]; let place = 0;
+    list.forEach((p, k) => { if (k === 0 || p.pts < list[k - 1].pts) place = k; p.place = place + 1; p.session = place < 3 ? SP[place] : 3; });
+    return list;
+  }
+  tick() {
+    const s = this.state;
+    if (s.screen === 'lobby' && s.joined < this.active().length) this.setState({ joined: s.joined + 1 });
+    if (s.screen === 'intro') { if (s.introLeft <= 1) this.startRound(s.round); else this.setState({ introLeft: s.introLeft - 1 }); }
+    if (s.screen === 'round') {
+      const e = s.elapsed + 1; const allIn = this.sim(s.round).every(a => a.t <= e) && s.pick;
+      if (e >= ROUND_TIME || allIn) this.reveal(e); else this.setState({ elapsed: e });
+    }
+  }
+  startRound(i) { this.setState({ screen: 'round', round: i, elapsed: 0, pick: null, pickT: null }); this.say("Which one doesn't belong?"); }
+  reveal(e) {
+    const s = this.state; const res = { pick: s.pick, pickT: s.pickT, allowed: null };
+    const results = s.results.slice(0, s.round); results[s.round] = res;
+    this.setState({ screen: 'reveal', results, elapsed: e }); this.say(ROUNDS[s.round].reason + ' Tell the room why!');
+  }
+  renderVals() {
+    const s = this.state; const scr = s.screen; const active = this.active();
+    const go = (patch) => () => this.setState(patch);
+    const dark = s.theme === 'dark';
+    const R = ROUNDS[s.round]; const res = s.results[s.round];
+    const v = {
+      themeLabel: dark ? 'Dark · switch to Light' : 'Light · switch to Dark',
+      toggleTheme: () => { const t = dark ? 'light' : 'dark'; localStorage.setItem('crg-theme', t); document.documentElement.dataset.theme = t; this.setState({ theme: t }); },
+      restart: () => { speechSynthesis && speechSynthesis.cancel(); this.setState(this.fresh()); },
+      isHome: scr === 'home', isSetup: scr === 'setup', isLobby: scr === 'lobby', isIntro: scr === 'intro', isRound: scr === 'round', isReveal: scr === 'reveal', isOver: scr === 'over', isBetween: scr === 'between', isEnd: scr === 'end',
+      phoneLabel: { home: 'Home', setup: 'Start a game night', lobby: 'Host console', intro: 'Game intro', round: 'Ada answering', reveal: 'Host: reveal', over: 'Game over', between: 'Host: between games', end: 'Session end' }[scr],
+      goSetup: go({ screen: 'setup', step: 1 }), goHome: () => this.setState(this.fresh()),
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, stepText: 'Step ' + s.step + ' of 3', stepPct: Math.round(s.step / 3 * 100),
+      nextLabel: s.step === 3 ? 'Open the Common Room' : 'Next',
+      setupNext: () => s.step < 3 ? this.setState({ step: s.step + 1 }) : this.setState({ screen: 'lobby', joined: 1, results: [], round: 0 }),
+      setupBack: () => s.step > 1 ? this.setState({ step: s.step - 1 }) : this.setState({ screen: 'home' }),
+      whereOpts: [['one', 'One device', 'Pass it round', 'one phone'], ['phones', 'Phones only', 'Everyone on their own', 'many phones'], ['tv', 'TV + phones', 'Big screen board', 'tv + phones'], ['remote', 'Remote', 'Over a video call', 'video call']].map(([id, label, sub, art]) => ({ label, sub, art, sel: s.where === id, unsel: s.where !== id, onTap: go({ where: id }) })),
+      whoOpts: PLAYERS.filter(p => p.id !== 'kemi').map(p => { const sel = p.id === 'ada' || !!s.who[p.id]; return { ...p, sel, opacity: sel ? 1 : 0.45, onTap: () => { if (p.id === 'ada') return; this.setState({ who: { ...s.who, [p.id]: !s.who[p.id] } }); } }; }),
+      diffOpts: ['Easy', 'Normal', 'Hard'].map(d => ({ label: d, sel: s.diff === d, unsel: s.diff !== d, onTap: go({ diff: d }) })),
+      lobbyPlayers: active.slice(0, s.joined), waiting: s.joined < active.length,
+      joinedText: s.joined + ' of ' + active.length + ' players are in',
+      startGame: go({ screen: 'intro', introLeft: 6, round: 0, results: [] }),
+      introLeft: s.introLeft, skipIntro: () => this.startRound(0),
+      roundText: 'Round ' + (s.round + 1) + ' of ' + ROUNDS.length,
+      timeLeft: Math.max(0, ROUND_TIME - s.elapsed), ringPct: Math.round(Math.max(0, ROUND_TIME - s.elapsed) / ROUND_TIME * 100),
+      sayPrompt: () => this.say("Which one doesn't belong?"),
+      choices: R.items.filter(x => x !== R.drop).map(label => ({ label, picked: s.pick === label, unpicked: s.pick !== label, onTap: () => this.setState({ pick: label, pickT: s.elapsed }) })),
+      pickHint: s.pick ? 'Got it! Tap another to change' : 'Ada sees 3 pictures · Grandpa sees 4',
+    };
+    if (res) {
+      const ans = this.answers(s.round, res); const pts = this.roundPts(s.round, res);
+      v.reason = R.reason;
+      v.revealRows = R.items.map(label => {
+        const who = ans.filter(a => a.pick === label).map(a => PLAYERS.find(p => p.id === a.id).name);
+        const isOdd = label === R.odd; const isAllowed = res.allowed === label;
+        return { label, title: label[0].toUpperCase() + label.slice(1), who: who.length ? who.join(', ') : 'nobody', isOdd, isAllowed, canAllow: !isOdd && !isAllowed && who.length > 0,
+          bg: isOdd ? 'var(--a-ooo)' : isAllowed ? 'var(--a-spot)' : 'var(--card)', fg: isOdd ? 'var(--on-accent)' : isAllowed ? '#2E2420' : 'var(--ink)',
+          onAllow: () => { const results = s.results.slice(); results[s.round] = { ...res, allowed: isAllowed ? null : label }; this.setState({ results }); if (!isAllowed) this.say('Allowed! Good argument!'); } };
+      });
+      v.nextRoundLabel = s.round < ROUNDS.length - 1 ? 'Next round' : 'See who won';
+      v.nextRound = () => s.round < ROUNDS.length - 1 ? this.startRound(s.round + 1) : (this.setState({ screen: 'over' }), this.say('Game over!'));
+      v.roundPts = pts; v.roundAns = ans;
+    }
+    // TV
+    v.tvIdle = scr === 'home' || scr === 'setup'; v.tvLobby = scr === 'lobby'; v.tvIntro = scr === 'intro';
+    v.tvPlay = scr === 'round' || scr === 'reveal'; v.tvOver = scr === 'over' || scr === 'between'; v.tvEnd = scr === 'end';
+    v.tvPrompt = scr === 'reveal' ? R.reason : "Which one doesn't belong?";
+    const rots = [-2, 1.5, -1, 2];
+    v.tvPics = R.items.map((label, k) => {
+      const rv = scr === 'reveal' && res; const odd = rv && label === R.odd; const al = rv && res.allowed === label;
+      return { label, rot: odd ? 3 : rots[k], size: odd ? 360 : 320, frame: odd ? '#6CC062' : al ? '#F5C04F' : '#FFFCF5', opacity: rv && !odd && !al ? 0.35 : 1,
+        shadow: odd ? '0 0 0 8px #15142E,0 0 80px rgba(108,192,98,.7)' : al ? '0 0 60px rgba(245,192,79,.6)' : '0 10px 0 rgba(0,0,0,.5)', badge: !!(odd || al), badgeText: odd ? 'Odd one!' : 'Allowed!' };
+    });
+    const liveAns = scr === 'round' ? this.sim(s.round).filter(a => a.t <= s.elapsed).map(a => a.id).concat(s.pick ? ['ada'] : []) : [];
+    v.tvPlayers = active.map(p => {
+      if (scr === 'reveal' && res) { const pt = v.roundPts[p.id]; const a = v.roundAns.find(x => x.id === p.id); return { ...p, fill: p.tv, tick: !!pt, opacity: 1, note: pt ? '+' + pt : (a && a.pick ? 'picked ' + a.pick : 'no answer'), noteColor: pt ? '#6CC062' : '#A9A4D3', name: p.id === 'ada' ? 'Ada + Dad' : p.name }; }
+      const done = liveAns.includes(p.id); return { ...p, fill: p.tv, tick: done, opacity: done ? 1 : 0.55, note: done ? 'answered' : 'thinking…', noteColor: done ? '#6CC062' : '#A9A4D3', name: p.id === 'ada' ? 'Ada + Dad' : p.name };
+    });
+    v.answeredText = scr === 'reveal' ? 'Tell the room why!' : liveAns.length + ' of ' + active.length + ' answered';
+    // Game over / champions
+    if (scr === 'over' || scr === 'between' || scr === 'end') {
+      const rk = this.ranked(); const top = rk.filter(p => p.place === 1); const max = Math.max(1, rk[0].pts);
+      const allowedBy = s.results.map((r, i) => r.allowed ? this.answers(i, r).filter(a => a.pick === r.allowed).map(a => a.id) : []).flat();
+      const awards = {}; const correctCount = {};
+      s.results.forEach((r, i) => this.answers(i, r).forEach(a => { if (a.pick === ROUNDS[i].odd) correctCount[a.id] = (correctCount[a.id] || 0) + 1; }));
+      const sharp = rk.slice().sort((a, b) => (correctCount[b.id] || 0) - (correctCount[a.id] || 0))[0];
+      rk.forEach(p => { awards[p.id] = allowedBy.includes(p.id) ? 'Best Argument' : p.id === sharp.id ? 'Sharpest Eye' : p.place === rk.length ? 'Never Gave Up' : 'Great Teamwork'; });
+      const ada = rk.find(p => p.id === 'ada');
+      v.overHeadline = top.length > 1 ? top.map(p => p.name).join(' and ') + ' tie!' : top[0].name + ' wins!';
+      v.overSub = top.length > 1 ? 'Same score of ' + top[0].pts + '. A tie shares first place, so they each get 10 points for tonight.' : top[0].name + ' scored ' + top[0].pts + '. Everyone gets an award.';
+      v.tvOverKicker = scr === 'between' ? "Tonight's Champions · after game 1" : 'Odd One Out · game over';
+      v.standings = rk.map(p => ({ ...p, fill: p.tv, place: p.place + (p.place === 1 ? 'st' : p.place === 2 ? 'nd' : p.place === 3 ? 'rd' : 'th'), pct: scr === 'between' ? Math.round(p.session / 10 * 100) : Math.round(p.pts / max * 100), value: scr === 'between' ? p.session : p.pts, note: scr === 'between' ? (p.id === 'ada' ? 'Dad helped: no points for helpers' : '') : awards[p.id] }));
+      v.adaPlace = ada.place === 1 ? '1st' : ada.place === 2 ? '2nd' : ada.place === 3 ? '3rd' : ada.place + 'th';
+      v.adaHeadline = ada.place === 1 ? (top.length > 1 ? 'Ada tied for first!' : 'Ada wins!') : 'Well played, Ada!';
+      v.adaAward = awards.ada; v.adaPoints = ada.pts; v.adaSession = ada.session;
+      v.leaderText = top.map(p => p.name).join(' and ') + (top.length > 1 ? ' lead' : ' leads') + ' with 10.';
+      v.champText = 'Champion' + (top.length > 1 ? 's' : '') + ': ' + top.map(p => p.name).join(' and ') + '.';
+      const order = [rk[1], rk[0], rk[2]].filter(Boolean);
+      v.podium = order.map(p => ({ ...p, fill: p.tv, label: p.name + ' · ' + p.session, place: p.place, h: p.place === 1 ? 280 : p.place === 2 ? 200 : 150, block: p.place === 1 ? '#F5C04F' : '#FFFCF5' }));
+    }
+    v.toBetween = go({ screen: 'between' });
+    v.playAgain = () => this.setState({ screen: 'intro', introLeft: 6, round: 0, results: [], game: s.game + 1 });
+    v.endNight = () => { this.setState({ screen: 'end' }); this.say("Game night over! Here are tonight's champions!"); };
+    return v;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules
+.next
+.next-*
+.git
+data/analytics
+docs
+tests
+*.log
+.env
+.env.local

@@ -12,12 +12,12 @@ import {
   type GameState,
   type PositionRule,
   type WordLength,
-} from "@/game-core";
-import { loadClientDictionary, loadClientMeanings } from "@/lib/dictionary-client";
+} from "@/games/wordshift/core";
+import { loadClientDictionary, loadClientMeanings } from "@/games/wordshift/dictionary-client";
 import { recordFoundWords } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
-import { WordLadder } from "@/components/board/WordLadder";
-import { WordInput } from "@/components/input/WordInput";
+import { Navbar } from "@/ui-kit/Navbar";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { WordInput } from "@/games/wordshift/components/WordInput";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 
 export default function PracticeSoloPage() {
@@ -91,15 +91,15 @@ export default function PracticeSoloPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/solo"
-              className="rounded-xl border border-[#DED5C5] bg-white p-2 text-[#5C5876]"
+              className="rounded-xl border border-track bg-card p-2 text-muted"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1C1936]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
                 Practice Sandbox
               </h1>
-              <p className="text-xs text-[#5C5876]">
+              <p className="text-xs text-muted">
                 No timer · Unlimited hints · Try any combination of rules
               </p>
             </div>
@@ -108,7 +108,7 @@ export default function PracticeSoloPage() {
           <button
             type="button"
             onClick={startPractice}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1936] px-3.5 py-2 text-xs font-bold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-inverse px-3.5 py-2 text-xs font-bold text-on-accent"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             New Start Word
@@ -116,13 +116,13 @@ export default function PracticeSoloPage() {
         </div>
 
         {/* Rule Controls */}
-        <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="rounded-3xl border border-track bg-card p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="font-bold text-[#6D6885] block mb-1">Length</label>
+            <label className="font-bold text-muted block mb-1">Length</label>
             <select
               value={wordLength}
               onChange={(e) => setWordLength(Number(e.target.value) as WordLength)}
-              className="w-full rounded-xl border border-[#DED5C5] bg-[#FAF7F0] px-2.5 py-2 font-bold"
+              className="w-full rounded-xl border border-track bg-page px-2.5 py-2 font-bold"
             >
               <option value={3}>3 letters</option>
               <option value={4}>4 letters</option>
@@ -131,11 +131,11 @@ export default function PracticeSoloPage() {
             </select>
           </div>
           <div>
-            <label className="font-bold text-[#6D6885] block mb-1">Position</label>
+            <label className="font-bold text-muted block mb-1">Position</label>
             <select
               value={position}
               onChange={(e) => setPosition(e.target.value as PositionRule)}
-              className="w-full rounded-xl border border-[#DED5C5] bg-[#FAF7F0] px-2.5 py-2 font-bold"
+              className="w-full rounded-xl border border-track bg-page px-2.5 py-2 font-bold"
             >
               <option value="any">Any</option>
               <option value="first">First only</option>
@@ -145,22 +145,22 @@ export default function PracticeSoloPage() {
             </select>
           </div>
           <div>
-            <label className="font-bold text-[#6D6885] block mb-1">Letters</label>
+            <label className="font-bold text-muted block mb-1">Letters</label>
             <select
               value={lettersPerTurn}
               onChange={(e) => setLettersPerTurn(Number(e.target.value) as 1 | 2)}
-              className="w-full rounded-xl border border-[#DED5C5] bg-[#FAF7F0] px-2.5 py-2 font-bold"
+              className="w-full rounded-xl border border-track bg-page px-2.5 py-2 font-bold"
             >
               <option value={1}>Exactly 1</option>
               <option value={2}>1 or 2 (Wild Shift)</option>
             </select>
           </div>
           <div>
-            <label className="font-bold text-[#6D6885] block mb-1">Dictionary</label>
+            <label className="font-bold text-muted block mb-1">Dictionary</label>
             <select
               value={dictLevel}
               onChange={(e) => setDictLevel(e.target.value as DictLevel)}
-              className="w-full rounded-xl border border-[#DED5C5] bg-[#FAF7F0] px-2.5 py-2 font-bold"
+              className="w-full rounded-xl border border-track bg-page px-2.5 py-2 font-bold"
             >
               <option value="kids">Kids</option>
               <option value="everyday">Everyday</option>
@@ -171,7 +171,7 @@ export default function PracticeSoloPage() {
 
         {gameState && currentStep && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 rounded-3xl border border-[#E8E0D2] bg-white p-5 sm:p-6">
+            <div className="lg:col-span-7 rounded-3xl border border-track bg-card p-5 sm:p-6">
               <WordInput
                 currentWord={currentStep.word}
                 lettersPerTurn={lettersPerTurn}
@@ -196,8 +196,8 @@ export default function PracticeSoloPage() {
               />
             </div>
 
-            <div className="lg:col-span-5 rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3 max-h-[500px] overflow-y-auto">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+            <div className="lg:col-span-5 rounded-3xl border border-track bg-card p-4 space-y-3 max-h-[500px] overflow-y-auto">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                 Practice Chain ({gameState.ladder.length})
               </h3>
               <WordLadder

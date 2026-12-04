@@ -1,0 +1,108 @@
+# Running Common Room Games in production
+
+## What runs
+
+One Node.js process (`server.ts`): Next.js pages **and** a Socket.IO server for live rooms, in a single container (`Dockerfile`). Rooms live in that process's memory.
+
+## Where everything is stored today
+
+| Data | Where | Survives a deploy? |
+| --- | --- | --- |
+| **The family** (picture and age group per person, by random id) | **Postgres** (`household_docs`), with an offline copy on each device | Yes |
+| **Names** | **Only on the family's devices.** Postgres holds them encrypted with the family code, which the server never sees | Yes (encrypted) |
+| **Solo progress** (Journey stars, Daily Ladder streak and results, best scores, words found, family words) | **Postgres**, with an offline copy | Yes |
+| **Last night's choices** (setup, who played, games) | **Postgres**, with an offline copy | Yes |
+| **Analytics** (visits, devices, game-night checkpoints) | **Postgres** (`analytics_events`) | Yes |
+| Live rooms (who's in, scores, the game in progress) | Server memory | **No.** A restart ends live game nights (recorded as "server_restart") |
+| Family code, family words, "rejoin this room" tokens, theme, install-card dismissed | Browser `localStorage` | Per device, by design |
+| One-device game night in progress | Browser memory | No (by design) |
+| Offline copy of pages, app files and word lists | The service worker's cache | Refreshed on each deploy |
+
+Without `DATABASE_URL` (development), households go to `data/households.json` (`HOUSEHOLD_FILE`) and analytics to `data/analytics/`. The server warns at start if that happens in production.
+
+### Households: saving without accounts, names kept off the server
+
+There's no sign-up. The first time a device has something worth saving, the server creates a **household** and signs that browser in with a random token in an **httpOnly cookie** (`crg_hh`, 400 days, renewed on every visit; page scripts can't read it, and Safari doesn't wipe it after 7 days the way it wipes `localStorage`). Only a SHA-256 hash of the token is stored.
+
+- **What the server holds per person:** a random id, the picture (an emoji) and the age group. **Never the name**: the server drops any `name` field a device sends, and family words are dropped from solo progress.
+- **Family code:** every household gets one automatically: 16 characters (`XXXX-XXXX-XXXX-XXXX`, about 79 bits), **made on the device**. From it the device derives:
+  - a lookup hash, sent to the server to find the household (the server stores a hash of that);
+  - an AES-GCM key (PBKDF2, 150,000 rounds) that encrypts each name, bound to its person's id.
+  The server and anyone who copies the database see only ciphertext. The code is shown on `/family` on every device that has it.
+- **A new device:** enter the code on `/family`. The family, progress and (decrypted on the device) names come over. Without the code, a device that still has the cookie sees the people as pictures and asks "Who's this?".
+- **A new code** (if the old one got out): names are re-encrypted with it, the old code stops working, and every other device is signed out until the new code is entered there. Signed-out devices don't start a second household.
+- **Two devices at once:** the server merges every save (people by newest change, removals remembered; best stars and scores kept; words found combined; encrypted names per person).
+- **Offline:** changes are kept on the device and sent when it reconnects.
+- **Existing players:** families saved only in a browser are uploaded on the next visit, with their names moved to the device-only list and the encrypted backup.
+- **Delete:** `/family` → *Delete our saved data* removes the household, its devices and documents, and gives the device a new analytics id.
+- **Retention:** a daily job deletes households no device has opened for 18 months (`HOUSEHOLD_RETENTION_DAYS`) and analytics events older than 13 months (`ANALYTICS_RETENTION_DAYS`).
+- **Tables:** `households`, `household_devices`, `household_docs`; created on start, like the analytics table.
+- **Not linked to analytics:** analytics device ids and household ids are never joined. Keep it that way.
+- **Needs HTTPS:** the family code uses the browser's WebCrypto, which only works on HTTPS (or localhost). On a plain-HTTP address (e.g. a laptop on the home Wi-Fi in development) names simply stay on each device.
+
+## Do we need a database?
+
+- **Yes, one small Postgres**, for families, progress and analytics. Container platforms (DigitalOcean App Platform, Render…) wipe the disk on every deploy, so the file fallback would lose everything.
+- **Later: the same Postgres** holds accounts (if added), history and stickers. Nothing else is needed for that.
+- **Not needed:** Redis, a queue, object storage (until families can save drawings).
+
+## Where to host
+
+| Option | Works as-is? | Notes |
+| --- | --- | --- |
+| **DigitalOcean App Platform** (recommended) | **Yes** | Deploys the Dockerfile, supports WebSockets, health checks, managed Postgres next to it. Spec in `.do/app.yaml`. Roughly $10–12/month for the app (1 GB) plus about $15/month for a managed Postgres, or Neon's free tier (check current pricing). |
+| DigitalOcean Droplet | Yes | A $6–12/month VM running the container with Caddy or nginx in front for HTTPS. Cheapest, but you look after the server. |
+| Fly.io / Render / Railway | Yes | Same container, also WebSocket-friendly. |
+| **Vercel** | **No, not on its own** | Vercel runs Next.js as short-lived serverless functions and can't keep the Socket.IO server (and the rooms in memory) running. To use Vercel you'd either (a) host the pages on Vercel and the realtime server separately (e.g. on DigitalOcean), which means splitting the app and handling cross-origin sockets, or (b) replace Socket.IO with a hosted realtime service (Ably, Pusher, Liveblocks, PartyKit) and move room state out of memory. Both are real work; neither is needed to launch. |
+
+**Database choice:** any Postgres works (the code uses `pg` with `DATABASE_URL`).
+- DigitalOcean Managed PostgreSQL: same provider as the app, daily backups, private networking.
+- Neon or Supabase: generous free tiers, also fine from DigitalOcean.
+
+## Launch checklist
+
+1. **Postgres:** create it (DigitalOcean Managed PostgreSQL 16, or Neon). The app creates its `analytics_events` table on start.
+2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers). On DigitalOcean, `doctl apps create --spec .do/app.yaml` sets up the app and its database together; it deploys the `main` branch of `dinyangetoh/commonroom-games` on every push.
+3. **Environment variables** (see `.env.example`; the spec fills in all but `ADMIN_KEY`):
+   - `DATABASE_URL`: the database connection string.
+   - `DATABASE_CA_CERT`: the database's CA certificate, so the app checks it is talking to the real database (`${db.CA_CERT}` on App Platform). For Neon or Supabase use `DATABASE_SSL_STRICT=true` instead.
+   - `ADMIN_KEY`: a long random string; it opens `/admin`. Without it, `/admin` is locked in production.
+   - `NODE_ENV=production`, `PORT=3000`.
+4. **Domain and HTTPS:** add your domain in App Platform; certificates are automatic. WebSockets work over the same HTTPS address.
+5. **Health check:** `/api/health` (already in the spec).
+6. **Deploy when it's quiet.** Each deploy restarts the server and ends live game nights. Phones show "Reconnecting…" and families have to start a new room.
+7. **HTTPS is required for "Add to home screen"** and the offline copy (service worker). App Platform gives you HTTPS automatically.
+8. **Check after deploying:** open the site on two phones, start a TV night, play a round, then open `/admin` with the key and confirm the night appears.
+9. **Before going public:**
+   - **The privacy page** (`/privacy`) says what is kept, why, for how long and how to delete it. Have a lawyer check it, and the choice of counting visits by default with an off switch (Global Privacy Control is respected), against COPPA (US), UK GDPR / the Children's Code, the EU's ePrivacy rules if you serve the EU, and NDPR (Nigeria).
+   - Back up the database (DigitalOcean Managed PostgreSQL does daily backups).
+   - A trademark check on "Common Room Games" (an unrelated "Common Room" company exists).
+   - Fill in the AI-art tool and terms in `public/content/LICENSES.md`.
+
+## Home-screen app (PWA)
+
+The site installs like an app: `public/manifest.json` (name, icons, shortcuts for Game night / Join / One phone / Solo), `public/sw.js` (offline copy) and `public/offline.html`.
+
+- **Android / Chrome / Edge / Samsung:** an *Add to home screen* card appears on the home page, plus the browser's own install menu.
+- **iPhone / iPad (Safari):** the card shows the two steps (Share, then Add to Home Screen).
+- **Offline:** pages the family has opened (home, one-phone game nights, solo) keep working; unvisited pages show a friendly offline page. Rooms on phones/TV need the internet.
+- **During a game night** the screen is kept awake (Screen Wake Lock), so the TV or the phone on the table doesn't dim.
+- **After a deploy** the service worker picks up the new version on the next visit. If you change `sw.js` itself, bump `VERSION` at its top so old caches are cleared.
+
+## Reading the numbers
+
+`/admin` (with `ADMIN_KEY`) shows, for the last 1–90 days:
+
+- **How far nights get:** opened setup → opened a night → 2+ players → started a game → finished a game → finished 2+ → ended properly.
+- **Where nights stopped:** e.g. "In the lobby (no game started)", "Stopped Odd One Out (round 3 of 8)", "Between games (after 2 games)".
+- **Per game:** started, finished, given up, completion rate, average length, and whether people gave up in the first round, first half or second half.
+- **Recent nights:** setup, players, games, how it ended.
+
+- **Using the app:** visits, devices, time in the app, home-screen installs, by day, by device/OS/browser.
+- **Timelines:** any night, visit or device, event by event.
+
+Everything that is recorded, and why, is listed in [`docs/ANALYTICS.md`](ANALYTICS.md). The raw events are in the `analytics_events` table.
+
+## Scaling later (not needed to launch)
+
+One instance comfortably runs many family rooms. When it isn't enough: add the Socket.IO Redis adapter, sticky sessions and a shared room store, or move realtime to a hosted service. That's the point at which Vercel for the pages becomes easy too.

@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-
 // 20 consonants (no vowels so codes rarely resemble real or rude words)
 const ROOM_CODE_ALPHABET = "BCDFGHJKLMNPQRSTVWXZ";
 
@@ -79,15 +77,18 @@ export function sanitizeNickname(raw: string): { ok: true; name: string } | { ok
   return { ok: true, name: cleaned };
 }
 
+/** Room codes: 5 consonants (3.2 million codes, hard to guess, no accidental words) */
+export const ROOM_CODE_LENGTH = 5;
+
 /**
- * Generates a 4-letter consonant-only room code checked against the blocklist
+ * Generates a 5-letter consonant-only room code checked against the blocklist
  * and existing active room codes.
  */
 export function generateRoomCode(existingCodes: Set<string>): string {
   for (let attempt = 0; attempt < 200; attempt++) {
-    const bytes = crypto.randomBytes(4);
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH));
     let code = "";
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
       code += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
     }
     if (!existingCodes.has(code) && !isBlockedText(code)) {
@@ -95,7 +96,7 @@ export function generateRoomCode(existingCodes: Set<string>): string {
     }
   }
   // Extremely unlikely fallback
-  return `K${Date.now().toString(36).slice(-3).toUpperCase()}`;
+  return `K${Date.now().toString(36).slice(-4).toUpperCase().replace(/[^A-Z]/g, "X")}`;
 }
 
 /** Simple sliding-window in-memory rate limiter */

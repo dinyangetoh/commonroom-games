@@ -11,8 +11,8 @@ import {
   getResultHeadline,
   type GameState,
   type WordPack,
-} from "@/game-core";
-import { wordShiftModule } from "@/rooms/wordshift-module";
+} from "@/games/wordshift/core";
+import { wordShiftModule } from "@/games/wordshift/module.server";
 
 function loadPack(level: "kids" | "everyday" | "full", length: 3 | 4 | 5 | 6): WordPack {
   const packPath = path.join(process.cwd(), "public", "word-data", `${level}-${length}.json`);
@@ -130,7 +130,7 @@ describe("Pass the Bomb", () => {
     const dict = loadDict("everyday", 4);
     const config = createConfigFromPreset("normal", { mode: "bomb", startWord: "COLD" });
     const state = createGame(config, [ada(), dad()], dict, 99, 1_000_000);
-    const view = wordShiftModule.publicView(state);
+    const view = wordShiftModule.publicView({ core: state, pendingChallenge: null, lastTurn: null, turnSeq: 0 });
     expect(view.bombExplodesAt).toBeNull();
     expect(view.seed).toBe(0);
     expect(view.rngState).toBe(0);

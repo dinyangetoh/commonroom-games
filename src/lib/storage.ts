@@ -1,11 +1,4 @@
-import type { AgeGroup } from "@/game-core";
-
-export interface SavedLocalPlayer {
-  id: string;
-  name: string;
-  avatar: string;
-  ageGroup: AgeGroup;
-}
+import { readLocal, writeLocal } from "@/household/client";
 
 export interface SoloProgressData {
   journeyStars: Record<string, number>; // key: "1-1" -> 1..3
@@ -18,39 +11,16 @@ export interface SoloProgressData {
   customFamilyWords: string[];
 }
 
-const SOLO_KEY = "wordshift_solo_progress_v1";
-const PLAYERS_KEY = "wordshift_saved_players_v1";
-const TOKEN_PREFIX = "wordshift_room_token_";
+const DEVICE_TOKEN_PREFIX = "crg_device_token_";
 
-const DEFAULT_SOLO: SoloProgressData = {
-  journeyStars: {},
-  bestEndlessWords: 0,
-  bestEndlessScore: 0,
-  dailyCompleted: {},
-  dailyStreak: 0,
-  lastPlayedDate: null,
-  wordsFound: [],
-  customFamilyWords: [],
-};
-
+/** Solo progress is saved to the household in the database, with a copy on this device. */
 export function loadSoloProgress(): SoloProgressData {
-  if (typeof window === "undefined") return { ...DEFAULT_SOLO };
-  try {
-    const raw = window.localStorage.getItem(SOLO_KEY);
-    if (!raw) return { ...DEFAULT_SOLO };
-    return { ...DEFAULT_SOLO, ...(JSON.parse(raw) as Partial<SoloProgressData>) };
-  } catch {
-    return { ...DEFAULT_SOLO };
-  }
+  return readLocal("solo");
 }
 
 export function saveSoloProgress(data: SoloProgressData) {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(SOLO_KEY, JSON.stringify(data));
-  } catch {
-    // ignore storage quota errors
-  }
+  writeLocal("solo", data);
 }
 
 export function recordFoundWords(words: string[]): SoloProgressData {
@@ -81,39 +51,20 @@ export function recordDailyActivity(todayKey: string, prev: SoloProgressData): S
   };
 }
 
-export function loadSavedLocalPlayers(): SavedLocalPlayer[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(PLAYERS_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as SavedLocalPlayer[];
-  } catch {
-    return [];
-  }
-}
-
-export function saveLocalPlayers(players: SavedLocalPlayer[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
-  } catch {
-    // ignore
-  }
-}
-
-export function getRoomPlayerToken(code: string): string | null {
+/** Lets this phone get its players back in a room after a refresh or a dropped connection. */
+export function getDeviceToken(code: string): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(`${TOKEN_PREFIX}${code.toUpperCase()}`);
+    return window.localStorage.getItem(`${DEVICE_TOKEN_PREFIX}${code.toUpperCase()}`);
   } catch {
     return null;
   }
 }
 
-export function setRoomPlayerToken(code: string, token: string) {
+export function setDeviceToken(code: string, token: string) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(`${TOKEN_PREFIX}${code.toUpperCase()}`, token);
+    window.localStorage.setItem(`${DEVICE_TOKEN_PREFIX}${code.toUpperCase()}`, token);
   } catch {
     // ignore
   }

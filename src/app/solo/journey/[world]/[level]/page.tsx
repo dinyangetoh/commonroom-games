@@ -11,21 +11,21 @@ import {
   effectiveRules,
   JOURNEY_WORLD_1,
   type GameState,
-} from "@/game-core";
+} from "@/games/wordshift/core";
 import {
   getTodayKey,
   loadClientDictionary,
   loadClientMeanings,
-} from "@/lib/dictionary-client";
+} from "@/games/wordshift/dictionary-client";
 import {
   recordDailyActivity,
   recordFoundWords,
   saveSoloProgress,
 } from "@/lib/storage";
-import { Navbar } from "@/components/ui/Navbar";
-import { WordLadder } from "@/components/board/WordLadder";
-import { TurnTimer } from "@/components/board/TurnTimer";
-import { WordInput } from "@/components/input/WordInput";
+import { Navbar } from "@/ui-kit/Navbar";
+import { WordLadder } from "@/games/wordshift/components/WordLadder";
+import { TurnTimer } from "@/games/wordshift/components/TurnTimer";
+import { WordInput } from "@/games/wordshift/components/WordInput";
 import { ArrowLeft, ArrowRight, RefreshCw, Sparkles, Star, Target } from "lucide-react";
 
 export default function JourneyLevelPage({
@@ -125,7 +125,7 @@ export default function JourneyLevelPage({
         <Navbar />
         <main className="mx-auto max-w-xl py-16 px-4 text-center space-y-4">
           <h1 className="font-display text-3xl font-bold">Level not found</h1>
-          <Link href="/solo/journey" className="text-[#EE5A3B] font-bold underline">
+          <Link href="/solo/journey" className="text-a-ws font-bold underline">
             Return to Journey Map
           </Link>
         </main>
@@ -154,21 +154,21 @@ export default function JourneyLevelPage({
           <div className="flex items-center gap-3">
             <Link
               href="/solo/journey"
-              className="rounded-xl border border-[#DED5C5] bg-white p-2 text-[#5C5876]"
+              className="rounded-xl border border-track bg-card p-2 text-muted"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-widest text-[#EE5A3B]">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-a-ws">
                 World {levelDef.world} · Level {levelDef.level}
               </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1C1936]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
                 {levelDef.title}
               </h1>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#FEF3C7] border border-[#F5A623]/40 px-3.5 py-1.5 text-xs font-bold text-[#92400E]">
+          <div className="rounded-2xl bg-badge-gold border border-a-spot/40 px-3.5 py-1.5 text-xs font-bold text-badge-gold-ink">
             3★ Goal: {levelDef.starGoals.label}
           </div>
         </div>
@@ -176,19 +176,19 @@ export default function JourneyLevelPage({
         {gameState && player && currentStep && rules && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-7 space-y-4">
-              <div className="rounded-3xl border border-[#E8E0D2] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-3xl border border-track bg-card p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-4">
                   <div>
-                    <div className="text-[11px] font-bold uppercase text-[#8A849E]">
+                    <div className="text-[11px] font-bold uppercase text-faint">
                       {levelDef.starGoals.metric === "steps" ? "Steps" : "Words"}
                     </div>
-                    <div className="font-display text-2xl font-bold text-[#1C1936]">
+                    <div className="font-display text-2xl font-bold text-ink">
                       {wordsBuilt}
                       {levelDef.config.end?.value ? ` / ${levelDef.config.end.value}` : ""}
                     </div>
                   </div>
                   {gameState.config.targetWord && (
-                    <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#CCFBF1] px-3 py-1.5 text-sm font-bold text-[#0F766E]">
+                    <div className="inline-flex items-center gap-1.5 rounded-xl bg-a-ooo/15 px-3 py-1.5 text-sm font-bold text-a-ooo">
                       <Target className="h-4 w-4" />
                       {gameState.config.targetWord}
                     </div>
@@ -205,7 +205,7 @@ export default function JourneyLevelPage({
               </div>
 
               {gameState.activeModifier && (
-                <div className="rounded-2xl border border-[#F5A623]/50 bg-[#FEF3C7] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#92400E]">
+                <div className="rounded-2xl border border-a-spot/50 bg-badge-gold px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-badge-gold-ink">
                   <Sparkles className="h-4 w-4 shrink-0" />
                   <span>
                     {gameState.activeModifier.name}: {gameState.activeModifier.description}
@@ -214,7 +214,7 @@ export default function JourneyLevelPage({
               )}
 
               {gameState.status === "playing" ? (
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-5 sm:p-6">
+                <div className="rounded-3xl border border-track bg-card p-5 sm:p-6">
                   <WordInput
                     currentWord={currentStep.word}
                     lettersPerTurn={rules.lettersPerTurn}
@@ -239,30 +239,30 @@ export default function JourneyLevelPage({
                   />
                 </div>
               ) : (
-                <div className="rounded-3xl border border-[#E8E0D2] bg-white p-6 text-center space-y-4 animate-pop">
+                <div className="rounded-3xl border border-track bg-card p-6 text-center space-y-4 animate-pop">
                   <div className="flex justify-center gap-1.5">
                     {[1, 2, 3].map((s) => (
                       <Star
                         key={s}
                         className={`h-10 w-10 ${
                           earnedStars >= s
-                            ? "fill-[#F5A623] text-[#F5A623]"
-                            : "text-[#DED5C5]"
+                            ? "fill-a-spot text-a-spot"
+                            : "text-track"
                         }`}
                       />
                     ))}
                   </div>
-                  <h2 className="font-display text-3xl font-bold text-[#1C1936]">
+                  <h2 className="font-display text-3xl font-bold text-ink">
                     {earnedStars >= 1 ? "Level Complete!" : "Nice Try!"}
                   </h2>
-                  <p className="text-sm text-[#5C5876]">
+                  <p className="text-sm text-muted">
                     {gameState.finishReason} · {wordsBuilt} words · {player.score} pts
                   </p>
                   <div className="flex flex-wrap justify-center gap-3 pt-2">
                     <button
                       type="button"
                       onClick={startLevel}
-                      className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-[#DED5C5] bg-[#FAF7F0] px-5 py-3 font-display text-base font-bold text-[#1C1936]"
+                      className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-track bg-page px-5 py-3 font-display text-base font-bold text-ink"
                     >
                       <RefreshCw className="h-4 w-4" />
                       Replay
@@ -270,7 +270,7 @@ export default function JourneyLevelPage({
                     {earnedStars >= 1 && nextLevel && (
                       <Link
                         href={`/solo/journey/${nextLevel.world}/${nextLevel.level}`}
-                        className="inline-flex items-center gap-1.5 rounded-2xl bg-[#EE5A3B] px-6 py-3 font-display text-base font-bold text-white tile-bevel-active"
+                        className="inline-flex items-center gap-1.5 rounded-2xl bg-a-ws px-6 py-3 font-display text-base font-bold text-on-accent tile-bevel-active"
                       >
                         Next: Level {nextLevel.level}
                         <ArrowRight className="h-4 w-4" />
@@ -281,8 +281,8 @@ export default function JourneyLevelPage({
               )}
             </div>
 
-            <div className="lg:col-span-5 rounded-3xl border border-[#E8E0D2] bg-white p-4 space-y-3 max-h-[500px] overflow-y-auto">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#6D6885]">
+            <div className="lg:col-span-5 rounded-3xl border border-track bg-card p-4 space-y-3 max-h-[500px] overflow-y-auto">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                 Level Ladder ({gameState.ladder.length})
               </h3>
               <WordLadder ladder={gameState.ladder} meanings={meanings} showMeanings />

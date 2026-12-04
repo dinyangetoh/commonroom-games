@@ -1,0 +1,32 @@
+{
+  "id": "animals",
+  "title": "Animals",
+  "scene": "At the farm",
+  "items": [
+    { "id": "cow", "label": "Cow", "emoji": "🐄", "colours": ["black", "white"], "categories": ["animal", "farm", "legs-4", "milk"] },
+    { "id": "dog", "label": "Dog", "emoji": "🐕", "colours": ["brown"], "categories": ["animal", "pet", "legs-4"] },
+    { "id": "cat", "label": "Cat", "emoji": "🐈", "colours": ["orange"], "categories": ["animal", "pet", "legs-4"] },
+    { "id": "horse", "label": "Horse", "emoji": "🐎", "colours": ["brown"], "categories": ["animal", "farm", "legs-4", "ride"] },
+    { "id": "pig", "label": "Pig", "emoji": "🐖", "colours": ["pink"], "categories": ["animal", "farm", "legs-4"] },
+    { "id": "sheep", "label": "Sheep", "emoji": "🐑", "colours": ["white"], "categories": ["animal", "farm", "legs-4"] },
+    { "id": "chicken", "label": "Chicken", "emoji": "🐓", "colours": ["white", "red"], "categories": ["animal", "farm", "bird", "legs-2", "eggs"] },
+    { "id": "duck", "label": "Duck", "emoji": "🦆", "colours": ["green", "brown"], "categories": ["animal", "bird", "legs-2", "swims", "flies"] },
+    { "id": "fish", "label": "Fish", "emoji": "🐟", "colours": ["blue"], "categories": ["animal", "sea", "swims", "no-legs"] },
+    { "id": "whale", "label": "Whale", "emoji": "🐳", "colours": ["blue"], "categories": ["animal", "sea", "swims", "no-legs", "big"] },
+    { "id": "octopus", "label": "Octopus", "emoji": "🐙", "colours": ["red", "pink"], "categories": ["animal", "sea", "swims", "legs-8"] },
+    { "id": "crab", "label": "Crab", "emoji": "🦀", "colours": ["red"], "categories": ["animal", "sea", "legs-many"] },
+    { "id": "bird", "label": "Bird", "emoji": "🐦", "colours": ["blue"], "categories": ["animal", "bird", "flies", "legs-2"] },
+    { "id": "owl", "label": "Owl", "emoji": "🦉", "colours": ["brown"], "categories": ["animal", "bird", "flies", "legs-2", "night"] },
+    { "id": "butterfly", "label": "Butterfly", "emoji": "🦋", "colours": ["blue"], "categories": ["animal", "insect", "flies"] },
+    { "id": "bee", "label": "Bee", "emoji": "🐝", "colours": ["yellow", "black"], "categories": ["animal", "insect", "flies"] },
+    { "id": "snail", "label": "Snail", "emoji": "🐌", "colours": ["brown"], "categories": ["animal", "slow", "no-legs"] },
+    { "id": "turtle", "label": "Tortoise", "emoji": "🐢", "colours": ["green"], "categories": ["animal", "slow", "legs-4", "shell"] },
+    { "id": "lion", "label": "Lion", "emoji": "🦁", "colours": ["yellow", "orange"], "categories": ["animal", "wild", "legs-4", "big"] },
+    { "id": "elephant", "label": "Elephant", "emoji": "🐘", "colours": ["black"], "categories": ["animal", "wild", "legs-4", "big"] },
+    { "id": "giraffe", "label": "Giraffe", "emoji": "🦒", "colours": ["yellow", "brown"], "categories": ["animal", "wild", "legs-4", "big"] },
+    { "id": "monkey", "label": "Monkey", "emoji": "🐒", "colours": ["brown"], "categories": ["animal", "wild", "climbs"] },
+    { "id": "snake", "label": "Snake", "emoji": "🐍", "colours": ["green"], "categories": ["animal", "wild", "no-legs"] },
+    { "id": "frog", "label": "Frog", "emoji": "🐸", "colours": ["green"], "categories": ["animal", "swims", "jumps", "legs-4"] },
+    { "id": "rabbit", "label": "Rabbit", "emoji": "🐇", "colours": ["white"], "categories": ["animal", "pet", "jumps", "legs-4"] }
+  ]
+}
