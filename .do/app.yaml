@@ -1,5 +1,6 @@
 # DigitalOcean App Platform spec: one web service from the Dockerfile, a migration job, and a
-# Postgres (an App Platform dev database for now).
+# managed PostgreSQL cluster attached to it.
+# First create the cluster, its database and user (docs/PRODUCTION.md, "Launch checklist").
 # Create with:  doctl apps create --spec .do/app.yaml
 # Update with:  doctl apps update <app-id> --spec .do/app.yaml
 # Then set ADMIN_KEY in the console (App → Settings → web → Environment Variables).
@@ -11,8 +12,7 @@ envs:
   - key: DATABASE_URL
     scope: RUN_TIME
     value: ${db.DATABASE_URL}
-  # The database's own CA, so the connection is encrypted AND the server is verified.
-  # Ignored (with a warning in the logs) if App Platform doesn't fill it in for the database
+  # The cluster's own CA, so the connection is encrypted AND the server is verified
   - key: DATABASE_CA_CERT
     scope: RUN_TIME
     value: ${db.CA_CERT}
@@ -75,9 +75,12 @@ jobs:
     # Billed only while it runs (seconds per deploy)
     instance_size_slug: apps-s-1vcpu-0.5gb
 databases:
+  # A managed cluster made beforehand (it isn't created by this spec): daily backups with
+  # point-in-time recovery. Attaching it adds the app as a trusted source.
   - name: db
     engine: PG
     version: "16"
-    # A dev database is fine to start; switch to a managed cluster (production: true,
-    # cluster_name: …) for daily backups before real families rely on it
-    production: false
+    production: true
+    cluster_name: commonroom-db
+    db_name: commonroom
+    db_user: commonroom
