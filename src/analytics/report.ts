@@ -1,3 +1,4 @@
+import { getRoomTypeInfo } from "@/engine/types";
 import type { AnalyticsEvent } from "./events";
 
 /** A night still open after this long has been left (the room has expired or the tab is gone). */
@@ -7,6 +8,8 @@ const STALE_MS = 3 * 60 * 60 * 1000;
 export interface SessionSummary {
   sessionId: string;
   setup: string;
+  roomType?: string;
+  setting?: string;
   startedAt: string;
   players: number;
   /** Screens taking part (phones, the TV, the one device) */
@@ -64,6 +67,10 @@ export interface AnalyticsReport {
   /** Each step: how many nights reached it */
   funnel: Array<{ step: string; count: number }>;
   bySetup: Record<string, number>;
+  /** Sessions by optional room type (living-room, kitchen, classroom…) */
+  byRoomType: Record<string, number>;
+  /** Sessions by derived indoor/outdoor setting */
+  bySetting: Record<string, number>;
   /** Visits by device type, OS and browser */
   devices: { type: Record<string, number>; os: Record<string, number>; browser: Record<string, number> };
   /** Nights that didn't end properly, by where they stopped */
@@ -152,9 +159,13 @@ function summarizeNight(all: AnalyticsEvent[], now: number, title: (gameId?: str
     ...joined.map((e) => str(e.data.ageGroup)).filter(Boolean),
   ];
   const status: SessionSummary["status"] = ended ? "ended" : dropped || now - Date.parse(lastAt) > STALE_MS ? "dropped" : "playing";
+  const roomType = str(created?.data.roomType) || undefined;
+  const setting = str(created?.data.setting) || getRoomTypeInfo(roomType)?.setting || undefined;
   return {
     sessionId: first.sessionId!,
     setup: created?.setup ?? first.setup ?? "unknown",
+    roomType,
+    setting,
     startedAt: first.at,
     players: num(created?.data.players) + joined.length,
     devices: new Set(all.flatMap((e) => [e.clientId ?? "", str(e.data.deviceId)]).filter(Boolean)).size,
@@ -211,7 +222,13 @@ export function buildReport(
     { step: "Ended the night properly", count: reached((s) => s.status === "ended") },
   ];
   const bySetup: Record<string, number> = {};
-  for (const s of nights) count(bySetup, s.setup);
+  const byRoomType: Record<string, number> = {};
+  const bySetting: Record<string, number> = {};
+  for (const s of nights) {
+    count(bySetup, s.setup);
+    if (s.roomType) count(byRoomType, s.roomType);
+    if (s.setting) count(bySetting, s.setting);
+  }
   const drops = new Map<string, number>();
   for (const s of nights) if (s.status === "dropped") drops.set(s.lastCheckpoint, (drops.get(s.lastCheckpoint) ?? 0) + 1);
 
@@ -298,6 +315,8 @@ export function buildReport(
     },
     funnel,
     bySetup,
+    byRoomType,
+    bySetting,
     devices: { type: devicesType, os: devicesOs, browser: devicesBrowser },
     dropOff: [...drops.entries()].map(([checkpoint, n]) => ({ checkpoint, count: n })).sort((a, b) => b.count - a.count),
     games: [...games.values()]
@@ -339,8 +358,11 @@ export function buildTimeline(events: AnalyticsEvent[], title: (gameId?: string)
         return "Added the app to the home screen";
       case "setup_started":
         return "Opened Start a game night";
-      case "session_created":
-        return `Opened a ${SETUP_WORDS[e.setup ?? ""] ?? ""} game night with ${num(d.players)} ${num(d.players) === 1 ? "player" : "players"}${Array.isArray(d.playlist) ? `: ${d.playlist.map((g) => title(g)).join(", ")}` : ""}`;
+      case "session_created": {
+        const place = getRoomTypeInfo(str(d.roomType));
+        const inPlace = place ? ` in ${place.placeName}` : "";
+        return `Opened a ${SETUP_WORDS[e.setup ?? ""] ?? ""} game session${inPlace} with ${num(d.players)} ${num(d.players) === 1 ? "player" : "players"}${Array.isArray(d.playlist) ? `: ${d.playlist.map((g) => title(g)).join(", ")}` : ""}`;
+      }
       case "player_joined":
         return `A ${str(d.ageGroup) || "new"} player joined${d.sameScreen ? " on the same screen" : ""}`;
       case "game_started":

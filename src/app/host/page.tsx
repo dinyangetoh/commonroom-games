@@ -3,10 +3,11 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Monitor, Pencil, Play, Plus, Smartphone, Users, Video, X } from "lucide-react";
-import { AGE_ORDER, type Preset, type ScoringStyle, type SetupType } from "@/engine/types";
+import { AGE_ORDER, ROOM_TYPES, type Preset, type RoomType, type ScoringStyle, type SetupType } from "@/engine/types";
 import { getCatalogEntry, READY_GAMES } from "@/games/catalog";
 import { getClientId, newSessionId, trackCheckpoint } from "@/lib/analytics-client";
 import { ROOM_NAME } from "@/lib/brand";
+import { useSessionCopy } from "@/lib/day-part";
 import { getSocket } from "@/lib/socket-client";
 import { setDeviceToken } from "@/lib/storage";
 import { readLocal, writeLocal } from "@/household/client";
@@ -29,8 +30,8 @@ const SETUPS: Array<{ id: SetupType; title: string; note: string; icon: typeof S
   { id: "remote", title: "Remote", note: "Video call", icon: Video },
 ];
 
-/** What this household chose last time, so the next night is one tap (saved with the family). */
-type LastNight = Pick<LastNightDoc, "picked" | "playlist"> & { setup?: SetupType; difficulty?: Preset };
+/** What this household chose last time, so the next session is one tap (saved with the family). */
+type LastNight = Pick<LastNightDoc, "picked" | "playlist" | "roomType"> & { setup?: SetupType; difficulty?: Preset };
 
 function loadLastNight(): LastNight {
   return readLocal("last_night");
@@ -54,7 +55,7 @@ function Segmented<T extends string>({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 font-display text-base font-bold">{label}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className={`grid gap-2 ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
         {options.map((o) => (
           <button
             key={o.id}
@@ -90,13 +91,15 @@ function Section({ n, title, aside, children }: { n: number; title: string; asid
 }
 
 /** Start a game night on one page: where, who, what, then one Start button. */
-function StartGameNight() {
+function StartGameSession() {
   const router = useRouter();
   const params = useSearchParams();
+  const copy = useSessionCopy();
   const presetGame = getCatalogEntry(params.get("game") ?? "")?.id;
   const { members, unnamed, loaded, save, name, remove } = useFamily();
 
   const [setup, setSetup] = useState<SetupType>("local");
+  const [roomType, setRoomType] = useState<RoomType | undefined>(undefined);
   const [picked, setPicked] = useState<string[]>([]);
   const [playlist, setPlaylist] = useState<string[]>(READY_GAMES.map((g) => g.id));
   const [difficulty, setDifficulty] = useState<Preset>("easy");
@@ -116,6 +119,7 @@ function StartGameNight() {
     const last = loadLastNight();
     const urlSetup = params.get("setup");
     setSetup(isSetup(urlSetup) ? urlSetup : isSetup(last.setup) ? last.setup : "local");
+    if (last.roomType) setRoomType(last.roomType);
     setPicked((last.picked ?? []).filter((id) => members.some((m) => m.id === id)));
     if (presetGame) setPlaylist([presetGame]);
     else if (last.playlist?.length) setPlaylist(last.playlist.filter((id) => getCatalogEntry(id)?.status === "ready"));
@@ -147,7 +151,7 @@ function StartGameNight() {
   const start = () => {
     if (!host || playlist.length === 0) return;
     setError(null);
-    writeLocal("last_night", { setup, picked, playlist, difficulty, updatedAt: Date.now() });
+    writeLocal("last_night", { setup, roomType, picked, playlist, difficulty, updatedAt: Date.now() });
 
     if (local) {
       saveLocalSetup({
@@ -155,6 +159,7 @@ function StartGameNight() {
         playlist,
         difficulty,
         scoring,
+        roomType,
         sessionId: ids.sessionId,
         clientId: ids.clientId,
       });
@@ -164,7 +169,7 @@ function StartGameNight() {
 
     setBusy(true);
     const socket = getSocket();
-    socket.emit(
+    socket.timeout(8000).emit(
       "room:create",
       {
         playlist,
@@ -173,22 +178,28 @@ function StartGameNight() {
         ageGroup: host.ageGroup,
         difficulty,
         setupType: setup,
+        roomType,
         scoring,
         lateJoiners,
         sessionId: ids.sessionId,
         clientId: ids.clientId,
       },
-      async (res: { ok: boolean; code?: string; deviceToken?: string; error?: string }) => {
-        if (!res.ok || !res.code) {
+      async (err: Error | null, res?: { ok: boolean; code?: string; deviceToken?: string; error?: string }) => {
+        if (err) {
           setBusy(false);
-          setError(res.error ?? "Couldn't open the room. Try again.");
+          setError("Couldn't reach the server. Check your connection and try again.");
+          return;
+        }
+        if (!res?.ok || !res.code) {
+          setBusy(false);
+          setError(res?.error ?? "Couldn't open the room. Try again.");
           return;
         }
         if (res.deviceToken) setDeviceToken(res.code, res.deviceToken);
         // Everyone else picked here shares the host's phone
         for (const p of ordered.slice(1)) {
           await new Promise<void>((done) =>
-            socket.emit("room:add-player", { name: p.name, avatar: p.avatar, ageGroup: p.ageGroup }, () => done())
+            socket.timeout(5000).emit("room:add-player", { name: p.name, avatar: p.avatar, ageGroup: p.ageGroup }, () => done())
           );
         }
         router.push(`/play/${res.code}`);
@@ -200,7 +211,7 @@ function StartGameNight() {
 
   return (
     <ScreenShell backHref="/" width="medium">
-      <h1 className="mb-5 font-display text-[30px] font-extrabold">Start a game night</h1>
+      <h1 className="mb-5 font-display text-[30px] font-extrabold">{copy.startHeading}</h1>
 
       <div className="flex flex-col gap-7">
         <Section n={1} title="Where are you playing?">
@@ -223,6 +234,27 @@ function StartGameNight() {
                 </span>
               </button>
             ))}
+          </div>
+          <div className="flex flex-col gap-1.5 pt-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted">Which room? (optional)</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Which room? (optional)">
+              {ROOM_TYPES.map((r) => {
+                const active = roomType === r.id;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setRoomType(active ? undefined : r.id)}
+                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-bold transition ${
+                      active ? "border-line bg-inverse text-on-inverse" : "border-line/30 bg-card text-ink hover:border-line"
+                    }`}
+                  >
+                    <span aria-hidden>{r.icon}</span> {r.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </Section>
 
@@ -309,7 +341,7 @@ function StartGameNight() {
           {adding && (
             <div className="sb-card p-4">
               <PlayerForm
-                submitLabel="Add to tonight"
+                submitLabel={copy.addToSession}
                 onCancel={() => setAdding(false)}
                 onSubmit={(draft) => {
                   // Saved to the family (online) so next time it's one tap, on any device
@@ -350,13 +382,12 @@ function StartGameNight() {
                   { id: "hard", label: "Hard" },
                 ]}
               />
-              <Segmented<ScoringStyle | "teams">
+              <Segmented<ScoringStyle>
                 label="How do we score?"
                 value={scoring}
-                onChange={(v) => v !== "teams" && setScoring(v)}
+                onChange={setScoring}
                 options={[
                   { id: "solo", label: "Everyone" },
-                  { id: "teams", label: "Teams", disabled: true },
                   { id: "coop", label: "Co-op" },
                 ]}
               />
@@ -395,7 +426,7 @@ function StartGameNight() {
 export default function HostPage() {
   return (
     <Suspense>
-      <StartGameNight />
+      <StartGameSession />
     </Suspense>
   );
 }

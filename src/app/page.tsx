@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Flame, Monitor, ShieldCheck, Smartphone, Users } from "lucide-react";
 import { GAME_CATALOG, type GameCatalogEntry } from "@/games/catalog";
 import { SUITE_NAME } from "@/lib/brand";
+import { useSessionCopy } from "@/lib/day-part";
 import { ButtonLink } from "@/ui-kit/Button";
 import { InstallApp } from "@/ui-kit/InstallApp";
 import { ThemeToggle } from "@/ui-kit/ThemeToggle";
@@ -55,6 +56,7 @@ function GameShelfCard({ game, index }: { game: GameCatalogEntry; index: number 
 
 export default function HomePage() {
   const router = useRouter();
+  const copy = useSessionCopy();
   const [joinCode, setJoinCode] = useState("");
   const cleanedCode = joinCode.toUpperCase().replace(/[^A-Z]/g, "");
 
@@ -65,7 +67,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-4 md:px-8 md:pt-5">
         <h1>
           <Wordmark />
           <span className="sr-only">{SUITE_NAME}</span>
@@ -73,7 +75,9 @@ export default function HomePage() {
         <ThemeToggle />
       </header>
 
-      <main className="mx-auto grid max-w-5xl grid-cols-1 gap-x-10 gap-y-6 px-5 pb-12 pt-5 lg:grid-cols-2 lg:pt-10">
+      <InstallApp variant="banner" />
+
+      <main className="mx-auto grid max-w-5xl grid-cols-1 gap-x-10 gap-y-6 px-5 pb-12 pt-5 md:px-8 lg:grid-cols-2 lg:pt-10">
         {/* Left: welcome and the two main actions */}
         <section className="flex flex-col gap-4">
           {/* Picture art stays on paper in both modes */}
@@ -105,7 +109,7 @@ export default function HomePage() {
               aria-hidden
               className="h-0 w-0 border-y-[9px] border-l-[15px] border-y-transparent border-l-current"
             />
-            Start game night
+            {copy.startCta}
           </ButtonLink>
 
           <form onSubmit={handleJoin} className="flex gap-2.5">
@@ -135,7 +139,12 @@ export default function HomePage() {
 
         {/* Right: the game shelf and other ways to play */}
         <section className="flex flex-col gap-4">
-          <h2 className="font-display text-lg font-bold lg:text-xl">Tonight&apos;s games</h2>
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-lg font-bold lg:text-xl">{copy.gamesHeading}</h2>
+            <Link href="/games" className="text-sm font-bold text-ink underline">
+              How to play &amp; rules →
+            </Link>
+          </div>
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             {GAME_CATALOG.map((game, i) => (
               <GameShelfCard key={game.id} game={game} index={i} />
@@ -169,8 +178,8 @@ export default function HomePage() {
             <Link href="/tv" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline">
               <Monitor className="h-4 w-4" /> Use this screen as the TV
             </Link>
-            <Link href="/games/wordshift" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink underline">
-              About WordShift <ArrowRight className="h-3.5 w-3.5" />
+            <Link href="/games" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink underline">
+              All game guides <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link href="/family" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline">
               <Users className="h-4 w-4" /> Your family &amp; family code
@@ -179,8 +188,6 @@ export default function HomePage() {
               <ShieldCheck className="h-4 w-4" /> Privacy
             </Link>
           </div>
-
-          <InstallApp />
         </section>
       </main>
     </div>

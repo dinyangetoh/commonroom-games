@@ -7,11 +7,11 @@ type WakeLockSentinelLike = { release: () => Promise<void>; released?: boolean }
 type WakeLockNavigator = Navigator & { wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> } };
 
 /**
- * While this screen is part of a game night:
+ * While this screen is part of a game session:
  * - it keeps the screen awake (a TV or a phone on the table shouldn't dim mid-round), and
  * - the visit counts as in use even with nobody tapping (the TV is watched, not touched).
  */
-export function useGameNightPresence(sessionId: string | null) {
+export function useSessionPresence(sessionId: string | null) {
   useEffect(() => {
     setPlaying(sessionId);
     if (!sessionId) return;

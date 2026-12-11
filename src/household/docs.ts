@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ROOM_TYPE_IDS } from "@/engine/types";
 
 /**
  * What a household keeps in the database: the family, solo progress and last night's choices.
@@ -101,6 +102,7 @@ export function mergeSolo(a: SoloDoc, b: SoloDoc): SoloDoc {
 // ---- Last night's choices (so the next night is one tap)
 export const LastNightDocSchema = z.object({
   setup: z.enum(["local", "phones", "tv", "remote"]).optional(),
+  roomType: z.enum(ROOM_TYPE_IDS).optional(),
   picked: z.array(Short(40)).max(40).default([]),
   playlist: z.array(Short(40)).max(12).default([]),
   difficulty: z.enum(["easy", "normal", "hard"]).optional(),

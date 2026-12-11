@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowUp, Plus, X } from "lucide-react";
+import { ArrowUp, BookOpen, Plus, X } from "lucide-react";
 import { getCatalogEntry, READY_GAMES } from "@/games/catalog";
+import { useSessionCopy } from "@/lib/day-part";
 import { accentFill } from "../tokens";
 
 /** Tonight's games, in order: add, remove, move up. */
@@ -15,6 +16,7 @@ export function PlaylistEditor({
   /** Games before this index have been played and aren't shown */
   fromIndex?: number;
 }) {
+  const copy = useSessionCopy();
   const upcoming = playlist.slice(fromIndex);
   const minutes = upcoming.reduce((sum, id) => sum + (getCatalogEntry(id)?.minutes ?? 0), 0);
   const update = (next: string[]) => onChange(next);
@@ -22,7 +24,7 @@ export function PlaylistEditor({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-display text-lg font-bold">Tonight&apos;s games</h3>
+        <h3 className="font-display text-lg font-bold">{copy.gamesHeading}</h3>
         {minutes > 0 && <span className="text-sm font-bold text-muted">~{minutes} min</span>}
       </div>
       {upcoming.length === 0 && <p className="text-sm text-muted">No games left in the playlist. Add one below.</p>}
@@ -40,6 +42,16 @@ export function PlaylistEditor({
                 <span className="block truncate font-display font-bold">{game.title}</span>
                 <span className="block text-xs text-muted">~{game.minutes} min · {game.ageLabel}</span>
               </span>
+              <a
+                href={`/games/${game.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`How to play ${game.title}`}
+                title={`How to play ${game.title}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-line/40 text-muted hover:text-ink"
+              >
+                <BookOpen className="h-4 w-4" />
+              </a>
               {i > 0 && (
                 <button
                   type="button"

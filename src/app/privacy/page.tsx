@@ -8,7 +8,7 @@ import { ScreenShell } from "@/ui-kit/ScreenShell";
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="sb-card flex flex-col gap-2.5 p-5">
       <h2 className="font-display text-xl font-bold">{title}</h2>
       <div className="flex flex-col gap-2 text-[15px] leading-relaxed text-muted [&_strong]:text-ink">{children}</div>
     </section>
@@ -25,15 +25,17 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <ScreenShell width="narrow" backHref="/">
-      <h1 className="mb-1 font-display text-[30px] font-extrabold leading-tight">Privacy</h1>
-      <p className="mb-6 text-muted">
-        {SUITE_NAME} is played by children, so we keep as little as we can. No accounts, no emails, no ads, no trackers from other
-        companies.
-      </p>
+    <ScreenShell width="wide" backHref="/">
+      <div className="mb-6 max-w-3xl">
+        <h1 className="mb-1 font-display text-[30px] font-extrabold leading-tight sm:text-[36px]">Privacy</h1>
+        <p className="text-muted sm:text-base">
+          {SUITE_NAME} is played by children, so we keep as little as we can. No accounts, no emails, no ads, no trackers from other
+          companies.
+        </p>
+      </div>
 
-      <div className="flex flex-col gap-7">
-        <section className="sb-card flex flex-col gap-3 p-5" aria-labelledby="count-visits">
+      <div className="flex flex-col gap-6">
+        <section className="sb-card flex flex-col gap-3 p-5 md:p-6" aria-labelledby="count-visits">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 id="count-visits" className="font-display text-lg font-bold">Count my visits</h2>
@@ -60,6 +62,7 @@ export default function PrivacyPage() {
           {gpc && <p className="text-sm font-bold">Your browser asks sites not to track you (Global Privacy Control), so visits aren&apos;t counted.</p>}
         </section>
 
+        <div className="grid gap-5 md:grid-cols-2">
         <Block title="What stays on your devices">
           <p>
             <strong>Names.</strong> The people in your family are named only on your phones and tablets. To move them to another device, your
@@ -106,6 +109,19 @@ export default function PrivacyPage() {
             Clearing this browser removes everything kept on it.
           </p>
         </Block>
+
+        {process.env.NEXT_PUBLIC_PRIVACY_EMAIL && (
+          <Block title="Questions">
+            <p>
+              Questions about privacy or your family&apos;s data? Write to{" "}
+              <a href={`mailto:${process.env.NEXT_PUBLIC_PRIVACY_EMAIL}`} className="font-bold text-ink underline">
+                {process.env.NEXT_PUBLIC_PRIVACY_EMAIL}
+              </a>
+              .
+            </p>
+          </Block>
+        )}
+        </div>
       </div>
     </ScreenShell>
   );

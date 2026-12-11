@@ -1,14 +1,16 @@
 "use client";
 
 import { use } from "react";
+import { useSessionCopy } from "@/lib/day-part";
 import { FloatingReactions } from "@/ui-kit/FloatingReactions";
-import { GameNightTv } from "@/ui-kit/session/GameNightTv";
+import { SessionTv } from "@/ui-kit/session/SessionTv";
 import { useTvRoom } from "@/ui-kit/session/useOnlineRoom";
 import { Wordmark } from "@/ui-kit/Wordmark";
 
 /** The big screen (1920×1080, read from across the room). Always the night theme. */
 export default function TvPage({ params }: { params: Promise<{ code: string }> }) {
   const code = use(params).code.toUpperCase();
+  const copy = useSessionCopy();
   const { snapshot, error, banner, reactions } = useTvRoom(code);
 
   return (
@@ -25,11 +27,11 @@ export default function TvPage({ params }: { params: Promise<{ code: string }> }
         {error && (
           <div className="text-center">
             <h1 className="font-display text-[64px] font-extrabold">Room {code} isn&apos;t open</h1>
-            <p className="mt-4 text-[30px] text-muted">Start a game night on a phone first, then type its code here.</p>
+            <p className="mt-4 text-[30px] text-muted">{copy.startOnPhoneHint}</p>
           </div>
         )}
         {!snapshot && !error && <p className="text-center font-display text-[44px] font-bold">Connecting to {code}…</p>}
-        {snapshot && <GameNightTv snapshot={snapshot} banner={banner} />}
+        {snapshot && <SessionTv snapshot={snapshot} banner={banner} />}
       </main>
       <FloatingReactions reactions={reactions} tv />
     </div>

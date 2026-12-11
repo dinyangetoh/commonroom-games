@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/ui-kit/Navbar";
+import { GAME_GUIDES } from "@/games/guides";
 import { WordTiles } from "@/games/wordshift/components/WordTiles";
 import {
+  ArrowLeft,
   ArrowRight,
   Flame,
   Globe,
   Monitor,
   PenTool,
+  Settings2,
   Smartphone,
   Sparkles,
   Users,
@@ -50,7 +53,11 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-12 space-y-12">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 md:px-8 sm:py-12 space-y-12">
+        <Link href="/games" className="-mb-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-ink underline">
+          <ArrowLeft className="h-4 w-4" /> All game guides
+        </Link>
+
         {/* Hero */}
         <section className="rounded-[2rem] border border-track bg-card p-6 sm:p-10 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -130,7 +137,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Join by 4-letter Room Code */}
+              {/* Join by 5-letter Room Code */}
               <form
                 onSubmit={handleJoin}
                 className="rounded-2xl border border-track bg-card p-4 flex items-center gap-2"
@@ -147,7 +154,7 @@ export default function HomePage() {
                     )
                   }
                   placeholder="ROOM CODE"
-                  aria-label="Enter 4-letter room code"
+                  aria-label="Enter room code"
                   className="font-display w-full rounded-xl border border-track bg-page px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.2em] uppercase text-ink focus:border-a-ws focus:outline-none"
                 />
                 <button
@@ -274,6 +281,44 @@ export default function HomePage() {
                 free-text chat, and host word challenges.
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Complete Rules, Options & Where to Set Them */}
+        <section className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:items-start">
+          <div className="sb-card flex flex-col gap-4 p-5 md:p-6">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-a-spot" />
+              <h2 className="font-display text-xl font-extrabold">Difficulty presets</h2>
+            </div>
+            <p className="text-sm leading-relaxed text-muted">{GAME_GUIDES.wordshift.whereToSet}</p>
+            <ul className="flex flex-col gap-3">
+              {GAME_GUIDES.wordshift.presets.map((p) => (
+                <li key={p.preset} className="rounded-2xl border-2 border-line/20 bg-chip p-3.5">
+                  <span className="block font-display text-base font-bold text-ink">{p.preset}</span>
+                  <span className="mt-0.5 block text-sm leading-relaxed text-muted">{p.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="sb-card flex flex-col gap-4 p-5 md:p-6">
+            <div className="flex items-center gap-2">
+              <Settings2 className="h-5 w-5 text-a-ws" />
+              <h2 className="font-display text-xl font-extrabold">Rules, options &amp; where to set them</h2>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {GAME_GUIDES.wordshift.settings.map((s) => (
+                <li key={s.name} className="rounded-2xl border-2 border-line/20 bg-page p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-display text-base font-bold text-ink">{s.name}</h3>
+                    <span className="rounded-full bg-chip px-2.5 py-0.5 text-xs font-bold text-muted">{s.where}</span>
+                  </div>
+                  <p className="mt-1 text-xs font-bold text-a-ws">{s.options}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{s.detail}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>

@@ -1,27 +1,29 @@
 import { sanitizeNickname } from "@/lib/safety";
 import { randomHex, randomInt, uuid } from "./random";
 import { assignRoles, sessionPointsFor } from "./session";
-import type {
-  ActionResult,
-  AgeGroup,
-  AnyGameModule,
-  Award,
-  Device,
-  GameContext,
-  GameEventLike,
-  GameRegistry,
-  GameSeat,
-  HostResult,
-  ModuleResult,
-  PresetChoice,
-  Preset,
-  RoomPhase,
-  RoomCheckpoint,
-  RoomPlayer,
-  RoomSnapshot,
-  ScoringStyle,
-  SessionSnapshot,
-  SetupType,
+import {
+  getRoomTypeInfo,
+  type ActionResult,
+  type AgeGroup,
+  type AnyGameModule,
+  type Award,
+  type Device,
+  type GameContext,
+  type GameEventLike,
+  type GameRegistry,
+  type GameSeat,
+  type HostResult,
+  type ModuleResult,
+  type PresetChoice,
+  type Preset,
+  type RoomPhase,
+  type RoomCheckpoint,
+  type RoomPlayer,
+  type RoomSnapshot,
+  type RoomType,
+  type ScoringStyle,
+  type SessionSnapshot,
+  type SetupType,
 } from "./types";
 
 export type { RoomPhase, RoomSnapshot, PublicRoomPlayer } from "./types";
@@ -39,6 +41,8 @@ export interface RoomCallbacks {
 
 export interface RoomOptions {
   setupType: SetupType;
+  /** Optional room context (Living room, Kitchen, Classroom…) */
+  roomType?: RoomType;
   /** Suite-wide difficulty; each game applies its own preset */
   difficulty: Preset;
   /** Games to play tonight, in order (ids from the registry) */
@@ -89,6 +93,7 @@ export class Room {
   readonly code: string;
   readonly createdAt: number;
   readonly setupType: SetupType;
+  readonly roomType?: RoomType;
   lastActivityAt: number;
   phase: RoomPhase = "LOBBY";
   locked = false;
@@ -139,6 +144,7 @@ export class Room {
     this.games = games;
     this.callbacks = callbacks;
     this.setupType = options.setupType;
+    this.roomType = options.roomType;
     this.gameId = first;
     this.module = module;
     for (const [id, config] of Object.entries(options.configs ?? {})) this.configs.set(id, config);
@@ -177,12 +183,14 @@ export class Room {
     if (this.announced) return;
     this.announced = true;
     this.sessionStartedAt = Date.now();
+    const roomInfo = getRoomTypeInfo(this.roomType);
     this.checkpoint("session_created", {
       players: this.players.length,
       ages: this.players.map((p) => p.ageGroup),
       playlist: this.session.playlist,
       difficulty: this.session.difficulty,
       scoring: this.session.scoring,
+      ...(roomInfo ? { roomType: roomInfo.id, setting: roomInfo.setting } : {}),
     });
   }
 
@@ -928,6 +936,7 @@ export class Room {
       lastTurn: this.gameState !== null && this.module.lastTurn ? this.module.lastTurn(this.gameState) : null,
       interludeUntil: this.interludeUntil,
       setupType: this.setupType,
+      ...(this.roomType ? { roomType: this.roomType } : {}),
       gameId: this.gameId,
       config: this.configFor(this.gameId),
       introEndsAt: this.introEndsAt,

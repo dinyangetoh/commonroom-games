@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Monitor } from "lucide-react";
 import { READY_GAMES } from "@/games/catalog";
 import { getClientId, newSessionId } from "@/lib/analytics-client";
+import { useSessionCopy } from "@/lib/day-part";
 import { getSocket } from "@/lib/socket-client";
 import { ScreenShell } from "@/ui-kit/ScreenShell";
 import { CodeEntry } from "@/ui-kit/session/CodeEntry";
@@ -15,24 +16,32 @@ import { CodeEntry } from "@/ui-kit/session/CodeEntry";
  */
 export default function TvEntryPage() {
   const router = useRouter();
+  const copy = useSessionCopy();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const startHere = () => {
     setBusy(true);
     setError(null);
-    getSocket().emit(
-      "room:create-screen",
-      // Three games to begin with; the host changes them from their phone
-      { playlist: READY_GAMES.slice(0, 3).map((g) => g.id), sessionId: newSessionId(), clientId: getClientId() },
-      (res: { ok: boolean; code?: string; error?: string }) => {
-        if (res.ok && res.code) router.push(`/tv/${res.code}`);
-        else {
-          setBusy(false);
-          setError(res.error ?? "Couldn't start a room. Try again.");
+    getSocket()
+      .timeout(8000)
+      .emit(
+        "room:create-screen",
+        // Three games to begin with; the host changes them from their phone
+        { playlist: READY_GAMES.slice(0, 3).map((g) => g.id), sessionId: newSessionId(), clientId: getClientId() },
+        (err: Error | null, res?: { ok: boolean; code?: string; error?: string }) => {
+          if (err) {
+            setBusy(false);
+            setError("Couldn't reach the server. Check your connection and try again.");
+            return;
+          }
+          if (res?.ok && res.code) router.push(`/tv/${res.code}`);
+          else {
+            setBusy(false);
+            setError(res?.error ?? "Couldn't start a room. Try again.");
+          }
         }
-      }
-    );
+      );
   };
 
   return (
@@ -42,7 +51,7 @@ export default function TvEntryPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <section className="sb-card flex flex-col gap-4 p-6">
-          <h2 className="font-display text-xl font-bold">Start a game night here</h2>
+          <h2 className="font-display text-xl font-bold">{copy.startHereHeading}</h2>
           <p className="text-muted">We&apos;ll show a room code, a link and a QR code. Phones join with any of them; the first one in is the host.</p>
           <button type="button" onClick={startHere} disabled={busy} className="sb-button mt-auto min-h-[66px] bg-a-ws text-[23px] text-on-accent disabled:opacity-60">
             <Monitor className="h-6 w-6" /> {busy ? "Opening…" : "Start a room"}

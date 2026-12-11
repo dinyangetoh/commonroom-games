@@ -204,7 +204,10 @@ describe("Household API", () => {
     expect((await phone.call("PUT", "/api/household/docs/secrets", { value: {} })).status).toBe(404);
     const other = await phone.call("PUT", "/api/household/docs/solo", { value: { ...EMPTY_SOLO, bestEndlessWords: 3 } }, { Origin: "https://evil.example" });
     expect(other.status).toBe(403);
-    const form = await fetch(`${base}/api/household/recovery-code`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "a=1" });
+    // "Origin: null" (sandboxed pages, some redirects) is refused, not a crash that ends every live room
+    const opaque = await phone.call("PUT", "/api/household/docs/solo", { value: { ...EMPTY_SOLO, bestEndlessWords: 3 } }, { Origin: "null" });
+    expect(opaque.status).toBe(403);
+    const form =await fetch(`${base}/api/household/recovery-code`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "a=1" });
     expect(form.status).toBe(415);
   });
 });

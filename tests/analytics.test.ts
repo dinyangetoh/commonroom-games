@@ -205,7 +205,7 @@ describe("Visits and timelines", () => {
     visit("page_view", "v1", t(0), { data: { path: "/" } }),
     visit("page_view", "v1", t(1), { data: { path: "/host" } }),
     visit("setup_started", "v1", t(1), { sessionId: "night-1" }),
-    visit("session_created", "v1", t(2), { sessionId: "night-1", setup: "local", data: { players: 3, playlist: ["odd-one-out"] } }),
+    visit("session_created", "v1", t(2), { sessionId: "night-1", setup: "local", data: { players: 3, playlist: ["odd-one-out"], roomType: "living-room", setting: "indoor" } }),
     visit("game_started", "v1", t(2), { sessionId: "night-1", gameId: "odd-one-out", data: { gameNumber: 1, players: 3 } }),
     visit("visit_ping", "v1", t(3), { sessionId: "night-1" }),
     visit("visit_ping", "v1", t(4), { sessionId: "night-1" }),
@@ -232,6 +232,8 @@ describe("Visits and timelines", () => {
       avgPlayersPerNight: 3,
     });
     expect(report.devices.type).toEqual({ phone: 2, tablet: 1 });
+    expect(report.byRoomType).toEqual({ "living-room": 1 });
+    expect(report.bySetting).toEqual({ indoor: 1 });
     expect(report.recentVisits.find((v) => v.visitId === "v1")).toMatchObject({ durationMin: 10, pages: 2, nights: 1, installed: true });
     expect(report.recent[0]).toMatchObject({ players: 3, devices: 1, games: ["odd-one-out"], status: "ended" });
   });
@@ -240,7 +242,7 @@ describe("Visits and timelines", () => {
     const timeline = buildTimeline(events.filter((e) => e.sessionId === "night-1"));
     expect(timeline.map((e) => `+${e.t}s ${e.text}`)).toEqual([
       "+0s Opened Start a game night",
-      "+60s Opened a one-device game night with 3 players: odd-one-out",
+      "+60s Opened a one-device game session in the Living Room with 3 players: odd-one-out",
       "+60s Started odd-one-out (game 1, 3 playing)",
       "+120s Still playing (3 min)",
       "+480s Finished odd-one-out in 7 min",

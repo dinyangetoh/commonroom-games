@@ -26,7 +26,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-line bg-page/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-2.5 md:px-8">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/" className="shrink-0" aria-label="Home">
             <Wordmark className="h-10 sm:h-[60px]" />

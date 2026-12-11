@@ -22,6 +22,11 @@ export async function createHouseholdStore(env = process.env): Promise<Household
   try {
     await store.init();
   } catch (err) {
+    // In production with a configured database, fail fast so the host restarts the container
+    // instead of silently falling back to an ephemeral disk file that disappears on redeploy.
+    if (pool && env.NODE_ENV === "production") {
+      throw new Error(`[households] couldn't initialize Postgres storage: ${err instanceof Error ? err.message : String(err)}`);
+    }
     console.error(`[households] couldn't set up ${store.name} storage; falling back to a file`, err instanceof Error ? err.message : err);
     store = new FileHouseholdStore(path.join(process.cwd(), "data", "households.json"));
     await store.init();
@@ -41,6 +46,15 @@ function readCookie(req: IncomingMessage, name: string): string | null {
     if (k === name) return decodeURIComponent(v.join("="));
   }
   return null;
+}
+
+/** The host of an Origin header; null for "null" (sandboxed pages, some redirects) or anything unparseable */
+function originHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
 }
 
 const writeLimiter = new RateLimiter(240, 60_000);
@@ -76,7 +90,7 @@ export async function handleHouseholdRoute(req: IncomingMessage, res: ServerResp
     if (!writeLimiter.allow(ip)) return send(429, { ok: false, error: "Slow down a little." });
     const origin = req.headers.origin;
     const host = (req.headers["x-forwarded-host"] as string | undefined) ?? req.headers.host;
-    if (origin && host && new URL(origin).host !== host) return send(403, { ok: false, error: "Not allowed." });
+    if (origin && host && originHost(origin) !== host) return send(403, { ok: false, error: "Not allowed." });
     if (method !== "DELETE" && !String(req.headers["content-type"] ?? "").startsWith("application/json")) {
       return send(415, { ok: false, error: "JSON only." });
     }

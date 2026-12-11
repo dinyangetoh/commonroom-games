@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AnalyticsReport, TimelineEntry } from "@/analytics/report";
+import { getRoomTypeInfo } from "@/engine/types";
 import { getCatalogEntry } from "@/games/catalog";
 import { ScreenShell } from "@/ui-kit/ScreenShell";
 
@@ -112,7 +113,7 @@ function Timeline({ target, adminKey, onClose, onOpen }: { target: TimelineTarge
 export default function AdminPage() {
   const [key, setKey] = useState("");
   const [days, setDays] = useState(30);
-  const [data, setData] = useState<{ storage: string; report: AnalyticsReport } | null>(null);
+  const [data, setData] = useState<{ storage: string; truncated?: boolean; report: AnalyticsReport } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [timeline, setTimeline] = useState<TimelineTarget | null>(null);
@@ -164,8 +165,11 @@ export default function AdminPage() {
     <ScreenShell width="wide">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[34px] font-extrabold">Game night numbers</h1>
-          <p className="text-muted">Anonymous: no names. Visits, devices and how far game nights get.{data ? ` Stored in ${data.storage}.` : ""}</p>
+          <h1 className="font-display text-[34px] font-extrabold">Session numbers</h1>
+          <p className="text-muted">
+            Anonymous: no names. Visits, devices and how far sessions get.{data ? ` Stored in ${data.storage}.` : ""}
+            {data?.truncated ? " Showing the latest 50,000 events in this period." : ""}
+          </p>
         </div>
         <form
           className="flex flex-wrap items-center gap-2"
@@ -303,6 +307,32 @@ export default function AdminPage() {
                   </span>
                 ))}
               </div>
+              {Object.keys(r.byRoomType).length > 0 && (
+                <>
+                  <h3 className="mb-2 mt-5 font-display font-bold">By room</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(r.byRoomType)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([id, n]) => {
+                        const info = getRoomTypeInfo(id);
+                        return (
+                          <span key={id} className="rounded-full border-2 border-line bg-card px-3 py-1 text-sm font-bold">
+                            {info ? `${info.icon} ${info.label}` : id}: {n}
+                          </span>
+                        );
+                      })}
+                  </div>
+                </>
+              )}
+              {Object.keys(r.bySetting).length > 0 && (
+                <p className="mt-2 text-xs font-bold text-muted">
+                  Setting:{" "}
+                  {Object.entries(r.bySetting)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(" · ")}
+                </p>
+              )}
             </div>
           </section>
 

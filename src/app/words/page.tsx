@@ -33,7 +33,7 @@ export default function WordCollectionPage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 space-y-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 md:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-a-ooo">

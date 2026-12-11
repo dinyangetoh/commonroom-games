@@ -9,7 +9,7 @@ import { AGE_LABEL } from "@/ui-kit/people";
 import { PlayerForm } from "@/ui-kit/PlayerForm";
 import { ScreenShell } from "@/ui-kit/ScreenShell";
 import { AddPlayerSheet } from "@/ui-kit/session/AddPlayerSheet";
-import { GameNightPhone } from "@/ui-kit/session/GameNightPhone";
+import { SessionPhone } from "@/ui-kit/session/SessionPhone";
 import { useOnlineRoom } from "@/ui-kit/session/useOnlineRoom";
 
 /** A phone in a game night: join ("Who are you?"), then the controller for every phase. */
@@ -39,7 +39,7 @@ export default function PlayPage({ params }: { params: Promise<{ code: string }>
         <div className="flex flex-col items-center gap-4 py-16 text-center">
           <span className="text-6xl">🚪</span>
           <h1 className="font-display text-3xl font-extrabold">That room has closed</h1>
-          <p className="text-muted">Rooms close after two quiet hours. Ask the host for a new code.</p>
+          <p className="text-muted">Rooms close after 30 quiet minutes (or a few minutes after everyone leaves). Ask the host for a new code.</p>
           <Link href="/join" className="sb-button min-h-[56px] bg-inverse px-6 text-lg text-on-inverse">
             Type a new code
           </Link>
@@ -103,7 +103,7 @@ export default function PlayPage({ params }: { params: Promise<{ code: string }>
 
   return (
     <ScreenShell code={code} banner={reconnecting} width="wide">
-      <GameNightPhone client={client} onAddPlayer={canAdd ? () => setAdding(true) : undefined} />
+      <SessionPhone client={client} onAddPlayer={canAdd ? () => setAdding(true) : undefined} />
       {adding && (
         <AddPlayerSheet
           title="Add a player on this phone"

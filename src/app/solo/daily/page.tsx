@@ -117,10 +117,17 @@ export default function DailyLadderPage() {
         .map((_, idx) => (step.changedAt.includes(idx) ? "🟧" : "⬜"))
         .join("")
     );
+    const shareUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/solo/daily`
+        : process.env.NEXT_PUBLIC_SITE_URL
+          ? `${process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}/solo/daily`
+          : "";
     return [
       `WordShift Daily · ${todayKey}`,
       `${puzzle.start} → ${puzzle.target} in ${steps} steps (Par ${puzzle.par}) ${stars}`,
       ...gridLines,
+      ...(shareUrl ? ["", shareUrl] : []),
     ].join("\n");
   };
 
@@ -143,7 +150,7 @@ export default function DailyLadderPage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 space-y-5">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-6 md:px-8 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
