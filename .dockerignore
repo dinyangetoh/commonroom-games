@@ -4,6 +4,8 @@ node_modules
 .git
 data/analytics
 data/households.json*
+# Generated in the build (prisma generate)
+src/generated
 public/word-data
 docs
 tests

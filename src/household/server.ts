@@ -1,11 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
-import path from "node:path";
 import { readBody } from "@/analytics/server";
 import { RateLimiter } from "@/lib/safety";
-import { getPool } from "@/server/db";
+import { getPrisma, type PrismaClient } from "@/server/db";
 import { HOUSEHOLD_DOCS, LOOKUP_PATTERN, MAX_DOC_BYTES, isDocKey, isEmptyDoc, mergeDoc, stripPrivate, type DocKey } from "./docs";
-import { FileHouseholdStore, PostgresHouseholdStore, type HouseholdStore } from "./store";
+import { PrismaHouseholdStore, type HouseholdStore } from "./store";
 
 /** The cookie that signs this browser in to its household (httpOnly: page scripts can't read it) */
 export const HOUSEHOLD_COOKIE = "crg_hh";
@@ -13,26 +12,16 @@ export const HOUSEHOLD_COOKIE = "crg_hh";
 const COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 
 /**
- * - DATABASE_URL set → Postgres
- * - otherwise → a JSON file in HOUSEHOLD_FILE (default data/households.json), for development
+ * Households in Postgres. There is no other storage: if the database can't be reached or isn't
+ * migrated, this throws and the server doesn't start (rather than saving families somewhere a
+ * redeploy would wipe).
  */
-export async function createHouseholdStore(env = process.env): Promise<HouseholdStore> {
-  const pool = getPool(env);
-  let store: HouseholdStore = pool ? new PostgresHouseholdStore(pool) : new FileHouseholdStore(env.HOUSEHOLD_FILE ?? path.join(process.cwd(), "data", "households.json"));
+export async function createHouseholdStore(prisma: PrismaClient = getPrisma()): Promise<HouseholdStore> {
+  const store = new PrismaHouseholdStore(prisma);
   try {
     await store.init();
   } catch (err) {
-    // In production with a configured database, fail fast so the host restarts the container
-    // instead of silently falling back to an ephemeral disk file that disappears on redeploy.
-    if (pool && env.NODE_ENV === "production") {
-      throw new Error(`[households] couldn't initialize Postgres storage: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    console.error(`[households] couldn't set up ${store.name} storage; falling back to a file`, err instanceof Error ? err.message : err);
-    store = new FileHouseholdStore(path.join(process.cwd(), "data", "households.json"));
-    await store.init();
-  }
-  if (store.name === "file" && env.NODE_ENV === "production") {
-    console.warn("[households] No DATABASE_URL: families are saved to a file and will be lost on redeploy.");
+    throw new Error(`[households] ${err instanceof Error ? err.message : String(err)}`);
   }
   console.log(`> Households: ${store.name}`);
   return store;

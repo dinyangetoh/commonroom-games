@@ -1,15 +1,11 @@
-import fs from "node:fs";
 import http from "node:http";
-import os from "node:os";
-import path from "node:path";
 import type { AddressInfo } from "node:net";
-import { newDb } from "pg-mem";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { PgPoolLike } from "@/analytics/sinks";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { EMPTY_SOLO, mergeFamily, mergeNames, mergeSolo, type FamilyDoc, type FamilyMember, type NamesDoc } from "@/household/docs";
 import { HOUSEHOLD_COOKIE, handleHouseholdRoute } from "@/household/server";
-import { FileHouseholdStore, PostgresHouseholdStore } from "@/household/store";
+import { HOUSEHOLD_TABLES, PrismaHouseholdStore } from "@/household/store";
+import { emptyTables, testPrisma } from "./helpers/db";
 
 /** The server never gets names: people are ids with a picture and an age group */
 const person = (id: string, avatar: string, updatedAt: number): FamilyMember => ({ id, avatar, ageGroup: "junior", updatedAt });
@@ -65,13 +61,15 @@ describe("Merging what two devices saved", () => {
   });
 });
 
+// Both suites below use the household tables: one client, emptied before each test
+const prisma = testPrisma();
+beforeEach(() => emptyTables(prisma, HOUSEHOLD_TABLES));
+afterAll(() => prisma.$disconnect());
+
 describe("Household storage in Postgres", () => {
   it("creates, saves with merging, recovers and deletes", async () => {
-    const db = newDb({ noAstCoverageCheck: true });
-    const { Pool } = db.adapters.createPg();
-    const store = new PostgresHouseholdStore(new Pool() as unknown as PgPoolLike);
-    await store.init();
-    await store.init(); // safe on every start
+    const store = new PrismaHouseholdStore(prisma);
+    await store.init(); // checks the migrated tables are there
 
     const id = await store.create("device-hash-1");
     expect(await store.findByDevice("device-hash-1")).toMatchObject({ id, hasRecoveryCode: false });
@@ -106,13 +104,27 @@ describe("Household storage in Postgres", () => {
   });
 });
 
+describe("Saving at the same moment", () => {
+  it("merges every device's save instead of keeping only the last one", async () => {
+    const store = new PrismaHouseholdStore(prisma);
+    const id = await store.create("device-hash-race");
+    // Five devices each add someone at once, starting before the document exists
+    const saves = ["🦊", "🐼", "🐢", "🦉", "🐙"].map((avatar, i) =>
+      store.putDoc(id, "family", (current) => mergeFamily((current as FamilyDoc | null) ?? { members: [], removed: {} }, { members: [person(`m${i}`, avatar, i + 1)], removed: {} }))
+    );
+    const results = await Promise.all(saves);
+    expect(results.map((r) => r.version).sort()).toEqual([1, 2, 3, 4, 5]);
+    const members = ((await store.getDocs(id)).family.value as FamilyDoc).members;
+    expect(members.map((m) => m.id).sort()).toEqual(["m0", "m1", "m2", "m3", "m4"]);
+  });
+});
+
 describe("Household API", () => {
   let server: http.Server;
   let base = "";
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "crg-households-"));
 
   beforeAll(async () => {
-    const store = new FileHouseholdStore(path.join(dir, "households.json"));
+    const store = new PrismaHouseholdStore(prisma);
     await store.init();
     server = http.createServer(async (req, res) => {
       if (!(await handleHouseholdRoute(req, res, store, { NODE_ENV: "test" }))) {
@@ -125,7 +137,6 @@ describe("Household API", () => {
   });
   afterAll(() => {
     server.close();
-    fs.rmSync(dir, { recursive: true });
   });
 
   /** A browser: remembers its cookie */
@@ -223,11 +234,47 @@ describe("Database TLS settings", () => {
   });
 
   it("verifies against the database's CA when one is given", async () => {
-    const { sslFor } = await import("@/server/db");
+    const { sslFor } = await import("@/server/db-config");
     const ca = "-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----";
-    expect(sslFor({ DATABASE_CA_CERT: ca })).toEqual({ ca, rejectUnauthorized: true });
-    expect(sslFor({ DATABASE_SSL_STRICT: "true" })).toEqual({ rejectUnauthorized: true });
-    expect(sslFor({})).toEqual({ rejectUnauthorized: false });
-    expect(sslFor({ DATABASE_SSL: "false", DATABASE_CA_CERT: ca })).toBe(false);
+    const DATABASE_URL = "postgresql://u:p@db.example.com:25060/defaultdb";
+    expect(sslFor({ DATABASE_URL, DATABASE_CA_CERT: ca })).toEqual({ ca, rejectUnauthorized: true });
+    expect(sslFor({ DATABASE_URL, DATABASE_SSL_STRICT: "true" })).toEqual({ rejectUnauthorized: true });
+    expect(sslFor({ DATABASE_URL })).toEqual({ rejectUnauthorized: false });
+    expect(sslFor({ DATABASE_URL, DATABASE_SSL: "false", DATABASE_CA_CERT: ca })).toBe(false);
+    // The local docker-compose database (development without DATABASE_URL) has no TLS
+    expect(sslFor({})).toBe(false);
+    // A placeholder the host didn't fill in isn't used as a certificate (it would break every connection)
+    expect(sslFor({ DATABASE_URL, DATABASE_CA_CERT: "${db.CA_CERT}" })).toEqual({ rejectUnauthorized: false });
+  });
+
+  it("refuses to run production without DATABASE_URL, and uses the local database in development", async () => {
+    const { databaseUrl, LOCAL_DATABASE_URL } = await import("@/server/db-config");
+    expect(() => databaseUrl({ NODE_ENV: "production" })).toThrow(/DATABASE_URL is not set/);
+    expect(databaseUrl({ NODE_ENV: "production", DATABASE_URL: "postgresql://u:p@h/db" })).toBe("postgresql://u:p@h/db");
+    expect(databaseUrl({ NODE_ENV: "development" })).toBe(LOCAL_DATABASE_URL);
+  });
+
+  it("gives the migration CLI the same TLS settings, as URL parameters", async () => {
+    const fs = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const { migrationUrl } = await import("@/server/db-config");
+    const DATABASE_URL = "postgresql://u:p@db.example.com:25060/defaultdb?sslmode=require";
+    const params = (url: string) => Object.fromEntries(new URL(url).searchParams);
+
+    // The CA (text in the environment) goes to a private file for sslcert
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "crg-ca-"));
+    const ca = "-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----";
+    const withCa = params(migrationUrl({ DATABASE_URL, DATABASE_CA_CERT: ca }, tmp));
+    expect(withCa.sslmode).toBe("require");
+    expect(fs.readFileSync(withCa.sslcert, "utf8")).toBe(ca);
+    expect(fs.statSync(withCa.sslcert).mode & 0o777).toBe(0o600);
+    // The engine only verifies when told to
+    expect(withCa.sslaccept).toBe("strict");
+    fs.rmSync(tmp, { recursive: true });
+
+    expect(params(migrationUrl({ DATABASE_URL, DATABASE_SSL_STRICT: "true" }))).toEqual({ sslmode: "require", sslaccept: "strict" });
+    expect(params(migrationUrl({ DATABASE_URL }))).toEqual({ sslmode: "require", sslaccept: "accept_invalid_certs" });
+    expect(params(migrationUrl({ DATABASE_URL, DATABASE_SSL: "false" }))).toEqual({ sslmode: "disable" });
   });
 });

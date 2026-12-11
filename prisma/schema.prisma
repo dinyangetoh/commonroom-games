@@ -1,0 +1,74 @@
+// The database schema. Change it here, then run `npm run db:migrate -- --name <what-changed>`
+// to create a migration in prisma/migrations; deploys apply new migrations before the app starts.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A family. No account and no names: just an id, a hash of the family code, and timestamps.
+model Household {
+  id           String            @id @db.Uuid
+  /// SHA-256 of the lookup hash the device derives from the family code
+  recoveryHash String?           @unique @map("recovery_hash")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Bumped on every save; retention looks at it together with devices' last visits
+  updatedAt    DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  devices      HouseholdDevice[]
+  docs         HouseholdDoc[]
+
+  @@map("households")
+}
+
+/// A browser signed in to a household (the httpOnly crg_hh cookie). Only the token's hash is kept.
+model HouseholdDevice {
+  tokenHash   String    @id @map("token_hash")
+  householdId String    @map("household_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt  DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([householdId], map: "household_devices_household")
+  @@map("household_devices")
+}
+
+/// One synced document per household and key (family, solo, lastNight, names), validated with Zod
+/// in src/household/docs.ts. `version` makes concurrent saves from two devices merge, not overwrite.
+model HouseholdDoc {
+  householdId String    @map("household_id") @db.Uuid
+  key         String
+  value       Json
+  version     Int       @default(1)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([householdId, key])
+  @@map("household_docs")
+}
+
+/// Game-night checkpoints and app-usage events (docs/ANALYTICS.md). Never joined to households.
+model AnalyticsEvent {
+  id         String   @id @db.Uuid
+  at         DateTime @db.Timestamptz(6)
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+  kind       String
+  sessionId  String?  @map("session_id")
+  visitId    String?  @map("visit_id")
+  setup      String?
+  roomCode   String?  @map("room_code")
+  clientId   String?  @map("client_id")
+  gameId     String?  @map("game_id")
+  source     String
+  data       Json     @default("{}")
+
+  @@index([at], map: "analytics_events_at")
+  @@index([sessionId], map: "analytics_events_session")
+  @@index([visitId], map: "analytics_events_visit")
+  @@index([clientId], map: "analytics_events_client")
+  @@map("analytics_events")
+}

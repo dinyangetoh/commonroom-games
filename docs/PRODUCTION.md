@@ -18,7 +18,17 @@ One Node.js process (`server.ts`): Next.js pages **and** a Socket.IO server for 
 | One-device game night in progress | Browser memory | No (by design) |
 | Offline copy of pages, app files and word lists | The service worker's cache | Refreshed on each deploy |
 
-Without `DATABASE_URL` (development), households go to `data/households.json` (`HOUSEHOLD_FILE`) and analytics to `data/analytics/`. The server warns at start if that happens in production.
+There is no file fallback: **the server refuses to start** if it can't reach the database or the tables aren't there, and says which (`npm run db:up` or `npm run db:deploy`).
+
+### The database: Prisma and migrations
+
+- **Schema:** `prisma/schema.prisma` (4 tables: `households`, `household_devices`, `household_docs`, `analytics_events`). The app talks to Postgres through Prisma 7 (`@prisma/adapter-pg`); the Prisma client is generated into `src/generated/prisma` (not committed) before `dev`, `build`, `test` and `typecheck`.
+- **Migrations:** `prisma/migrations/`. The app never creates or changes tables itself; `npm run db:deploy` (`scripts/db-deploy.ts`) applies pending migrations. On App Platform a `PRE_DEPLOY` job (`migrate` in `.do/app.yaml`) runs it before each new version goes live.
+- **Databases from before Prisma:** the first migration (`20261211000000_init`) is written so it's safe on tables the old code created. `db:deploy` notices a database with the tables but no migration history, completes any missing tables, indexes and keys, and records the migration as applied. Data is kept.
+- **Changing the schema:** edit `schema.prisma`, run `npm run db:migrate -- --name what_changed` (creates and applies a migration locally), commit the new folder in `prisma/migrations/`. The next deploy applies it. Never edit a migration that has been deployed.
+- **Locally:** `npm run db:up` starts Postgres 16 in Docker (port 5433, see `docker-compose.yml`); `npm run dev` then migrates and starts. With `DATABASE_URL` unset, development uses that database. `npm run db:studio` browses the data; `npm run db:status` shows pending migrations.
+- **Tests** run against a real Postgres: a fresh `crg_test` database on the same Docker Postgres, migrated with `db:deploy` before the run (`TEST_DATABASE_URL` to use another; its name must contain "test", because it's dropped and recreated).
+- **TLS for migrations:** Prisma's migration engine only checks the database's certificate when told `sslaccept=strict`; `db:deploy` builds that URL from the same `DATABASE_SSL`, `DATABASE_CA_CERT` and `DATABASE_SSL_STRICT` settings as the app (`src/server/db-config.ts`), so both check the certificate the same way.
 
 ### Households: saving without accounts, names kept off the server
 
@@ -36,13 +46,13 @@ There's no sign-up. The first time a device has something worth saving, the serv
 - **Existing players:** families saved only in a browser are uploaded on the next visit, with their names moved to the device-only list and the encrypted backup.
 - **Delete:** `/family` → *Delete our saved data* removes the household, its devices and documents, and gives the device a new analytics id.
 - **Retention:** a daily job deletes households no device has opened for 18 months (`HOUSEHOLD_RETENTION_DAYS`) and analytics events older than 13 months (`ANALYTICS_RETENTION_DAYS`).
-- **Tables:** `households`, `household_devices`, `household_docs`; created on start, like the analytics table.
+- **Tables:** `households`, `household_devices`, `household_docs`; created by the migrations (see above).
 - **Not linked to analytics:** analytics device ids and household ids are never joined. Keep it that way.
 - **Needs HTTPS:** the family code uses the browser's WebCrypto, which only works on HTTPS (or localhost). On a plain-HTTP address (e.g. a laptop on the home Wi-Fi in development) names simply stay on each device.
 
 ## Do we need a database?
 
-- **Yes, one small Postgres**, for families, progress and analytics. Container platforms (DigitalOcean App Platform, Render…) wipe the disk on every deploy, so the file fallback would lose everything.
+- **Yes, one small Postgres**, for families, progress and analytics. The app won't start without it. (Container platforms such as App Platform wipe the disk on every deploy, which is why there's no file fallback.)
 - **Later: the same Postgres** holds accounts (if added), history and stickers. Nothing else is needed for that.
 - **Not needed:** Redis, a queue, object storage (until families can save drawings).
 
@@ -55,17 +65,21 @@ There's no sign-up. The first time a device has something worth saving, the serv
 | Fly.io / Render / Railway | Yes | Same container, also WebSocket-friendly. |
 | **Vercel** | **No, not on its own** | Vercel runs Next.js as short-lived serverless functions and can't keep the Socket.IO server (and the rooms in memory) running. To use Vercel you'd either (a) host the pages on Vercel and the realtime server separately (e.g. on DigitalOcean), which means splitting the app and handling cross-origin sockets, or (b) replace Socket.IO with a hosted realtime service (Ably, Pusher, Liveblocks, PartyKit) and move room state out of memory. Both are real work; neither is needed to launch. |
 
-**Database choice:** any Postgres works (the code uses `pg` with `DATABASE_URL`).
-- DigitalOcean Managed PostgreSQL: same provider as the app, daily backups, private networking.
-- Neon or Supabase: generous free tiers, also fine from DigitalOcean.
+**Database choice:** any Postgres 15+ works (the code uses Prisma with `DATABASE_URL`).
+- **Now: an App Platform dev database** (`production: false` in the spec). Cheapest, attached to the app, fine to launch on. DigitalOcean recommends managed databases for production; dev databases don't mention backups, so take your own (see the checklist).
+- **Later: DigitalOcean Managed PostgreSQL**: daily backups, point-in-time recovery, private networking. Moving over is a `pg_dump` / `pg_restore`, then pointing `DATABASE_URL` at it; the migration history moves with the data.
+- Neon or Supabase: generous free tiers, also fine from DigitalOcean (`DATABASE_SSL_STRICT=true`).
 
 ## Launch checklist
 
-1. **Postgres:** create it (DigitalOcean Managed PostgreSQL 16, or Neon). The app creates its `analytics_events` table on start.
-2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers). On DigitalOcean, `doctl apps create --spec .do/app.yaml` sets up the app and its database together; it deploys the `main` branch of `dinyangetoh/commonroom-games` on every push.
+1. **Postgres:** the spec creates an App Platform dev database (Postgres 16) with the app. The `migrate` job creates the tables before the first version starts.
+2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers). On DigitalOcean, `doctl apps create --spec .do/app.yaml` sets up the app, its database and the `migrate` job together; it deploys the `main` branch of `dinyangetoh/commonroom-games` on every push.
+   - **Check the first deploy's `migrate` job log** (Activity → the deployment → `migrate`). It should end with "All migrations have been successfully applied" or "No pending migrations". DigitalOcean's docs don't say whether a failed pre-deploy job stops the release, so don't assume it does: if the job failed, the new version will refuse to start rather than run without tables.
+   - **If the job can't create tables** (dev databases come "without database creation permissions"; creating tables should still be allowed, but check), the log shows a permission error. Then move to a managed database.
 3. **Environment variables** (see `.env.example`; the spec fills in all but `ADMIN_KEY`):
    - `DATABASE_URL`: the database connection string.
-   - `DATABASE_CA_CERT`: the database's CA certificate, so the app checks it is talking to the real database (`${db.CA_CERT}` on App Platform). For Neon or Supabase use `DATABASE_SSL_STRICT=true` instead.
+   - `DATABASE_CA_CERT`: the database's CA certificate, so the app and the migrations check they're talking to the real database (`${db.CA_CERT}` on App Platform). DigitalOcean documents `${db.CA_CERT}` for managed databases only; if a dev database doesn't fill it in, the log says "DATABASE_CA_CERT isn't a PEM certificate" and the connection is still encrypted but the certificate isn't checked. For Neon or Supabase use `DATABASE_SSL_STRICT=true` instead.
+   - `DATABASE_URL` and `DATABASE_CA_CERT` are app-level variables in the spec, so the web service and the `migrate` job both get them.
    - `ADMIN_KEY`: a long random string; it opens `/admin`. Without it, `/admin` is locked in production.
    - `NODE_ENV=production`, `PORT=3000`.
    - `NEXT_PUBLIC_SITE_URL`: the public address (`https://commonroom.games`), set as a literal in the spec. It's baked into the pages when the image is built (sitemap, link previews), and App Platform doesn't give `${APP_URL}` to a Dockerfile build, so it can't come from there. The Dockerfile declares it with `ARG` so the build sees it; any new `NEXT_PUBLIC_*` variable needs an `ARG` line too. Changing it needs a rebuild, not just a restart.
@@ -76,7 +90,7 @@ There's no sign-up. The first time a device has something worth saving, the serv
 8. **Check after deploying:** open the site on two phones, start a TV night, play a round, then open `/admin` with the key and confirm the night appears.
 9. **Before going public:**
    - **The privacy page** (`/privacy`) says what is kept, why, for how long and how to delete it. Have a lawyer check it, and the choice of counting visits by default with an off switch (Global Privacy Control is respected), against COPPA (US), UK GDPR / the Children's Code, the EU's ePrivacy rules if you serve the EU, and NDPR (Nigeria).
-   - Back up the database (DigitalOcean Managed PostgreSQL does daily backups).
+   - **Back up the database.** A dev database has no backups that DigitalOcean documents. Until you move to a managed database, take one yourself before each schema change and regularly: copy the connection string from the database's page in the console, then `pg_dump "<connection string>" -Fc -f crg-$(date +%F).dump` (restore with `pg_restore -d "<connection string>" --clean crg-….dump`). Keep the files somewhere other than your laptop.
    - A trademark check on "Common Room Games" (an unrelated "Common Room" company exists).
    - Fill in the AI-art tool and terms in `public/content/LICENSES.md`.
 

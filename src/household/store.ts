@@ -1,7 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
-import type { PgPoolLike } from "@/analytics/sinks";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { assertDatabaseReady } from "@/server/db";
 
 export interface StoredDoc {
   value: unknown;
@@ -38,224 +37,117 @@ export interface HouseholdStore {
   pruneInactive(before: Date): Promise<number>;
 }
 
-export const HOUSEHOLD_TABLES_SQL = `
-CREATE TABLE IF NOT EXISTS households (
-  id uuid PRIMARY KEY,
-  recovery_hash text UNIQUE,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS household_devices (
-  token_hash text PRIMARY KEY,
-  household_id uuid NOT NULL REFERENCES households(id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  last_seen_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS household_devices_household ON household_devices (household_id);
-CREATE TABLE IF NOT EXISTS household_docs (
-  household_id uuid NOT NULL REFERENCES households(id) ON DELETE CASCADE,
-  key text NOT NULL,
-  value jsonb NOT NULL,
-  version integer NOT NULL DEFAULT 1,
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (household_id, key)
-);
-`;
+/** The tables this store needs; the server won't start until migrations have created them */
+export const HOUSEHOLD_TABLES = ["households", "household_devices", "household_docs"];
 
-const iso = (v: unknown) => new Date(v as string).toISOString();
-const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
+const isUniqueViolation = (err: unknown) => err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
 
-export class PostgresHouseholdStore implements HouseholdStore {
+/** Households in Postgres, through Prisma. Tables come from prisma/migrations. */
+export class PrismaHouseholdStore implements HouseholdStore {
   readonly name = "postgres";
-  constructor(private readonly pool: PgPoolLike) {}
+  constructor(private readonly db: PrismaClient) {}
 
   async init() {
-    for (const statement of HOUSEHOLD_TABLES_SQL.split(";").map((s) => s.trim()).filter(Boolean)) {
-      await this.pool.query(statement);
-    }
+    await assertDatabaseReady(this.db, HOUSEHOLD_TABLES);
   }
 
   async create(deviceTokenHash: string) {
     const id = randomUUID();
-    await this.pool.query(`INSERT INTO households (id) VALUES ($1)`, [id]);
-    await this.addDevice(id, deviceTokenHash);
+    // The household and its first device in one statement: never a household nobody can open
+    await this.db.household.create({ data: { id, devices: { create: { tokenHash: deviceTokenHash } } } });
     return id;
   }
 
   async addDevice(householdId: string, deviceTokenHash: string) {
-    await this.pool.query(`INSERT INTO household_devices (token_hash, household_id) VALUES ($1, $2)`, [deviceTokenHash, householdId]);
+    await this.db.householdDevice.create({ data: { tokenHash: deviceTokenHash, householdId } });
   }
 
   async findByDevice(deviceTokenHash: string) {
-    const { rows } = await this.pool.query(
-      `SELECT h.id, h.created_at, h.recovery_hash FROM household_devices d JOIN households h ON h.id = d.household_id WHERE d.token_hash = $1`,
-      [deviceTokenHash]
-    );
-    if (!rows[0]) return null;
-    await this.pool.query(`UPDATE household_devices SET last_seen_at = now() WHERE token_hash = $1`, [deviceTokenHash]);
-    return { id: String(rows[0].id), createdAt: iso(rows[0].created_at), hasRecoveryCode: rows[0].recovery_hash !== null };
+    const device = await this.db.householdDevice.findUnique({
+      where: { tokenHash: deviceTokenHash },
+      select: { household: { select: { id: true, createdAt: true, recoveryHash: true } } },
+    });
+    if (!device) return null;
+    await this.db.householdDevice.updateMany({ where: { tokenHash: deviceTokenHash }, data: { lastSeenAt: new Date() } });
+    const { household } = device;
+    return { id: household.id, createdAt: household.createdAt.toISOString(), hasRecoveryCode: household.recoveryHash !== null };
   }
 
   async findByRecovery(recoveryHash: string) {
-    const { rows } = await this.pool.query(`SELECT id FROM households WHERE recovery_hash = $1`, [recoveryHash]);
-    return rows[0] ? String(rows[0].id) : null;
+    const household = await this.db.household.findUnique({ where: { recoveryHash }, select: { id: true } });
+    return household?.id ?? null;
   }
 
   async setRecovery(householdId: string, recoveryHash: string) {
-    await this.pool.query(`UPDATE households SET recovery_hash = $2, updated_at = now() WHERE id = $1`, [householdId, recoveryHash]);
+    await this.db.household.updateMany({ where: { id: householdId }, data: { recoveryHash, updatedAt: new Date() } });
   }
 
   async removeOtherDevices(householdId: string, keepTokenHash: string) {
-    await this.pool.query(`DELETE FROM household_devices WHERE household_id = $1 AND token_hash <> $2`, [householdId, keepTokenHash]);
+    await this.db.householdDevice.deleteMany({ where: { householdId, tokenHash: { not: keepTokenHash } } });
   }
 
   async getDocs(householdId: string) {
-    const { rows } = await this.pool.query(`SELECT key, value, version, updated_at FROM household_docs WHERE household_id = $1`, [householdId]);
-    return Object.fromEntries(
-      rows.map((r) => [String(r.key), { value: json(r.value), version: Number(r.version), updatedAt: iso(r.updated_at) }])
-    );
+    const docs = await this.db.householdDoc.findMany({ where: { householdId } });
+    return Object.fromEntries(docs.map((d) => [d.key, { value: d.value, version: d.version, updatedAt: d.updatedAt.toISOString() }]));
   }
 
   async putDoc(householdId: string, key: string, update: (current: unknown | null) => unknown) {
-    // Optimistic: retry if another device wrote in between
+    // Optimistic: if another device saved in between, read again and merge with theirs
     for (let attempt = 0; attempt < 5; attempt++) {
-      const { rows } = await this.pool.query(`SELECT value, version FROM household_docs WHERE household_id = $1 AND key = $2`, [householdId, key]);
-      const current = rows[0];
-      const next = update(current ? json(current.value) : null);
-      const body = JSON.stringify(next);
-      const res = current
-        ? await this.pool.query(
-            `UPDATE household_docs SET value = $3::jsonb, version = version + 1, updated_at = now()
-             WHERE household_id = $1 AND key = $2 AND version = $4 RETURNING version, updated_at`,
-            [householdId, key, body, Number(current.version)]
-          )
-        : await this.pool.query(
-            `INSERT INTO household_docs (household_id, key, value) VALUES ($1, $2, $3::jsonb)
-             ON CONFLICT (household_id, key) DO NOTHING RETURNING version, updated_at`,
-            [householdId, key, body]
-          );
-      if (res.rows[0]) {
-        await this.pool.query(`UPDATE households SET updated_at = now() WHERE id = $1`, [householdId]);
-        return { value: next, version: Number(res.rows[0].version), updatedAt: iso(res.rows[0].updated_at) };
+      const current = await this.db.householdDoc.findUnique({
+        where: { householdId_key: { householdId, key } },
+        select: { value: true, version: true },
+      });
+      const next = update(current ? current.value : null);
+      const value = next as Prisma.InputJsonValue;
+      const updatedAt = new Date();
+
+      if (current) {
+        const version = current.version + 1;
+        const { count } = await this.db.householdDoc.updateMany({
+          where: { householdId, key, version: current.version },
+          data: { value, version, updatedAt },
+        });
+        if (count === 0) continue;
+        await this.touch(householdId, updatedAt);
+        return { value: next, version, updatedAt: updatedAt.toISOString() };
+      }
+
+      try {
+        const created = await this.db.householdDoc.create({
+          data: { householdId, key, value, updatedAt },
+          select: { version: true, updatedAt: true },
+        });
+        await this.touch(householdId, updatedAt);
+        return { value: next, version: created.version, updatedAt: created.updatedAt.toISOString() };
+      } catch (err) {
+        if (isUniqueViolation(err)) continue; // the other device created it first
+        throw err;
       }
     }
     throw new Error("Too many changes at once; try again.");
   }
 
   async pruneInactive(before: Date) {
-    const { rows } = await this.pool.query(
-      `SELECT h.id FROM households h LEFT JOIN household_devices d ON d.household_id = h.id
-       WHERE h.updated_at < $1 GROUP BY h.id
-       HAVING max(d.last_seen_at) IS NULL OR max(d.last_seen_at) < $1`,
-      [before.toISOString()]
-    );
-    for (const r of rows) await this.delete(String(r.id));
-    return rows.length;
-  }
-
-  async delete(householdId: string) {
-    // Explicit deletes as well as the cascade, so nothing is left behind on any database
-    await this.pool.query(`DELETE FROM household_docs WHERE household_id = $1`, [householdId]);
-    await this.pool.query(`DELETE FROM household_devices WHERE household_id = $1`, [householdId]);
-    await this.pool.query(`DELETE FROM households WHERE id = $1`, [householdId]);
-  }
-}
-
-type FileData = {
-  households: Record<string, { createdAt: string; recoveryHash: string | null; docs: Record<string, StoredDoc> }>;
-  devices: Record<string, { householdId: string; lastSeenAt: string }>;
-};
-
-/** For development without a database: one JSON file. Not for production (lost on redeploys). */
-export class FileHouseholdStore implements HouseholdStore {
-  readonly name = "file";
-  private data: FileData = { households: {}, devices: {} };
-  private writing: Promise<void> = Promise.resolve();
-  constructor(private readonly file: string) {}
-
-  async init() {
-    try {
-      this.data = JSON.parse(await fs.promises.readFile(this.file, "utf8")) as FileData;
-    } catch {
-      await fs.promises.mkdir(path.dirname(this.file), { recursive: true });
-    }
-  }
-
-  private save() {
-    const snapshot = JSON.stringify(this.data);
-    this.writing = this.writing.then(async () => {
-      const tmp = `${this.file}.tmp`;
-      await fs.promises.writeFile(tmp, snapshot);
-      await fs.promises.rename(tmp, this.file);
+    // Not saved since `before`, and no device has opened it since either
+    const stale = await this.db.household.findMany({
+      where: { updatedAt: { lt: before }, devices: { none: { lastSeenAt: { gte: before } } } },
+      select: { id: true },
     });
-    return this.writing;
-  }
-
-  async create(deviceTokenHash: string) {
-    const id = randomUUID();
-    this.data.households[id] = { createdAt: new Date().toISOString(), recoveryHash: null, docs: {} };
-    await this.addDevice(id, deviceTokenHash);
-    return id;
-  }
-
-  async addDevice(householdId: string, deviceTokenHash: string) {
-    this.data.devices[deviceTokenHash] = { householdId, lastSeenAt: new Date().toISOString() };
-    await this.save();
-  }
-
-  async findByDevice(deviceTokenHash: string) {
-    const device = this.data.devices[deviceTokenHash];
-    const h = device && this.data.households[device.householdId];
-    if (!h) return null;
-    device.lastSeenAt = new Date().toISOString();
-    return { id: device.householdId, createdAt: h.createdAt, hasRecoveryCode: h.recoveryHash !== null };
-  }
-
-  async findByRecovery(recoveryHash: string) {
-    return Object.entries(this.data.households).find(([, h]) => h.recoveryHash === recoveryHash)?.[0] ?? null;
-  }
-
-  async setRecovery(householdId: string, recoveryHash: string) {
-    const h = this.data.households[householdId];
-    if (h) h.recoveryHash = recoveryHash;
-    await this.save();
-  }
-
-  async removeOtherDevices(householdId: string, keepTokenHash: string) {
-    for (const [token, d] of Object.entries(this.data.devices)) if (d.householdId === householdId && token !== keepTokenHash) delete this.data.devices[token];
-    await this.save();
-  }
-
-  async getDocs(householdId: string) {
-    return structuredClone(this.data.households[householdId]?.docs ?? {});
-  }
-
-  async putDoc(householdId: string, key: string, update: (current: unknown | null) => unknown) {
-    const h = this.data.households[householdId];
-    if (!h) throw new Error("No such household.");
-    const current = h.docs[key];
-    const next: StoredDoc = { value: update(current ? structuredClone(current.value) : null), version: (current?.version ?? 0) + 1, updatedAt: new Date().toISOString() };
-    h.docs[key] = next;
-    await this.save();
-    return structuredClone(next);
-  }
-
-  async pruneInactive(before: Date) {
-    const cutoff = before.toISOString();
-    const lastSeen = new Map<string, string>();
-    for (const d of Object.values(this.data.devices)) {
-      if ((lastSeen.get(d.householdId) ?? "") < d.lastSeenAt) lastSeen.set(d.householdId, d.lastSeenAt);
-    }
-    const stale = Object.entries(this.data.households)
-      .filter(([id, h]) => (lastSeen.get(id) ?? h.createdAt) < cutoff)
-      .map(([id]) => id);
-    for (const id of stale) await this.delete(id);
+    for (const { id } of stale) await this.delete(id);
     return stale.length;
   }
 
   async delete(householdId: string) {
-    delete this.data.households[householdId];
-    for (const [token, d] of Object.entries(this.data.devices)) if (d.householdId === householdId) delete this.data.devices[token];
-    await this.save();
+    // Explicit deletes as well as the cascade, in one transaction, so nothing is left behind
+    await this.db.$transaction([
+      this.db.householdDoc.deleteMany({ where: { householdId } }),
+      this.db.householdDevice.deleteMany({ where: { householdId } }),
+      this.db.household.deleteMany({ where: { id: householdId } }),
+    ]);
+  }
+
+  private async touch(householdId: string, at: Date) {
+    await this.db.household.updateMany({ where: { id: householdId }, data: { updatedAt: at } });
   }
 }

@@ -1,16 +1,13 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { newDb } from "pg-mem";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyticsEvent } from "@/analytics/events";
 import { AnalyticsEventSchema } from "@/analytics/events";
 import { buildReport, buildTimeline } from "@/analytics/report";
-import { FileSink, PostgresSink, type PgPoolLike } from "@/analytics/sinks";
+import { ANALYTICS_TABLES, PrismaSink } from "@/analytics/sinks";
 import { Tracker } from "@/analytics/tracker";
 import { ROOM_EMPTY_MS, ROOM_IDLE_MS, RoomManager } from "@/engine/room-manager";
 import type { GameModule, GameRegistry, RoomCheckpoint } from "@/engine/types";
+import { emptyTables, testPrisma } from "./helpers/db";
 
 /** A three-round toy game that reports its progress. */
 const tapGame: GameModule<{ rounds: number }, { round: number }, { round: number }> = {
@@ -268,31 +265,29 @@ describe("Analytics storage", () => {
       })
     );
 
-  it("writes and reads daily files", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "crg-analytics-"));
-    const tracker = new Tracker(new FileSink(dir));
+  const prisma = testPrisma();
+  beforeEach(() => emptyTables(prisma, ANALYTICS_TABLES));
+  afterAll(() => prisma.$disconnect());
+
+  it("the tracker batches events into Postgres", async () => {
+    const tracker = new Tracker(new PrismaSink(prisma));
     await tracker.sink.init();
     for (const e of sample(3)) tracker.add(e);
     await tracker.flush();
     const back = await tracker.sink.read(new Date("2026-12-01T00:00:00Z"));
     expect(back.map((e) => e.sessionId)).toEqual(["s0", "s1", "s2"]);
-    expect(fs.readdirSync(dir)).toEqual(["2026-12-02.jsonl"]);
-    fs.rmSync(dir, { recursive: true });
   });
 
-  it("writes and reads Postgres (in-memory)", async () => {
-    // pg-mem flags clauses it skips (e.g. CREATE TABLE IF NOT EXISTS on an existing table); real Postgres is fine
-    const db = newDb({ noAstCoverageCheck: true });
-    const { Pool } = db.adapters.createPg();
-    const sink = new PostgresSink(new Pool() as unknown as PgPoolLike);
+  it("writes and reads Postgres", async () => {
+    const sink = new PrismaSink(prisma);
     await sink.init();
-    await sink.init(); // safe to run on every start
     const events = sample(2);
     await sink.write(events);
     await sink.write(events); // the same events twice are stored once
     const back = await sink.read(new Date("2026-12-01T00:00:00Z"));
     expect(back).toHaveLength(2);
     expect(back[1]).toMatchObject({ kind: "game_finished", sessionId: "s1", gameId: "tap", setup: "tv", data: { durationMs: 1000 } });
+    expect(back[1].at).toBe(events[1].at);
 
     // Visit events have no night
     const ping: AnalyticsEvent = { id: randomUUID(), at: "2026-12-02T19:00:00.000Z", kind: "visit_ping", visitId: "visit-1", clientId: "device-1", source: "client", data: { path: "/" } };
@@ -300,5 +295,23 @@ describe("Analytics storage", () => {
     const again = await sink.read(new Date("2026-12-01T00:00:00Z"));
     expect(again.at(-1)).toMatchObject({ kind: "visit_ping", visitId: "visit-1", clientId: "device-1" });
     expect(again.at(-1)?.sessionId).toBeUndefined();
+  });
+
+  it("finds a night, a visit or a device, keeps the most recent when limited, and prunes old events", async () => {
+    const sink = new PrismaSink(prisma);
+    const old: AnalyticsEvent = { id: randomUUID(), at: "2026-11-01T10:00:00.000Z", kind: "visit_ping", visitId: "visit-old", source: "client", data: { deviceId: "device-2" } };
+    await sink.write([...sample(5), old]);
+
+    expect((await sink.read(new Date(0), { filter: { by: "sessionId", value: "s3" } })).map((e) => e.sessionId)).toEqual(["s3"]);
+    expect(await sink.read(new Date(0), { filter: { by: "visitId", value: "visit-old" } })).toHaveLength(1);
+    // Older events carried the device in data.deviceId
+    expect((await sink.read(new Date(0), { filter: { by: "clientId", value: "device-2" } })).map((e) => e.id)).toEqual([old.id]);
+    // The most recent, oldest first
+    expect((await sink.read(new Date(0), { limit: 2 })).map((e) => e.sessionId)).toEqual(["s3", "s4"]);
+    // Since a date
+    expect(await sink.read(new Date("2026-12-01T00:00:00Z"))).toHaveLength(5);
+
+    await sink.prune(new Date("2026-12-01T00:00:00Z"));
+    expect(await sink.read(new Date(0))).toHaveLength(5);
   });
 });

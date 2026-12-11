@@ -1,9 +1,21 @@
-# DigitalOcean App Platform spec: one web service from the Dockerfile + a managed Postgres.
+# DigitalOcean App Platform spec: one web service from the Dockerfile, a migration job, and a
+# Postgres (an App Platform dev database for now).
 # Create with:  doctl apps create --spec .do/app.yaml
 # Update with:  doctl apps update <app-id> --spec .do/app.yaml
 # Then set ADMIN_KEY in the console (App → Settings → web → Environment Variables).
 name: common-room-games
 region: lon
+# App-level, so both the web service and the migrate job get them
+envs:
+  # Families, progress and analytics all live in this database
+  - key: DATABASE_URL
+    scope: RUN_TIME
+    value: ${db.DATABASE_URL}
+  # The database's own CA, so the connection is encrypted AND the server is verified.
+  # Ignored (with a warning in the logs) if App Platform doesn't fill it in for the database
+  - key: DATABASE_CA_CERT
+    scope: RUN_TIME
+    value: ${db.CA_CERT}
 services:
   - name: web
     dockerfile_path: Dockerfile
@@ -26,14 +38,6 @@ services:
         value: production
       - key: PORT
         value: "3000"
-      # Families, progress and analytics all live in this database
-      - key: DATABASE_URL
-        scope: RUN_TIME
-        value: ${db.DATABASE_URL}
-      # The database's own CA, so the connection is encrypted AND the server is verified
-      - key: DATABASE_CA_CERT
-        scope: RUN_TIME
-        value: ${db.CA_CERT}
       # Opens /admin. Set the value in the console; never commit it
       - key: ADMIN_KEY
         scope: RUN_TIME
@@ -55,6 +59,21 @@ services:
       - key: HOUSEHOLD_RETENTION_DAYS
         scope: RUN_TIME
         value: "548"
+jobs:
+  # Applies new database migrations (prisma/migrations) before each deployment, and exits with an
+  # error if one fails, which should stop that deployment (check this job's logs if a deploy
+  # fails). Same image as the web service.
+  - name: migrate
+    kind: PRE_DEPLOY
+    dockerfile_path: Dockerfile
+    github:
+      repo: dinyangetoh/commonroom-games
+      branch: main
+      deploy_on_push: true
+    run_command: npm run db:deploy
+    instance_count: 1
+    # Billed only while it runs (seconds per deploy)
+    instance_size_slug: apps-s-1vcpu-0.5gb
 databases:
   - name: db
     engine: PG

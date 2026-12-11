@@ -8,6 +8,7 @@ import { gameRegistry } from "./src/games/registry.server";
 import { SUITE_NAME } from "./src/lib/brand";
 import { checkpointToEvent, createTracker, handleAnalyticsRoute } from "./src/analytics/server";
 import { createHouseholdStore, handleHouseholdRoute } from "./src/household/server";
+import { closePrisma } from "./src/server/db";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOSTNAME || "0.0.0.0";
@@ -109,7 +110,9 @@ async function bootstrap() {
     const forceExit = setTimeout(() => process.exit(0), 5000);
     forceExit.unref();
     roomManager.dispose();
+    // Last checkpoints out first, then the database connections
     await tracker.close().catch(() => {});
+    await closePrisma().catch(() => {});
     io.close();
     httpServer.close(() => process.exit(0));
   };

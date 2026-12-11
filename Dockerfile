@@ -1,5 +1,7 @@
 # Single-container deployment: Next.js + Socket.IO in one Node process
 FROM node:22-alpine AS base
+# Prisma's migration engine links against OpenSSL; installing it first lets npm pick the right build
+RUN apk add --no-cache openssl
 WORKDIR /app
 
 FROM base AS deps
@@ -34,6 +36,10 @@ COPY --from=builder /app/src ./src
 COPY --from=builder /app/server.ts ./server.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
+# For the PRE_DEPLOY migration job (npm run db:deploy)
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder /app/scripts/db-deploy.ts ./scripts/db-deploy.ts
 RUN chown -R node:node /app
 USER node
 

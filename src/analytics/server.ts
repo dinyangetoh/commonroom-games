@@ -1,33 +1,24 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
-import path from "node:path";
 import type { RoomCheckpoint } from "@/engine/types";
 import { GAME_CATALOG } from "@/games/catalog";
 import { RateLimiter } from "@/lib/safety";
 import { ClientBatchSchema } from "./events";
 import { buildReport, buildTimeline } from "./report";
-import { getPool } from "@/server/db";
-import { FileSink, PostgresSink, type AnalyticsSink, type PgPoolLike } from "./sinks";
+import { getPrisma, type PrismaClient } from "@/server/db";
+import { PrismaSink } from "./sinks";
 import { Tracker } from "./tracker";
 
 /**
- * Analytics storage from the environment:
- * - DATABASE_URL set → Postgres (e.g. DigitalOcean Managed PostgreSQL, Neon, Supabase)
- * - otherwise → daily JSON-lines files in ANALYTICS_DIR (default data/analytics)
+ * Analytics in Postgres. There is no other storage: if the database can't be reached or isn't
+ * migrated, this throws and the server doesn't start.
  */
-export async function createTracker(env = process.env, pool: PgPoolLike | null = getPool(env)): Promise<Tracker> {
-  let sink: AnalyticsSink = pool
-    ? new PostgresSink(pool)
-    : new FileSink(env.ANALYTICS_DIR ?? path.join(process.cwd(), "data", "analytics"));
+export async function createTracker(prisma: PrismaClient = getPrisma()): Promise<Tracker> {
+  const sink = new PrismaSink(prisma);
   try {
     await sink.init();
   } catch (err) {
-    if (pool && env.NODE_ENV === "production") {
-      throw new Error(`[analytics] couldn't initialize Postgres storage: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    console.error(`[analytics] couldn't set up ${sink.name} storage; falling back to files`, err instanceof Error ? err.message : err);
-    sink = new FileSink(path.join(process.cwd(), "data", "analytics"));
-    await sink.init();
+    throw new Error(`[analytics] ${err instanceof Error ? err.message : String(err)}`);
   }
   const tracker = new Tracker(sink);
   tracker.start();
