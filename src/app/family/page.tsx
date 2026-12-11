@@ -61,17 +61,19 @@ export default function FamilyPage() {
   const needsCode = signedOut || outdated || (savedOnline && status.household!.hasRecoveryCode && !code);
 
   return (
-    <ScreenShell width="narrow" backHref="/">
-      <h1 className="mb-1 font-display text-[30px] font-extrabold leading-tight">Your family</h1>
-      <p className="mb-5 text-muted">
-        Pictures, ages, stars and streaks are saved online. <strong className="text-ink">Names stay on your devices</strong>: we only keep
-        them locked with your family code, which we never see.{" "}
-        <Link href="/privacy" className="font-bold text-ink underline">
-          Privacy
-        </Link>
-      </p>
+    <ScreenShell width="wide" backHref="/">
+      <div className="mb-6 max-w-3xl">
+        <h1 className="mb-1 font-display text-[30px] font-extrabold leading-tight sm:text-[36px]">Your family</h1>
+        <p className="text-muted sm:text-base">
+          Pictures, ages, stars and streaks are saved online. <strong className="text-ink">Names stay on your devices</strong>: we only keep
+          them locked with your family code, which we never see.{" "}
+          <Link href="/privacy" className="font-bold text-ink underline">
+            Privacy
+          </Link>
+        </p>
+      </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="mb-5 flex flex-col gap-3">
         {needsCode && (
           <p role="alert" className="rounded-2xl bg-badge-gold px-4 py-3 font-bold text-badge-gold-ink">
             {signedOut
@@ -81,6 +83,15 @@ export default function FamilyPage() {
                 : "Enter your family code below to bring names over from your other devices."}
           </p>
         )}
+        {message && (
+          <p role="status" className={`rounded-2xl px-4 py-3 font-bold ${message.kind === "ok" ? "bg-badge-green text-badge-green-ink" : "bg-a-ws/12 text-a-ws"}`}>
+            {message.text}
+          </p>
+        )}
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+        <div className="flex flex-col gap-5">
 
         <section className={card} aria-label="Saved">
           <div className="flex items-center gap-2 font-display text-lg font-bold">
@@ -102,7 +113,7 @@ export default function FamilyPage() {
               ? "Everything is kept on this device and saved online when it reconnects."
               : savedOnline
                 ? `Saved since ${new Date(status.household!.createdAt).toLocaleDateString()}. Changes on any of your devices are saved here too.`
-                : "Add someone on Start a game night, or play solo, and it's saved automatically. No sign-up."}
+                : "Add someone when you start playing, or play solo, and it's saved automatically. No sign-up."}
           </p>
           {members.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="Family">
@@ -182,7 +193,9 @@ export default function FamilyPage() {
             </p>
           )}
         </section>
+        </div>
 
+        <div className="flex flex-col gap-5">
         {secure && (
           <section className={card} aria-label="Use a code">
             <div className="flex items-center gap-2 font-display text-lg font-bold">
@@ -217,12 +230,6 @@ export default function FamilyPage() {
               </button>
             </form>
           </section>
-        )}
-
-        {message && (
-          <p role="status" className={`rounded-2xl px-4 py-3 font-bold ${message.kind === "ok" ? "bg-badge-green text-badge-green-ink" : "bg-a-ws/12 text-a-ws"}`}>
-            {message.text}
-          </p>
         )}
 
         <section className={card} aria-label="What we keep">
@@ -270,6 +277,7 @@ export default function FamilyPage() {
             )}
           </section>
         )}
+        </div>
       </div>
     </ScreenShell>
   );

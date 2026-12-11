@@ -14,6 +14,34 @@ export const AGE_ORDER: Record<AgeGroup, number> = { little: 0, junior: 1, teen:
 
 /** Where the family is playing (brief §3.2). "local" is one device passed round. */
 export type SetupType = "local" | "phones" | "tv" | "remote";
+export type RoomSetting = "indoor" | "outdoor" | "other";
+export type RoomType = "living-room" | "kitchen" | "classroom" | "hangout" | "coffee-shop" | "outdoors" | "other";
+
+export interface RoomTypeInfo {
+  id: RoomType;
+  label: string;
+  /** Natural phrase used in room greetings ("Join the Living Room!") */
+  placeName: string;
+  icon: string;
+  setting: RoomSetting;
+}
+
+export const ROOM_TYPES: readonly RoomTypeInfo[] = [
+  { id: "living-room", label: "Living room", placeName: "the Living Room", icon: "🛋️", setting: "indoor" },
+  { id: "kitchen", label: "Kitchen", placeName: "the Kitchen", icon: "🍽️", setting: "indoor" },
+  { id: "classroom", label: "Classroom", placeName: "the Classroom", icon: "🏫", setting: "indoor" },
+  { id: "hangout", label: "Hangout", placeName: "the Hangout", icon: "🎉", setting: "indoor" },
+  { id: "coffee-shop", label: "Coffee shop", placeName: "the Coffee Shop", icon: "☕", setting: "outdoor" },
+  { id: "outdoors", label: "Outdoors", placeName: "the Great Outdoors", icon: "🌳", setting: "outdoor" },
+  { id: "other", label: "Other", placeName: "the Common Room", icon: "✨", setting: "other" },
+] as const;
+
+export const ROOM_TYPE_IDS = ["living-room", "kitchen", "classroom", "hangout", "coffee-shop", "outdoors", "other"] as const;
+
+export function getRoomTypeInfo(id?: string | null): RoomTypeInfo | undefined {
+  return ROOM_TYPES.find((r) => r.id === id);
+}
+
 export type Preset = "easy" | "normal" | "hard";
 export type PresetChoice = Preset | "custom";
 /** "solo" = everyone for themselves. Teams arrive with a later phase. */
@@ -234,6 +262,8 @@ export interface RoomSnapshot<TConfig = unknown, TView = unknown> {
   /** Phones and TV: the short pause after a go, before the next player's clock starts */
   interludeUntil: number | null;
   setupType: SetupType;
+  /** Optional room context chosen on setup (Living room, Kitchen, Classroom…) */
+  roomType?: RoomType;
   /** The game being played, or the one that will start next */
   gameId: string;
   config: TConfig;

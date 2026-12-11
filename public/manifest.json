@@ -21,8 +21,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Start a game night",
-      "short_name": "Game night",
+      "name": "Start playing",
+      "short_name": "Play",
       "url": "/host?source=shortcut",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },

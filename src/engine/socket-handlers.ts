@@ -109,11 +109,11 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
         ack?.({ ok: false, error: "Invalid room settings." });
         return;
       }
-      const { playlist, hostName, avatar, ageGroup, difficulty, setupType, scoring, configs, sessionId, clientId, lateJoiners } = parsed.data;
+      const { playlist, hostName, avatar, ageGroup, difficulty, setupType, roomType, scoring, configs, sessionId, clientId, lateJoiners } = parsed.data;
 
       let roomCodeRef = "";
       const created = manager.createRoom(
-        { playlist, difficulty, setupType, scoring, configs, sessionId, clientId, lateJoiners },
+        { playlist, difficulty, setupType, roomType, scoring, configs, sessionId, clientId, lateJoiners },
         callbacksFor(io, () => roomCodeRef)
       );
       if (!created.ok) {
@@ -164,6 +164,7 @@ export function attachSocketHandlers(io: Server, manager: RoomManager) {
           playlist: parsed.data.playlist,
           difficulty: "easy",
           setupType: "tv",
+          roomType: parsed.data.roomType,
           sessionId: parsed.data.sessionId,
           clientId: parsed.data.clientId,
           lateJoiners: parsed.data.lateJoiners,

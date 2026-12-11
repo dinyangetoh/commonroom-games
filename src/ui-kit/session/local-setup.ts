@@ -1,12 +1,13 @@
-import type { AgeGroup, Preset, ScoringStyle } from "@/engine/types";
+import type { AgeGroup, Preset, RoomType, ScoringStyle } from "@/engine/types";
 
-/** What the Start screen hands to the one-device game night. */
+/** What the Start screen hands to the one-device game session. */
 export interface LocalSetup {
   players: Array<{ name: string; avatar: string; ageGroup: AgeGroup }>;
   playlist: string[];
   difficulty: Preset;
   scoring: ScoringStyle;
-  /** Analytics: the night's id from the setup screen, and this device's anonymous id */
+  roomType?: RoomType;
+  /** Analytics: the session's id from the setup screen, and this device's anonymous id */
   sessionId?: string;
   clientId?: string;
 }

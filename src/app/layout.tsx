@@ -19,14 +19,47 @@ const andika = Andika({
   display: "swap",
 });
 
+const siteUrl = (() => {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return undefined;
+  try {
+    return new URL(raw);
+  } catch {
+    return undefined;
+  }
+})();
+
+const description = `${SUITE_TAGLINE} Play on one phone, everyone's phones, or a TV. No app to download and no sign-up.`;
+
 export const metadata: Metadata = {
+  ...(siteUrl ? { metadataBase: siteUrl } : {}),
   title: {
     default: SUITE_NAME,
     template: `%s · ${SUITE_NAME}`,
   },
-  description: `${SUITE_TAGLINE} Play on one phone, everyone's phones, or a TV.`,
+  description,
   manifest: "/manifest.json",
   applicationName: SUITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SUITE_NAME,
+    title: SUITE_NAME,
+    description,
+    images: [
+      {
+        url: "/brand/home-hero.webp",
+        width: 1400,
+        height: 850,
+        alt: "A family laughing together on the sofa playing Common Room Games on the TV",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SUITE_NAME,
+    description,
+    images: ["/brand/home-hero.webp"],
+  },
   // iPhone/iPad "Add to Home Screen": opens full screen with its own name and icon
   appleWebApp: { capable: true, title: SUITE_SHORT_NAME, statusBarStyle: "default" },
   formatDetection: { telephone: false },

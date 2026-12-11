@@ -38,7 +38,7 @@ export default function SoloHubPage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 space-y-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 md:px-8 space-y-8">
         {/* Header & Personal Stats */}
         <div className="rounded-[2rem] border border-track bg-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-1">

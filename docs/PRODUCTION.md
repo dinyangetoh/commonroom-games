@@ -68,7 +68,8 @@ There's no sign-up. The first time a device has something worth saving, the serv
    - `DATABASE_CA_CERT`: the database's CA certificate, so the app checks it is talking to the real database (`${db.CA_CERT}` on App Platform). For Neon or Supabase use `DATABASE_SSL_STRICT=true` instead.
    - `ADMIN_KEY`: a long random string; it opens `/admin`. Without it, `/admin` is locked in production.
    - `NODE_ENV=production`, `PORT=3000`.
-4. **Domain and HTTPS:** add your domain in App Platform; certificates are automatic. WebSockets work over the same HTTPS address.
+   - `NEXT_PUBLIC_SITE_URL`: the public address (`https://commonroom.games`), set as a literal in the spec. It's baked into the pages when the image is built (sitemap, link previews), and App Platform doesn't give `${APP_URL}` to a Dockerfile build, so it can't come from there. The Dockerfile declares it with `ARG` so the build sees it; any new `NEXT_PUBLIC_*` variable needs an `ARG` line too. Changing it needs a rebuild, not just a restart.
+4. **Domain and HTTPS:** add `commonroom.games` in App Platform (Settings → Domains) and point its DNS there; certificates are automatic. WebSockets work over the same HTTPS address.
 5. **Health check:** `/api/health` (already in the spec).
 6. **Deploy when it's quiet.** Each deploy restarts the server and ends live game nights. Phones show "Reconnecting…" and families have to start a new room.
 7. **HTTPS is required for "Add to home screen"** and the offline copy (service worker). App Platform gives you HTTPS automatically.

@@ -12,10 +12,11 @@ import { DeviceGroups } from "./DeviceGroups";
 import { GameIntro } from "./GameIntro";
 import { RoomCodeTiles } from "./RoomCodeTiles";
 import { TurnResult } from "./TurnResult";
-import type { RoomSnapshot } from "@/engine/types";
+import { getRoomTypeInfo, type RoomSnapshot } from "@/engine/types";
+import { useSessionCopy } from "@/lib/day-part";
 
-/** The big screen for a whole game night. Always the night theme; readable from 3 m. */
-export function GameNightTv({ snapshot, banner }: { snapshot: RoomSnapshot; banner: string | null }) {
+/** The big screen for a whole game session. Always the night theme; readable from 3 m. */
+export function SessionTv({ snapshot, banner }: { snapshot: RoomSnapshot; banner: string | null }) {
   switch (snapshot.phase) {
     case "LOBBY":
       return <TvLobby snapshot={snapshot} />;
@@ -83,6 +84,7 @@ function useOrigin() {
 
 function TvLobby({ snapshot }: { snapshot: RoomSnapshot }) {
   const host = useOrigin();
+  const roomInfo = getRoomTypeInfo(snapshot.roomType);
   const next = getCatalogEntry(snapshot.session.playlist[snapshot.session.nextIndex] ?? snapshot.gameId);
   return (
     <div className="grid grid-cols-12 items-start gap-14">
@@ -97,7 +99,9 @@ function TvLobby({ snapshot }: { snapshot: RoomSnapshot }) {
       </div>
       <div className="col-span-7 flex flex-col gap-8">
         <div>
-          <h1 className="font-display text-[80px] font-extrabold leading-none">Join the Common Room!</h1>
+          <h1 className="font-display text-[80px] font-extrabold leading-none">
+            {roomInfo ? `${roomInfo.icon} Join ${roomInfo.placeName}!` : "Join the Common Room!"}
+          </h1>
           <p className="mt-4 text-[32px] text-muted">
             {snapshot.players.length === 0
               ? "Waiting for the first phone: whoever joins first is the host and starts the games."
@@ -129,6 +133,7 @@ function TvUpNext({ game }: { game: NonNullable<ReturnType<typeof getCatalogEntr
 }
 
 function TvBetween({ snapshot }: { snapshot: RoomSnapshot }) {
+  const copy = useSessionCopy();
   const { session } = snapshot;
   const last = session.games.at(-1);
   const lastGame = last ? getCatalogEntry(last.gameId) : undefined;
@@ -142,7 +147,7 @@ function TvBetween({ snapshot }: { snapshot: RoomSnapshot }) {
         <p className="text-[30px] font-bold uppercase tracking-widest text-muted">
           After game {session.games.length} of {total}
         </p>
-        <h1 className="font-display text-[96px] font-extrabold leading-none">Tonight&apos;s Champions</h1>
+        <h1 className="font-display text-[96px] font-extrabold leading-none">{copy.champions}</h1>
         <ChampionsBoard points={session.points} players={snapshot.players} lastGame={last?.points} variant="tv" />
         {helpers.length > 0 && (
           <p className="text-[26px] text-muted">
@@ -163,14 +168,15 @@ function TvBetween({ snapshot }: { snapshot: RoomSnapshot }) {
 }
 
 function TvSessionEnd({ snapshot }: { snapshot: RoomSnapshot }) {
+  const copy = useSessionCopy();
   const games = snapshot.session.games.length;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-10 text-center animate-pop">
       <div>
         <p className="text-[30px] font-bold uppercase tracking-widest text-muted">
-          Game night over · {games} {games === 1 ? "game" : "games"}
+          {copy.overLabel} · {games} {games === 1 ? "game" : "games"}
         </p>
-        <h1 className="font-display text-[110px] font-extrabold leading-none">Tonight&apos;s Champions</h1>
+        <h1 className="font-display text-[110px] font-extrabold leading-none">{copy.champions}</h1>
       </div>
       <div className="text-left">
         <ChampionsBoard points={snapshot.session.points} players={snapshot.players} variant="tv" />

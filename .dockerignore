@@ -3,8 +3,11 @@ node_modules
 .next-*
 .git
 data/analytics
+data/households.json*
+public/word-data
 docs
 tests
 *.log
+*.tsbuildinfo
 .env
 .env.local

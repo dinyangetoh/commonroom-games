@@ -4,14 +4,15 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 
 /**
- * Page frame for phone, tablet and laptop. "narrow" suits forms (join, code entry),
- * "medium" the setup steps, "wide" the game screens, which lay out in columns on
- * bigger screens.
+ * Page frame for phone, tablet and laptop.
+ * The outer header and page container always share the suite's standard `max-w-5xl` laptop width
+ * so the logo, theme toggle, and margins never jump when navigating between pages.
+ * "narrow" centers compact single-column forms (join, 404, error) inside that frame.
  */
-const WIDTHS = {
-  narrow: "max-w-md",
-  medium: "max-w-3xl",
-  wide: "max-w-6xl",
+const INNER_WIDTHS = {
+  narrow: "mx-auto max-w-lg",
+  medium: "w-full",
+  wide: "w-full",
 } as const;
 
 export function ScreenShell({
@@ -26,13 +27,13 @@ export function ScreenShell({
   code?: string;
   backHref?: string;
   backLabel?: string;
-  width?: keyof typeof WIDTHS;
+  width?: keyof typeof INNER_WIDTHS;
   banner?: React.ReactNode;
 }) {
-  const max = WIDTHS[width];
+  const inner = INNER_WIDTHS[width];
   return (
     <div className="min-h-screen">
-      <header className={`mx-auto flex items-center justify-between gap-3 px-5 pt-3 md:px-8 md:pt-5 ${max}`}>
+      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 pt-4 md:px-8 md:pt-5">
         <Link href="/" aria-label="Home" className="min-w-0">
           <Wordmark />
         </Link>
@@ -46,13 +47,13 @@ export function ScreenShell({
         </div>
       </header>
       {banner}
-      <main className={`mx-auto px-5 pb-16 pt-4 md:px-8 md:pt-6 ${max}`}>
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-4 md:px-8 md:pt-6">
         {backHref && (
           <Link href={backHref} className="-mt-1 mb-2 inline-flex min-h-11 items-center gap-1 font-bold">
             <ChevronLeft className="h-5 w-5" /> {backLabel}
           </Link>
         )}
-        {children}
+        <div className={inner}>{children}</div>
       </main>
     </div>
   );

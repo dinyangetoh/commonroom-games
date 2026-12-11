@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameEventLike, PresetChoice, RoomSnapshot } from "@/engine/types";
 import { getClientId } from "@/lib/analytics-client";
 import { getSocket } from "@/lib/socket-client";
-import { useGameNightPresence } from "./useGameNightPresence";
+import { useSessionPresence } from "./useSessionPresence";
 import { getDeviceToken, setDeviceToken } from "@/lib/storage";
 import type { PlayerDraft } from "../PlayerForm";
 import type { RoomClient, RoomControls } from "./room-client";
@@ -164,7 +164,7 @@ export function useOnlineRoom(code: string) {
     };
   }, [feedback.setError]);
 
-  useGameNightPresence(status === "joined" ? snapshot?.sessionId ?? null : null);
+  useSessionPresence(status === "joined" ? snapshot?.sessionId ?? null : null);
 
   const client: RoomClient | null = useMemo(() => {
     if (!snapshot || status !== "joined") return null;
@@ -222,7 +222,7 @@ export function useTvRoom(code: string) {
     };
   }, [code, feedback.onEvents, feedback.onReaction]);
 
-  useGameNightPresence(snapshot?.sessionId ?? null);
+  useSessionPresence(snapshot?.sessionId ?? null);
 
   return { snapshot, error, banner: feedback.banner, reactions: feedback.reactions };
 }

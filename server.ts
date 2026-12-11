@@ -42,6 +42,21 @@ async function bootstrap() {
   const roomManager = new RoomManager(gameRegistry, checkpointToEvent(tracker));
 
   const httpServer = http.createServer(async (req, res) => {
+    // One bad request must never take the process (and every live room) down with it
+    try {
+      await route(req, res);
+    } catch (err) {
+      console.error("[http]", req.method, req.url?.split("?")[0], err instanceof Error ? err.stack ?? err.message : err);
+      if (!res.headersSent) {
+        res.writeHead(500, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+        res.end(JSON.stringify({ ok: false }));
+      } else {
+        res.destroy();
+      }
+    }
+  });
+
+  const route = async (req: http.IncomingMessage, res: http.ServerResponse) => {
     if (req.url?.startsWith("/api/events") || req.url?.startsWith("/api/admin/")) {
       if (await handleAnalyticsRoute(req, res, tracker)) return;
     }
@@ -61,13 +76,22 @@ async function bootstrap() {
       );
       return;
     }
-    handle(req, res);
-  });
+    await handle(req, res);
+  };
+
+  const configuredOrigins = (process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_SITE_URL || "")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  if (!dev && configuredOrigins.length === 0) {
+    console.warn("[socket.io] Set APP_ORIGIN (or NEXT_PUBLIC_SITE_URL) in production to restrict WebSocket CORS origins.");
+  }
 
   const io = new SocketIOServer(httpServer, {
     path: "/socket.io",
+    maxHttpBufferSize: 128 * 1024,
     cors: {
-      origin: "*",
+      origin: configuredOrigins.length > 0 ? configuredOrigins : "*",
       methods: ["GET", "POST"],
     },
   });
@@ -78,7 +102,12 @@ async function bootstrap() {
     console.log(`> ${SUITE_NAME} ready on http://localhost:${port} (${dev ? "dev" : "prod"})`);
   });
 
+  let shuttingDown = false;
   const shutdown = async () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    const forceExit = setTimeout(() => process.exit(0), 5000);
+    forceExit.unref();
     roomManager.dispose();
     await tracker.close().catch(() => {});
     io.close();
@@ -88,6 +117,11 @@ async function bootstrap() {
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 }
+
+// A promise that fails with nobody listening shouldn't end every live game night: log it and carry on
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason instanceof Error ? reason.stack ?? reason.message : reason);
+});
 
 bootstrap().catch((err) => {
   console.error(`Failed to start the ${SUITE_NAME} server:`, err);

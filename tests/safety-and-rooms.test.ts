@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getDayPart } from "@/lib/day-part";
 import { generateRoomCode, isBlockedText, RateLimiter, sanitizeNickname } from "@/lib/safety";
 import { Room } from "@/engine/room";
 import { RoomManager } from "@/engine/room-manager";
@@ -34,6 +35,27 @@ describe("Safety module", () => {
     expect(limiter.allow("s1", 300)).toBe(true);
     expect(limiter.allow("s1", 400)).toBe(false);
     expect(limiter.allow("s1", 1200)).toBe(true);
+  });
+
+  it("picks daytime vs evening copy by local hour", () => {
+    expect(getDayPart(new Date(2026, 11, 4, 10, 0))).toBe("day");
+    expect(getDayPart(new Date(2026, 11, 4, 17, 59))).toBe("day");
+    expect(getDayPart(new Date(2026, 11, 4, 18, 0))).toBe("evening");
+    expect(getDayPart(new Date(2026, 11, 4, 2, 0))).toBe("evening");
+    expect(getDayPart(new Date(2026, 11, 4, 5, 0))).toBe("day");
+  });
+
+  it("caps active rooms to protect server memory and records roomType on snapshots", () => {
+    const manager = new RoomManager(gameRegistry, undefined, 2);
+    const cb = { onStateChange: () => {}, onGameEvents: () => {}, onReaction: () => {} };
+    const r1 = manager.createRoom({ playlist: ["odd-one-out"], difficulty: "easy", setupType: "phones", roomType: "coffee-shop" }, cb);
+    const r2 = manager.createRoom({ playlist: ["odd-one-out"], difficulty: "easy", setupType: "phones" }, cb);
+    const r3 = manager.createRoom({ playlist: ["odd-one-out"], difficulty: "easy", setupType: "phones" }, cb);
+    expect(r1.ok).toBe(true);
+    expect(r2.ok).toBe(true);
+    expect(r3.ok).toBe(false);
+    if (r1.ok) expect(r1.room.toSnapshot().roomType).toBe("coffee-shop");
+    manager.dispose();
   });
 });
 

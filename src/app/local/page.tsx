@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSessionCopy } from "@/lib/day-part";
 import { ScreenShell } from "@/ui-kit/ScreenShell";
 import { AddPlayerSheet } from "@/ui-kit/session/AddPlayerSheet";
-import { GameNightPhone } from "@/ui-kit/session/GameNightPhone";
+import { SessionPhone } from "@/ui-kit/session/SessionPhone";
 import { loadLocalSetup, type LocalSetup } from "@/ui-kit/session/local-setup";
 import { useLocalRoom } from "@/ui-kit/session/useLocalRoom";
 
 /** A game night on one phone or tablet, passed round the room. */
-export default function LocalGameNightPage() {
+export default function LocalSessionPage() {
+  const copy = useSessionCopy();
   const [setup, setSetup] = useState<LocalSetup | null | undefined>(undefined);
   useEffect(() => setSetup(loadLocalSetup()), []);
   const { client, createError, loading, addPlayer } = useLocalRoom(setup ?? null);
@@ -32,7 +34,7 @@ export default function LocalGameNightPage() {
           <h1 className="font-display text-3xl font-extrabold">Who&apos;s playing?</h1>
           <p className="text-muted">{createError ?? "Pick the players and games first."}</p>
           <Link href="/host?setup=local" className="sb-button min-h-[56px] bg-a-ws px-6 text-lg text-on-accent">
-            Set up a game night
+            {copy.setupCta}
           </Link>
         </div>
       </ScreenShell>
@@ -50,7 +52,7 @@ export default function LocalGameNightPage() {
   const canAdd = ["LOBBY", "BETWEEN_GAMES"].includes(client.snapshot.phase);
   return (
     <ScreenShell width="wide">
-      <GameNightPhone client={client} onAddPlayer={canAdd ? () => setAdding(true) : undefined} />
+      <SessionPhone client={client} onAddPlayer={canAdd ? () => setAdding(true) : undefined} />
       {loading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/80">
           <p className="font-display text-2xl font-bold">Loading the words…</p>

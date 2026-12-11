@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { ROOM_TYPE_IDS } from "./types";
 
 /** Fixed reaction set: no free text between players. */
 export const REACTION_EMOJIS = ["👏", "🔥", "😂", "🤯", "🎉", "💡"] as const;
 
 export const AgeGroupSchema = z.enum(["little", "junior", "teen", "adult", "pro"]);
+export const RoomTypeSchema = z.enum(ROOM_TYPE_IDS);
 const PresetSchema = z.enum(["easy", "normal", "hard"]);
 
 const GameIdSchema = z.string().min(1).max(40);
@@ -16,6 +18,7 @@ export const RoomCreateSchema = z.object({
   ageGroup: AgeGroupSchema.default("adult"),
   difficulty: PresetSchema.default("normal"),
   setupType: z.enum(["phones", "tv", "remote"]).default("phones"),
+  roomType: RoomTypeSchema.optional(),
   scoring: z.enum(["solo", "coop"]).default("solo"),
   /** Let new phones join after the games have started */
   lateJoiners: z.boolean().default(false),
@@ -29,6 +32,7 @@ export const RoomCreateSchema = z.object({
 /** A night started on the TV: tonight's games (the first phone to join can change them) */
 export const ScreenRoomSchema = z.object({
   playlist: z.array(GameIdSchema).min(1).max(12),
+  roomType: RoomTypeSchema.optional(),
   lateJoiners: z.boolean().default(false),
   sessionId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
   clientId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),

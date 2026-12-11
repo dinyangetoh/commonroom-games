@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Lock, Play, Unlock, UserPlus } from "lucide-react";
-import { AGE_ORDER } from "@/engine/types";
+import { BookOpen, ChevronDown, Lock, Play, Unlock, UserPlus } from "lucide-react";
+import { AGE_ORDER, getRoomTypeInfo } from "@/engine/types";
 import { getCatalogEntry, READY_GAMES, type GameCatalogEntry } from "@/games/catalog";
 import { GAME_UI } from "@/games/ui";
 import { ROOM_NAME } from "@/lib/brand";
+import { useSessionCopy } from "@/lib/day-part";
 import { Avatar } from "../Avatar";
+import { InstallApp } from "../InstallApp";
 import { accentFill } from "../tokens";
 import { AwardsList } from "./AwardsList";
 import { ChampionsBoard } from "./ChampionsBoard";
@@ -20,8 +22,8 @@ import { ReactionBar } from "./ReactionBar";
 import { TurnResult } from "./TurnResult";
 import type { RoomClient } from "./room-client";
 
-/** The phone side of a game night: every phase, for the host and for everyone else. */
-export function GameNightPhone({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () => void }) {
+/** The phone side of a game session: every phase, for the host and for everyone else. */
+export function SessionPhone({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () => void }) {
   // In a game the error sits by the input; elsewhere it gets its own banner
   const showError = client.error && client.snapshot.phase !== "PLAYING";
   return (
@@ -72,14 +74,22 @@ function upNext(client: RoomClient): GameCatalogEntry | undefined {
 function GameCard({ game, note }: { game: GameCatalogEntry; note?: string }) {
   return (
     <div className="sb-card flex items-center gap-3 p-3">
-      <span className={`sb-tile flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${accentFill[game.accent]}`}>
+      <span className={`sb-tile flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl ${accentFill[game.accent]}`}>
         {game.icon}
       </span>
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         <span className="block text-xs font-bold uppercase tracking-wider text-muted">Up next</span>
         <span className="block font-display text-xl font-bold">{game.title}</span>
         <span className="block text-sm text-muted">{note ?? `~${game.minutes} min · ${game.ageLabel}`}</span>
       </span>
+      <a
+        href={`/games/${game.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border-2 border-line/30 bg-card px-3 text-xs font-bold text-ink hover:border-line"
+      >
+        <BookOpen className="h-3.5 w-3.5" /> Rules
+      </a>
     </div>
   );
 }
@@ -151,7 +161,9 @@ function LateJoiners({ client }: { client: RoomClient }) {
 }
 
 function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () => void }) {
-  const { snapshot, controls, isHost, myDeviceId, local } = client;
+  const { snapshot, controls, isHost, local } = client;
+  const copy = useSessionCopy();
+  const roomInfo = getRoomTypeInfo(snapshot.roomType);
   const host = snapshot.players.find((p) => p.isHost);
   const mine = snapshot.players.filter((p) => client.myPlayerIds.includes(p.id));
   const next = upNext(client);
@@ -186,8 +198,13 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
     <section className="grid gap-6 lg:grid-cols-2 lg:gap-10">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-bold uppercase tracking-wider text-muted">{local ? "Ready to play" : "You're hosting"}</p>
+            {roomInfo && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-line/30 bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
+                <span aria-hidden>{roomInfo.icon}</span> {roomInfo.label}
+              </span>
+            )}
           </div>
           {!local && (
             <button
@@ -208,9 +225,9 @@ function Lobby({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () =
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
-        {next && <GameCard game={next} note={`${snapshot.session.playlist.length} ${snapshot.session.playlist.length === 1 ? "game" : "games"} tonight`} />}
+        {next && <GameCard game={next} note={`${snapshot.session.playlist.length} ${snapshot.session.playlist.length === 1 ? "game" : "games"} ${copy.when}`} />}
         <details className="sb-card p-3">
-          <summary className="min-h-11 cursor-pointer content-center font-display text-lg font-bold">Change tonight&apos;s games</summary>
+          <summary className="min-h-11 cursor-pointer content-center font-display text-lg font-bold">{copy.changeGames}</summary>
           <div className="mt-3">
             <PlaylistEditor playlist={snapshot.session.playlist} fromIndex={snapshot.session.nextIndex} onChange={controls.setPlaylist} />
           </div>
@@ -316,6 +333,7 @@ function Playing({ client }: { client: RoomClient }) {
 
 function MyPoints({ client }: { client: RoomClient }) {
   const { snapshot } = client;
+  const copy = useSessionCopy();
   const last = snapshot.session.games.at(-1);
   const mine = snapshot.players.filter((p) => client.myPlayerIds.includes(p.id));
   if (!last || mine.length === 0) return null;
@@ -326,7 +344,7 @@ function MyPoints({ client }: { client: RoomClient }) {
         return (
           <span key={p.id} className="inline-flex items-center gap-2 rounded-full border-2 border-line bg-card px-3 py-1.5 font-bold">
             <Avatar avatar={p.avatar} colorKey={p.id} size={28} />
-            {p.name}: {pts === undefined ? "helped (no points)" : `+${pts} tonight`}
+            {p.name}: {pts === undefined ? "helped (no points)" : `+${pts} ${copy.when}`}
           </span>
         );
       })}
@@ -336,6 +354,7 @@ function MyPoints({ client }: { client: RoomClient }) {
 
 function GameOver({ client }: { client: RoomClient }) {
   const { snapshot, isHost, controls } = client;
+  const copy = useSessionCopy();
   const ui = GAME_UI[snapshot.gameId];
   return (
     <section className="grid gap-6 animate-pop lg:grid-cols-[3fr_2fr] lg:gap-10">
@@ -350,7 +369,7 @@ function GameOver({ client }: { client: RoomClient }) {
         )}
         {isHost ? (
           <button type="button" onClick={controls.champions} className="sb-button min-h-[66px] w-full bg-a-ws text-[22px] text-on-accent">
-            See Tonight&apos;s Champions
+            See {copy.champions}
           </button>
         ) : (
           <p className="text-center font-bold text-muted">Waiting for the host…</p>
@@ -409,6 +428,7 @@ function WhoAnswers({ client }: { client: RoomClient }) {
 
 function Between({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: () => void }) {
   const { snapshot, isHost, controls } = client;
+  const copy = useSessionCopy();
   const [picking, setPicking] = useState(false);
   const last = snapshot.session.games.at(-1);
   const lastGame = last ? getCatalogEntry(last.gameId) : undefined;
@@ -427,7 +447,7 @@ function Between({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: ()
           {leader && snapshot.session.points[leader.id] !== undefined && (
             <p className="text-muted">
               {leader.name} leads with {snapshot.session.points[leader.id]}.
-              {snapshot.setupType === "tv" ? " The TV is showing Tonight's Champions." : ""}
+              {snapshot.setupType === "tv" ? ` The TV is showing ${copy.champions}.` : ""}
             </p>
           )}
         </div>
@@ -497,7 +517,7 @@ function Between({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: ()
             <WhoAnswers client={client} />
             <HostSettings client={client} />
             <button type="button" onClick={controls.endSession} className="min-h-11 font-bold text-a-ws underline">
-              End game night
+              {copy.endCta}
             </button>
           </>
         ) : (
@@ -518,23 +538,25 @@ function Between({ client, onAddPlayer }: { client: RoomClient; onAddPlayer?: ()
 
 function SessionEnd({ client }: { client: RoomClient }) {
   const { snapshot, isHost, controls } = client;
+  const copy = useSessionCopy();
   const games = snapshot.session.games.length;
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-5 text-center animate-pop">
       <div>
         <p className="font-bold uppercase tracking-wider text-muted">
-          Game night over · {games} {games === 1 ? "game" : "games"}
+          {copy.overLabel} · {games} {games === 1 ? "game" : "games"}
         </p>
-        <h1 className="font-display text-[34px] font-extrabold">Tonight&apos;s Champions</h1>
+        <h1 className="font-display text-[34px] font-extrabold">{copy.champions}</h1>
       </div>
       <div className="text-left">
         <ChampionsBoard points={snapshot.session.points} players={snapshot.players} highlightIds={client.myPlayerIds} />
       </div>
       <p className="text-muted">Thanks for playing together!</p>
+      <InstallApp />
       {isHost ? (
         <div className="flex flex-col gap-2.5">
           <button type="button" onClick={controls.newSession} className="sb-button min-h-[66px] bg-a-ws text-[22px] text-on-accent">
-            Play another game night
+            {copy.playAnother}
           </button>
           <Link href="/" className="sb-button min-h-[56px] bg-card text-lg text-ink">
             Back home

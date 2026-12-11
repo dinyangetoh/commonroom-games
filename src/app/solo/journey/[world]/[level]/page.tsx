@@ -149,7 +149,7 @@ export default function JourneyLevelPage({
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 space-y-5">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-6 md:px-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link

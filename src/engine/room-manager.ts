@@ -1,12 +1,14 @@
 import { generateRoomCode } from "@/lib/safety";
 import { validateConfigs } from "./configs";
 import { Room, type RoomCallbacks } from "./room";
-import type { GameRegistry, Preset, ScoringStyle, SetupType } from "./types";
+import type { GameRegistry, Preset, RoomType, ScoringStyle, SetupType } from "./types";
 
 /** A room nobody has done anything in for this long is closed */
 export const ROOM_IDLE_MS = 30 * 60 * 1000;
 /** A room everyone has left (phones closed or gone) is closed after this long */
 export const ROOM_EMPTY_MS = 3 * 60 * 1000;
+/** Maximum concurrent live rooms on one instance (protects the 1 GB container from OOM) */
+export const MAX_ACTIVE_ROOMS = 500;
 
 export class RoomManager {
   private rooms = new Map<string, Room>();
@@ -15,7 +17,8 @@ export class RoomManager {
   constructor(
     private readonly games: GameRegistry,
     /** Every room's checkpoints go here (analytics) */
-    private readonly onCheckpoint?: RoomCallbacks["onCheckpoint"]
+    private readonly onCheckpoint?: RoomCallbacks["onCheckpoint"],
+    private readonly maxRooms = MAX_ACTIVE_ROOMS
   ) {
     this.cleanupInterval = setInterval(() => {
       this.cleanup();
@@ -30,6 +33,7 @@ export class RoomManager {
       playlist: string[];
       difficulty: Preset;
       setupType: SetupType;
+      roomType?: RoomType;
       scoring?: ScoringStyle;
       /** Untrusted per-game overrides from the host, by game id */
       configs?: Record<string, unknown>;
@@ -39,6 +43,12 @@ export class RoomManager {
     },
     callbacks: RoomCallbacks
   ): { ok: true; room: Room } | { ok: false; error: string } {
+    if (this.rooms.size >= this.maxRooms) {
+      this.cleanup();
+      if (this.rooms.size >= this.maxRooms) {
+        return { ok: false, error: "The Common Room is very busy right now. Please try again in a minute." };
+      }
+    }
     const configs = validateConfigs(this.games, params.playlist, params.difficulty, params.configs);
     if (!configs.ok) return configs;
 
@@ -48,6 +58,7 @@ export class RoomManager {
       this.games,
       {
         setupType: params.setupType,
+        roomType: params.roomType,
         difficulty: params.difficulty,
         playlist: params.playlist,
         scoring: params.scoring,

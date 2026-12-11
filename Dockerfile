@@ -6,7 +6,15 @@ FROM base AS deps
 COPY package.json package-lock.json* ./
 RUN npm ci
 
+FROM base AS prod-deps
+COPY package.json package-lock.json* ./
+RUN npm ci --omit=dev
+
 FROM base AS builder
+# NEXT_PUBLIC_* values are baked into the pages at build time. App Platform passes build-time
+# variables to a Dockerfile only as build args, so each one must be declared here.
+ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_PRIVACY_EMAIL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
@@ -14,9 +22,11 @@ RUN npm run build
 FROM base AS runner
 ENV NODE_ENV=production
 ENV PORT=3000
+# Docker sets HOSTNAME to the container id; listen on every interface instead
+ENV HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=builder /app/package.json ./
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/data ./data
@@ -24,6 +34,8 @@ COPY --from=builder /app/src ./src
 COPY --from=builder /app/server.ts ./server.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
+RUN chown -R node:node /app
+USER node
 
 EXPOSE 3000
 CMD ["npm", "run", "start"]

@@ -22,6 +22,9 @@ export async function createTracker(env = process.env, pool: PgPoolLike | null =
   try {
     await sink.init();
   } catch (err) {
+    if (pool && env.NODE_ENV === "production") {
+      throw new Error(`[analytics] couldn't initialize Postgres storage: ${err instanceof Error ? err.message : String(err)}`);
+    }
     console.error(`[analytics] couldn't set up ${sink.name} storage; falling back to files`, err instanceof Error ? err.message : err);
     sink = new FileSink(path.join(process.cwd(), "data", "analytics"));
     await sink.init();
@@ -102,7 +105,7 @@ export async function handleAnalyticsRoute(req: IncomingMessage, res: ServerResp
     const value = by ? url.searchParams.get(by)! : "";
     if (!by || !/^[A-Za-z0-9_-]{6,64}$/.test(value)) return send(400, { ok: false, error: "Pass sessionId, visitId or clientId." }), true;
     const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    const events = (await tracker.sink.read(since)).filter((e) => e[by] === value || (by === "clientId" && e.data.deviceId === value));
+    const events = await tracker.sink.read(since, { filter: { by, value }, limit: 5000 });
     send(200, { ok: true, by, id: value, timeline: buildTimeline(events, titleOf) });
     return true;
   }
@@ -112,8 +115,9 @@ export async function handleAnalyticsRoute(req: IncomingMessage, res: ServerResp
     await tracker.flush();
     const days = Math.min(365, Math.max(1, Number(url.searchParams.get("days")) || 30));
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    const events = await tracker.sink.read(since);
-    send(200, { ok: true, storage: tracker.sink.name, report: buildReport(events, since, Date.now(), titleOf) });
+    const limit = 50_000;
+    const events = await tracker.sink.read(since, { limit });
+    send(200, { ok: true, storage: tracker.sink.name, truncated: events.length >= limit, report: buildReport(events, since, Date.now(), titleOf) });
     return true;
   }
   return false;

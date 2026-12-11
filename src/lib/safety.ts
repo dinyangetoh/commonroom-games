@@ -99,16 +99,22 @@ export function generateRoomCode(existingCodes: Set<string>): string {
   return `K${Date.now().toString(36).slice(-4).toUpperCase().replace(/[^A-Z]/g, "X")}`;
 }
 
-/** Simple sliding-window in-memory rate limiter */
+/** Simple sliding-window in-memory rate limiter with automatic bounded cleanup */
 export class RateLimiter {
   private buckets = new Map<string, number[]>();
+  private lastPruneAt = 0;
 
   constructor(
     private readonly maxEvents: number,
-    private readonly windowMs: number
+    private readonly windowMs: number,
+    private readonly maxBuckets = 2000
   ) {}
 
   allow(key: string, now = Date.now()): boolean {
+    if (this.buckets.size >= this.maxBuckets && now - this.lastPruneAt >= this.windowMs) {
+      this.prune(now);
+      this.lastPruneAt = now;
+    }
     const cutoff = now - this.windowMs;
     const prev = this.buckets.get(key) ?? [];
     const recent = prev.filter((t) => t > cutoff);

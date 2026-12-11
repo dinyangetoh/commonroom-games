@@ -38,6 +38,16 @@ services:
       - key: ADMIN_KEY
         scope: RUN_TIME
         type: SECRET
+      # Public URL for OpenGraph previews, sitemap, share links and Socket.IO CORS.
+      # A literal, not ${APP_URL}: it's baked in at build time, and App Platform only gives
+      # bindable variables like ${APP_URL} to a Dockerfile app at runtime
+      - key: NEXT_PUBLIC_SITE_URL
+        scope: RUN_AND_BUILD_TIME
+        value: https://commonroom.games
+      # Optional privacy contact email shown on /privacy (set in the console)
+      - key: NEXT_PUBLIC_PRIVACY_EMAIL
+        scope: RUN_AND_BUILD_TIME
+        value: ""
       # How long analytics events (~13 months) and unused households (~18 months) are kept
       - key: ANALYTICS_RETENTION_DAYS
         scope: RUN_TIME

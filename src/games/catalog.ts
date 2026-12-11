@@ -58,7 +58,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minAge: "little",
     ageLabel: "4+",
     pattern: "simultaneous",
-    href: "/host?game=odd-one-out",
+    href: "/games/odd-one-out",
     status: "ready",
     minutes: 6,
     howToPlay: {
@@ -80,7 +80,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minAge: "little",
     ageLabel: "4+",
     pattern: "showHideAnswer",
-    href: "/host?game=spot-the-missing",
+    href: "/games/spot-the-missing",
     status: "ready",
     minutes: 5,
     howToPlay: {
@@ -102,7 +102,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minAge: "little",
     ageLabel: "4+",
     pattern: "simultaneous",
-    href: "/host?game=color-hunt",
+    href: "/games/color-hunt",
     status: "ready",
     minutes: 5,
     howToPlay: {
@@ -124,7 +124,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minAge: "little",
     ageLabel: "4+",
     pattern: "createRevealAward",
-    href: "/host?game=finish-the-doodle",
+    href: "/games/finish-the-doodle",
     status: "ready",
     minutes: 6,
     howToPlay: {
