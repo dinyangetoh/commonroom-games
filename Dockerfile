@@ -44,4 +44,6 @@ RUN chown -R node:node /app
 USER node
 
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+# Node directly (not `npm run start`): about 50 MB less memory, and SIGTERM reaches the server so a
+# deploy shuts it down cleanly. The heap cap makes Node clean up well before the 512 MB plan's limit
+CMD ["node", "--max-old-space-size=320", "--import", "tsx", "server.ts"]

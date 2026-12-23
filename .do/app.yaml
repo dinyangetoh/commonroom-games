@@ -27,7 +27,9 @@ services:
     http_port: 3000
     # Live rooms are kept in memory: run exactly ONE instance
     instance_count: 1
-    instance_size_slug: apps-s-1vcpu-1gb
+    # The $5 plan: 512 MB. Measured under load (TV nights plus repeated page loads): about 240 MB
+    # at most. If the app is ever restarted for running out of memory, move up to apps-s-1vcpu-1gb
+    instance_size_slug: apps-s-1vcpu-0.5gb
     health_check:
       http_path: /api/health
       initial_delay_seconds: 20

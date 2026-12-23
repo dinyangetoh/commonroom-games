@@ -60,7 +60,7 @@ There's no sign-up. The first time a device has something worth saving, the serv
 
 | Option | Works as-is? | Notes |
 | --- | --- | --- |
-| **DigitalOcean App Platform** (recommended) | **Yes** | Deploys the Dockerfile, supports WebSockets, health checks, managed Postgres next to it. Spec in `.do/app.yaml`. Roughly $10–12/month for the app (1 GB) plus $15/month for the smallest managed Postgres (1 GB, single node; check current pricing). |
+| **DigitalOcean App Platform** (recommended) | **Yes** | Deploys the Dockerfile, supports WebSockets, health checks, managed Postgres next to it. Spec in `.do/app.yaml`. $5/month for the app (512 MB; the server peaked at about 240 MB under load in testing) plus the migration job's few seconds per deploy. The database is the shared managed cluster (check current pricing). |
 | DigitalOcean Droplet | Yes | A $6–12/month VM running the container with Caddy or nginx in front for HTTPS. Cheapest, but you look after the server. |
 | Fly.io / Render / Railway | Yes | Same container, also WebSocket-friendly. |
 | **Vercel** | **No, not on its own** | Vercel runs Next.js as short-lived serverless functions and can't keep the Socket.IO server (and the rooms in memory) running. To use Vercel you'd either (a) host the pages on Vercel and the realtime server separately (e.g. on DigitalOcean), which means splitting the app and handling cross-origin sockets, or (b) replace Socket.IO with a hosted realtime service (Ably, Pusher, Liveblocks, PartyKit) and move room state out of memory. Both are real work; neither is needed to launch. |

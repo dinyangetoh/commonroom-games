@@ -223,6 +223,37 @@ describe("Household API", () => {
   });
 });
 
+describe("Starting without a database", () => {
+  it("retries, then says why it couldn't connect", async () => {
+    const { assertDatabaseReady, createPrisma } = await import("@/server/db");
+    // Nothing listens on port 1
+    const prisma = createPrisma({ DATABASE_URL: "postgresql://crg:crg@127.0.0.1:1/crg", DATABASE_SSL: "false" });
+    const warn = console.warn;
+    const warnings: string[] = [];
+    console.warn = (msg: string) => void warnings.push(msg);
+    try {
+      await expect(assertDatabaseReady(prisma, HOUSEHOLD_TABLES, { attempts: 2, firstDelayMs: 5 })).rejects.toThrow(
+        // ECONNREFUSED on Linux; P2010 DatabaseNotReachable on macOS
+        /Can't reach the database \((ECONNREFUSED|P2010: DatabaseNotReachable)/,
+      );
+    } finally {
+      console.warn = warn;
+      await prisma.$disconnect();
+    }
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/\((ECONNREFUSED|P2010).*trying again in 0.005s/);
+  });
+
+  it("describes Prisma errors that come with an empty message", async () => {
+    const { describeDbError } = await import("@/server/db");
+    const empty = Object.assign(new Error("\nInvalid `prisma.$queryRaw()` invocation:\n\n\n"), { code: "ECONNREFUSED" });
+    expect(describeDbError(empty)).toBe("ECONNREFUSED");
+    const withCause = new Error("Invalid `prisma.$queryRaw()` invocation:", { cause: new Error("password authentication failed") });
+    expect(describeDbError(withCause)).toBe("password authentication failed");
+    expect(describeDbError(new Error("boom"))).toBe("boom");
+  });
+});
+
 describe("Database TLS settings", () => {
   it("drops sslmode from the URL so our TLS settings apply", async () => {
     const { withoutSslParams } = await import("@/server/db");
