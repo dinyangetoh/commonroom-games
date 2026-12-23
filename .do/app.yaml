@@ -5,7 +5,8 @@
 # Update with:  doctl apps update <app-id> --spec .do/app.yaml
 # Then set ADMIN_KEY in the console (App → Settings → web → Environment Variables).
 name: common-room-games
-region: lon
+# Same region as the database cluster (Frankfurt)
+region: fra
 # App-level, so both the web service and the migrate job get them
 envs:
   # Families, progress and analytics all live in this database
@@ -75,12 +76,13 @@ jobs:
     # Billed only while it runs (seconds per deploy)
     instance_size_slug: apps-s-1vcpu-0.5gb
 databases:
-  # A managed cluster made beforehand (it isn't created by this spec): daily backups with
-  # point-in-time recovery. Attaching it adds the app as a trusted source.
+  # The shared managed cluster (it isn't created by this spec), with this app's own database and
+  # user on it. Daily backups with point-in-time recovery. Attaching it adds the app as a trusted
+  # source. version must match the cluster's PostgreSQL version.
   - name: db
     engine: PG
-    version: "16"
+    version: "18"
     production: true
-    cluster_name: commonroom-db
-    db_name: commonroom
-    db_user: commonroom
+    cluster_name: main-db-javencloud-fra-svr1
+    db_name: commongames
+    db_user: commongames_admin

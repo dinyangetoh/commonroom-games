@@ -26,7 +26,7 @@ There is no file fallback: **the server refuses to start** if it can't reach the
 - **Migrations:** `prisma/migrations/`. The app never creates or changes tables itself; `npm run db:deploy` (`scripts/db-deploy.ts`) applies pending migrations. On App Platform a `PRE_DEPLOY` job (`migrate` in `.do/app.yaml`) runs it before each new version goes live.
 - **Databases from before Prisma:** the first migration (`20261211000000_init`) is written so it's safe on tables the old code created. `db:deploy` notices a database with the tables but no migration history, completes any missing tables, indexes and keys, and records the migration as applied. Data is kept.
 - **Changing the schema:** edit `schema.prisma`, run `npm run db:migrate -- --name what_changed` (creates and applies a migration locally), commit the new folder in `prisma/migrations/`. The next deploy applies it. Never edit a migration that has been deployed.
-- **Locally:** `npm run db:up` starts Postgres 16 in Docker (port 5433, see `docker-compose.yml`); `npm run dev` then migrates and starts. With `DATABASE_URL` unset, development uses that database. `npm run db:studio` browses the data; `npm run db:status` shows pending migrations.
+- **Locally:** `npm run db:up` starts PostgreSQL 18 (the production version) in Docker (port 5433, see `docker-compose.yml`); `npm run dev` then migrates and starts. With `DATABASE_URL` unset, development uses that database. `npm run db:studio` browses the data; `npm run db:status` shows pending migrations.
 - **Tests** run against a real Postgres: a fresh `crg_test` database on the same Docker Postgres, migrated with `db:deploy` before the run (`TEST_DATABASE_URL` to use another; its name must contain "test", because it's dropped and recreated).
 - **TLS for migrations:** Prisma's migration engine only checks the database's certificate when told `sslaccept=strict`; `db:deploy` builds that URL from the same `DATABASE_SSL`, `DATABASE_CA_CERT` and `DATABASE_SSL_STRICT` settings as the app (`src/server/db-config.ts`), so both check the certificate the same way.
 
@@ -66,22 +66,27 @@ There's no sign-up. The first time a device has something worth saving, the serv
 | **Vercel** | **No, not on its own** | Vercel runs Next.js as short-lived serverless functions and can't keep the Socket.IO server (and the rooms in memory) running. To use Vercel you'd either (a) host the pages on Vercel and the realtime server separately (e.g. on DigitalOcean), which means splitting the app and handling cross-origin sockets, or (b) replace Socket.IO with a hosted realtime service (Ably, Pusher, Liveblocks, PartyKit) and move room state out of memory. Both are real work; neither is needed to launch. |
 
 **Database choice:** any Postgres 15+ works (the code uses Prisma with `DATABASE_URL`).
-- **DigitalOcean Managed PostgreSQL** (what the spec uses): a cluster named `commonroom-db`, PostgreSQL 16, in London next to the app. Daily backups with point-in-time recovery, TLS required, and only the app may connect (trusted sources).
+- **DigitalOcean Managed PostgreSQL** (what the spec uses): the shared cluster `main-db-javencloud-fra-svr1` (PostgreSQL 18, Frankfurt; the app runs in Frankfurt too). This app has its own database `commongames` and user `commongames_admin` on it. Daily backups with point-in-time recovery, TLS required, and only trusted sources may connect.
+- **Sharing the cluster:** other apps' users can't read this app's tables (they belong to `commongames_admin` and nothing is granted to others), but by default they can *connect* to the `commongames` database; step 1.3 below closes that. The cluster's connections, memory and backups are shared too: this app opens at most 6 connections per running copy (up to about 13 for a moment during a deploy, while the old and new versions and the `migrate` job overlap). A point-in-time restore brings back the whole cluster, every app's database, as a new cluster.
 - Not used: an App Platform dev database (cheaper, but DigitalOcean recommends managed databases for production and documents no backups for dev ones).
 - Neon or Supabase would also work from DigitalOcean (`DATABASE_SSL_STRICT=true` instead of the CA).
 
 ## Launch checklist
 
-1. **Postgres** (once, before creating the app; the spec attaches the cluster but doesn't create it):
-   1. Control Panel → Databases → Create Database: **PostgreSQL 16**, region **London (LON1)**, the smallest plan (1 GB, single node), name **`commonroom-db`**.
-   2. In the cluster's *Users & Databases* tab: add a database **`commonroom`** and a user **`commonroom`**. These names must match `db_name` and `db_user` in the spec.
-   3. Let that user create tables. Since PostgreSQL 15 only a database's owner can by default, and DigitalOcean doesn't document what a user made in the panel gets. Connect as `doadmin` to the `commonroom` database (*Connection details* → user `doadmin`, database `commonroom`, copy the `psql` command) and run:
+1. **Postgres** (once, before creating the app; the spec attaches the existing cluster `main-db-javencloud-fra-svr1`):
+   1. In the cluster's *Users & Databases* tab, check that the database **`commongames`** and the user **`commongames_admin`** exist (add them if not). The names must match `db_name` and `db_user` in the spec.
+   2. Let that user create tables. Since PostgreSQL 15 only a database's owner can by default, and DigitalOcean doesn't document what a user made in the panel gets. Connect as `doadmin` to the **`commongames`** database (*Connection details* → user `doadmin`, database `commongames`, copy the `psql` command; your IP must be a trusted source) and run:
       ```sql
-      GRANT USAGE, CREATE ON SCHEMA public TO "commonroom";
+      GRANT USAGE, CREATE ON SCHEMA public TO "commongames_admin";
       ```
-      If you skip this and it was needed, the `migrate` job stops with this exact instruction. The app then uses `commonroom`, not `doadmin`, as DigitalOcean recommends.
-   4. Leave trusted sources on. Attaching the cluster to the app adds the app as a trusted source; after that only the app can connect. Add your own IP there temporarily when you need `psql` or `pg_dump` from your computer.
-2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers). On DigitalOcean, `doctl apps create --spec .do/app.yaml` sets up the app, its database and the `migrate` job together; it deploys the `main` branch of `dinyangetoh/commonroom-games` on every push.
+      If `psql` answers `WARNING: no privileges were granted`, `doadmin` doesn't own the schema; run `\dn+ public` and keep the output for the fix. If you skip this and it was needed, the `migrate` job stops with this exact instruction. The app uses `commongames_admin`, not `doadmin`, as DigitalOcean recommends.
+   3. Keep the other apps on the cluster out of this database (same `psql` session):
+      ```sql
+      REVOKE CONNECT ON DATABASE commongames FROM PUBLIC;
+      GRANT CONNECT ON DATABASE commongames TO "commongames_admin", doadmin;
+      ```
+   4. Leave trusted sources on. Attaching the cluster adds this app as a trusted source next to the apps already there. Add your own IP temporarily when you need `psql` or `pg_dump`, and remove it afterwards.
+2. **App:** create the app from the Dockerfile with **exactly one instance** (rooms are in memory; two instances would split families across servers). On DigitalOcean, `doctl apps create --spec .do/app.yaml` sets up the app and the `migrate` job and attaches the cluster; it deploys the `main` branch of `dinyangetoh/commonroom-games` on every push.
    - **Check the first deploy's `migrate` job log** (Activity → the deployment → `migrate`). It should end with "All migrations have been successfully applied" or "No pending migrations". DigitalOcean's docs don't say whether a failed pre-deploy job stops the release, so don't assume it does: if the job failed, the new version will refuse to start rather than run without tables.
    - **If the job says the user "can't create tables"**, run the `GRANT` from step 1.3 and redeploy.
    - **If the job can't reach the database at all** (a timeout), check that the app is listed in the cluster's trusted sources. DigitalOcean documents that builds can't reach a cluster with trusted sources on; it doesn't say whether pre-deploy jobs can (they should, being part of the app).

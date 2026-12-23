@@ -2,7 +2,7 @@
 # Start it with:  npm run db:up
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: crg
       POSTGRES_PASSWORD: crg
@@ -11,7 +11,9 @@ services:
       # 5433 so it doesn't clash with a Postgres already installed on the machine
       - "5433:5432"
     volumes:
-      - crg-db:/var/lib/postgresql/data
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql/18/; a new volume, since
+      # the old crg-db one holds PostgreSQL 16 files that 18 can't open
+      - crg-db-18:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U crg -d crg"]
       interval: 2s
@@ -19,4 +21,4 @@ services:
       retries: 30
 
 volumes:
-  crg-db:
+  crg-db-18:
